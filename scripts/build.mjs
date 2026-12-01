@@ -1,0 +1,10 @@
+import { cp, mkdir, writeFile } from 'node:fs/promises';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const output = resolve(root, 'dist');
+await mkdir(output, { recursive: true });
+await cp(resolve(root, 'public'), output, { recursive: true });
+await writeFile(resolve(output, '_redirects'), '/admin /index.html 200\n/presentation /index.html 200\n');
+await writeFile(resolve(output, '_headers'), '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: same-origin\n  X-Frame-Options: DENY\n');
+console.log('Frontend built to dist/. Live play requires the local API; Supabase will be connected later.');

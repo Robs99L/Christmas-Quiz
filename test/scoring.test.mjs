@@ -1,0 +1,34 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { rankEstimates, scoreQuestion, createRanking } from '../server/scoring.mjs';
+import { validateQuestions, publicQuestion, loadQuestions, TEAMS } from '../server/questions.mjs';
+
+test('Multiple Choice awards 3 points; text awards 5 and handles accepted spellings', () => {
+  assert.deepEqual(scoreQuestion({ type: 'multiple-choice', correctAnswer: 1 }, [{ value: 1 }, { value: 0 }]).map(a => a.points), [3, 0]);
+  const q = { type: 'text', correctAnswer: 'Rudolph', acceptedAnswers: ['Rudolf'] };
+  assert.deepEqual(scoreQuestion(q, [{ value: '  RUDOLF ' }, { value: 'Rudolpf' }, { value: 'Rudolpf', override: true }, { value: 'Rudolph', override: false }]).map(a => a.points), [5, 0, 5, 0]);
+});
+test('Estimates rank by distance, share ties, skip occupied positions, include rank-five ties', () => {
+  const answers = [100, 100, 99, 101, 98, 102, 97].map((value, i) => ({ playerId: String(i), value }));
+  const results = rankEstimates(answers, 100);
+  assert.deepEqual(results.map(r => r.rank), [1, 1, 3, 3, 5, 5, 7]);
+  assert.deepEqual(results.map(r => r.points), [5, 5, 3, 3, 1, 1, 0]);
+});
+test('Tiebreaker ranks estimates but never changes regular points', () => {
+  assert.deepEqual(scoreQuestion({ type: 'tiebreaker', correctAnswer: 100 }, [{ playerId: 'a', value: 100 }, { playerId: 'b', value: 102 }]).map(a => [a.rank, a.points]), [[1, 0], [2, 0]]);
+});
+test('Team ranking uses all registered members, not only answering members', () => {
+  const ranking = createRanking([{ id: 'a', name: 'A', team: TEAMS[0] }, { id: 'b', name: 'B', team: TEAMS[0] }, { id: 'c', name: 'C', team: TEAMS[1] }], { a: 5, c: 3 }, TEAMS);
+  assert.equal(ranking.teams[0].name, TEAMS[1]);
+  assert.equal(ranking.teams.find(t => t.name === TEAMS[0]).average, 2.5);
+  assert.equal(ranking.teams.find(t => t.name === TEAMS[0]).total, 5);
+});
+test('Question bank requires 12 questions plus a final; public question conceals solutions', async () => {
+  const config = await loadQuestions('questions.json');
+  assert.equal(config.questions.length, 13);
+  const q = config.questions[0];
+  assert.equal(publicQuestion(q).correctAnswer, undefined);
+  assert.equal(publicQuestion(q).explanation, undefined);
+  assert.equal(publicQuestion(q, true).correctAnswer, 1);
+  assert.throws(() => validateQuestions({ ...config, questions: config.questions.slice(1) }));
+});

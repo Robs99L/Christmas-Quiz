@@ -1,0 +1,171 @@
+{
+  "title": "Christmas Quiz",
+  "questions": [
+    {
+      "id": "q01",
+      "type": "multiple-choice",
+      "category": "Christmas knowledge · Demo",
+      "durationSeconds": 30,
+      "prompt": "How many doors does a traditional Advent calendar have?",
+      "options": [
+        "12",
+        "24",
+        "25",
+        "31"
+      ],
+      "correctAnswer": 1,
+      "explanation": "One door is opened every day from 1 to 24 December."
+    },
+    {
+      "id": "q02",
+      "type": "number",
+      "category": "Take a guess · Demo",
+      "durationSeconds": 40,
+      "prompt": "How many minutes are there in December?",
+      "correctAnswer": 44640,
+      "unit": "minutes",
+      "explanation": "31 days × 24 hours × 60 minutes = 44,640 minutes."
+    },
+    {
+      "id": "q03",
+      "type": "multiple-choice",
+      "category": "Around the world · Demo",
+      "durationSeconds": 30,
+      "prompt": "Which country is home to Santa Claus Village in Rovaniemi?",
+      "options": [
+        "Norway",
+        "Sweden",
+        "Finland",
+        "Iceland"
+      ],
+      "correctAnswer": 2,
+      "explanation": "Rovaniemi is in Finnish Lapland, on the Arctic Circle."
+    },
+    {
+      "id": "q04",
+      "type": "text",
+      "category": "One word is enough · Demo",
+      "durationSeconds": 35,
+      "prompt": "What is the name of the reindeer with the red nose?",
+      "correctAnswer": "Rudolph",
+      "acceptedAnswers": [
+        "Rudolf",
+        "Rudolph the reindeer"
+      ],
+      "explanation": "Rudolph, the red-nosed reindeer. “Rudolf” is also accepted."
+    },
+    {
+      "id": "q05",
+      "type": "number",
+      "category": "Take a guess · Demo",
+      "durationSeconds": 40,
+      "prompt": "Approximately how many kilometres is the Earth’s circumference at the equator?",
+      "correctAnswer": 40075,
+      "unit": "km",
+      "explanation": "The equator is approximately 40,075 kilometres long."
+    },
+    {
+      "id": "q06",
+      "type": "multiple-choice",
+      "category": "Christmas kitchen · Demo",
+      "durationSeconds": 30,
+      "prompt": "Which spice gives cinnamon stars their name?",
+      "options": [
+        "Vanilla",
+        "Cardamom",
+        "Cinnamon",
+        "Anise"
+      ],
+      "correctAnswer": 2,
+      "explanation": "Cinnamon gives these star-shaped biscuits their distinctive flavour."
+    },
+    {
+      "id": "q07",
+      "type": "multiple-choice",
+      "category": "Movie night · Demo",
+      "durationSeconds": 30,
+      "prompt": "What is the first name of the main character in “Home Alone”?",
+      "options": [
+        "Harry",
+        "Kevin",
+        "Marv",
+        "Peter"
+      ],
+      "correctAnswer": 1,
+      "explanation": "Kevin McCallister is accidentally left at home by his family."
+    },
+    {
+      "id": "q08",
+      "type": "number",
+      "category": "Take a guess · Demo",
+      "durationSeconds": 40,
+      "prompt": "How many seconds are there in a day?",
+      "correctAnswer": 86400,
+      "unit": "seconds",
+      "explanation": "24 × 60 × 60 = 86,400 seconds."
+    },
+    {
+      "id": "q09",
+      "type": "text",
+      "category": "One word is enough · Demo",
+      "durationSeconds": 35,
+      "prompt": "What is the season leading up to Christmas called?",
+      "correctAnswer": "Advent",
+      "acceptedAnswers": [
+        "Advent season",
+        "the Advent season"
+      ],
+      "explanation": "Advent is the season of preparation for Christmas."
+    },
+    {
+      "id": "q10",
+      "type": "multiple-choice",
+      "category": "Christmas knowledge · Demo",
+      "durationSeconds": 30,
+      "prompt": "How many candles are on a traditional Advent wreath?",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "correctAnswer": 1,
+      "explanation": "Four candles represent the four Sundays of Advent."
+    },
+    {
+      "id": "q11",
+      "type": "number",
+      "category": "Take a guess · Demo",
+      "durationSeconds": 40,
+      "prompt": "How tall is the Eiffel Tower including its antenna (as of 2026)?",
+      "correctAnswer": 330,
+      "unit": "metres",
+      "explanation": "Since the antenna extension in 2022, the tower has been 330 metres tall."
+    },
+    {
+      "id": "q12",
+      "type": "multiple-choice",
+      "category": "Last round · Demo",
+      "durationSeconds": 30,
+      "prompt": "What are we hoping for at the Christmas party?",
+      "options": [
+        "Another meeting",
+        "A new Excel spreadsheet",
+        "A wonderful evening together",
+        "A deadline"
+      ],
+      "correctAnswer": 2,
+      "explanation": "A wonderful evening together – and lots of fun with the quiz!"
+    },
+    {
+      "id": "q13",
+      "type": "tiebreaker",
+      "category": "The grand final · Demo",
+      "durationSeconds": 45,
+      "prompt": "What is the average distance between the Earth and the Moon in kilometres?",
+      "correctAnswer": 384400,
+      "unit": "km",
+      "explanation": "The average distance is approximately 384,400 kilometres. The closest estimate wins the final."
+    }
+  ]
+}

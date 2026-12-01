@@ -1,0 +1,14 @@
+{
+  "testedAt": "2026-12-01T13:25:07.341Z",
+  "environment": "local Node.js server / loopback",
+  "concurrentLiveConnections": 300,
+  "concurrentAnswerRequests": 300,
+  "connectionRetries": 67,
+  "registeredPlayers": 300,
+  "acceptedAnswers": 300,
+  "realtimeQuestionAndRevealDeliveredTo": 300,
+  "answerBatchMs": 519,
+  "requestP95Ms": 462,
+  "result": "PASS",
+  "limitation": "This validates the local transport, not a future Supabase/Netlify deployment or the event Wi-Fi."
+}

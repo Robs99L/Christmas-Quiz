@@ -1,0 +1,210 @@
+import { LocalTransport } from './transport.js';
+import { playerView } from './player.js';
+import { presentationView } from './presentation.js';
+import { adminView } from './admin.js';
+import { TEAMS } from './ui.js';
+
+const mode = location.pathname.replace(/\/$/, '') === '/presentation' ? 'presentation' : location.pathname.replace(/\/$/, '') === '/admin' ? 'admin' : 'player';
+document.body.classList.add(`view-${mode}`);
+const app = document.querySelector('#app'), api = new LocalTransport();
+const storageKey = 'rb.christmas-quiz.player.v1';
+let state, me = null, admin = null, adminChecked = false, connected = false, identity = null;
+let reconnecting = false, busy = false, offset = 0, meRequest = 0, adminRefreshing = false, adminDirty = false, lastRenderKey = '', toastTimer;
+try { identity = JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch { identity = null; }
+if (mode === 'player' && identity) { api.setIdentity(identity); reconnecting = true; }
+
+function toast(message, error = false) {
+  const element = document.querySelector('#toast');
+  element.textContent = message; element.classList.toggle('toast-error', error); element.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { element.hidden = true; }, error ? 7000 : 3500);
+}
+function clearIdentity() {
+  identity = null; me = null; api.setIdentity(null); reconnecting = false;
+  try { localStorage.removeItem(storageKey); } catch { /* Private browsing: in-memory state still works. */ }
+}
+function formError(id, error) {
+  const field = document.getElementById(id);
+  if (field) { field.textContent = error.message; field.hidden = false; }
+  else toast(error.message, true);
+}
+function captureForm() {
+  const active = document.activeElement;
+  const inputs = [...app.querySelectorAll('[data-persist]')].filter(input => input.type !== 'file').map(input => ({ name: input.name, value: input.value, checked: input.checked, type: input.type }));
+  return { inputs, activeId: active?.id, selection: active?.selectionStart, end: active?.selectionEnd };
+}
+function restoreForm(saved, resetAnswer = false) {
+  if (!saved) return;
+  for (const input of app.querySelectorAll('[data-persist]')) {
+    if (resetAnswer && input.name === 'answer') continue;
+    const previous = saved.inputs.find(p => p.name === input.name && (['checkbox', 'radio'].includes(p.type) ? p.value === input.value : true));
+    if (!previous) continue;
+    if (['checkbox', 'radio'].includes(input.type)) input.checked = previous.checked;
+    else input.value = previous.value;
+  }
+  const active = saved.activeId && document.getElementById(saved.activeId);
+  if (active && !active.disabled && !(resetAnswer && active.name === 'answer')) {
+    active.focus({ preventScroll: true });
+    if (saved.selection !== null) try { active.setSelectionRange(saved.selection, saved.end); } catch { /* URL inputs do not support selection ranges. */ }
+  }
+}
+function render({ resetAnswer = false, force = false } = {}) {
+  if (!state) return;
+  const renderKey = `${state.sessionId}:${state.phase}:${state.question?.id || ''}:${me?.id || ''}:${connected}:${reconnecting}`;
+  // Keep the join/waiting form stable while other people register.
+  if (mode === 'player' && !force && !['ranking', 'reveal'].includes(state.phase) && renderKey === lastRenderKey) {
+    app.querySelectorAll('[data-player-count]').forEach(el => { el.textContent = state.playerCount; }); return;
+  }
+  lastRenderKey = renderKey;
+  const saved = captureForm();
+  const context = { state, me, admin, connected, identity, reconnecting, adminChecked };
+  app.innerHTML = mode === 'presentation' ? presentationView(context) : mode === 'admin' ? adminView(context) : playerView(context);
+  restoreForm(saved, resetAnswer);
+  if (busy) app.querySelectorAll('button').forEach(button => { button.disabled = true; });
+  updateTimers();
+}
+function updateTimers() {
+  for (const element of app.querySelectorAll('[data-timer]')) {
+    const running = element.dataset.running === 'true';
+    const remaining = running ? Math.max(0, Math.ceil((Number(element.dataset.deadline) - (Date.now() + offset)) / 1000)) : 0;
+    element.querySelector('[data-seconds]').textContent = String(remaining).padStart(2, '0');
+    const ratio = Math.min(1, remaining / Number(element.dataset.duration));
+    element.querySelector('.timer-value').style.strokeDashoffset = String(276.46 * (1 - ratio));
+    element.classList.toggle('timer-urgent', running && remaining <= 10);
+    if (running && remaining === 0) {
+      app.querySelectorAll('#answer-form button, #answer-form input, .answer-option').forEach(input => { input.disabled = true; });
+    }
+  }
+}
+setInterval(updateTimers, 200);
+
+async function refreshMe() {
+  if (!identity || mode !== 'player') return;
+  const request = ++meRequest;
+  try {
+    const value = await api.me();
+    if (request !== meRequest || !identity) return;
+    me = value; reconnecting = false; render({ force: true });
+  } catch (error) {
+    if (request !== meRequest) return;
+    if (error.status === 401) { clearIdentity(); render({ force: true }); }
+    else { reconnecting = false; if (!me) toast('Your registration is saved. Reconnecting now.', true); render({ force: true }); }
+  }
+}
+async function refreshAdmin() {
+  if (mode !== 'admin') return;
+  if (adminRefreshing) { adminDirty = true; return; }
+  adminRefreshing = true;
+  try { admin = await api.adminState(); adminChecked = true; render({ force: true }); }
+  catch (error) {
+    if (error.status === 401) { admin = null; adminChecked = true; render({ force: true }); }
+    else if (!adminChecked) { adminChecked = true; render({ force: true }); }
+  } finally {
+    adminRefreshing = false;
+    if (adminDirty) { adminDirty = false; refreshAdmin(); }
+  }
+}
+function receiveState(next) {
+  const previous = state;
+  state = next; offset = state.serverTime - Date.now();
+  const sessionChanged = previous && previous.sessionId !== next.sessionId;
+  const questionChanged = previous?.question?.id !== next.question?.id;
+  if (mode === 'player' && identity && identity.sessionId !== next.sessionId) clearIdentity();
+  if (questionChanged && me) me = { ...me, questionId: next.question?.id, answer: null, result: null, eligible: next.question?.type !== 'tiebreaker' };
+  if (sessionChanged) { lastRenderKey = ''; meRequest++; }
+  render({ resetAnswer: questionChanged, force: sessionChanged || questionChanged });
+  if (mode === 'admin') refreshAdmin();
+  if (mode === 'player' && identity && (!previous || questionChanged || previous.phase !== next.phase || next.phase === 'reveal' || next.phase === 'ranking')) refreshMe();
+}
+
+async function perform(operation, success, errorField) {
+  if (busy) return;
+  busy = true;
+  app.querySelectorAll('button').forEach(button => { button.disabled = true; });
+  let failure;
+  try { await operation(); if (success) toast(success); }
+  catch (error) { failure = error; }
+  finally { busy = false; render({ force: true }); }
+  if (failure) { if (errorField) formError(errorField, failure); else toast(failure.message, true); return false; }
+  return true;
+}
+async function submitAnswer(value) {
+  const questionId = state.question.id;
+  await perform(async () => {
+    try { await api.answer(questionId, value); }
+    catch (error) {
+      // If the POST response was lost, a read recovers the authoritative answer.
+      if (error.status === 0 || error.status === 409) {
+        await refreshMe();
+        if (me?.questionId === questionId && me.answer?.value === value) return;
+      }
+      throw error;
+    }
+    await refreshMe();
+  }, 'Your answer is saved.', 'answer-error');
+}
+
+app.addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.target, data = new FormData(form);
+  if (form.id === 'join-form') {
+    await perform(async () => {
+      identity = await api.join(data.get('name'), data.get('team')); api.setIdentity(identity);
+      try { localStorage.setItem(storageKey, JSON.stringify(identity)); } catch { toast('Automatic reconnection is not available in this browser.', true); }
+      await refreshMe();
+    }, '', 'join-error');
+  } else if (form.id === 'answer-form') {
+    let value = String(data.get('answer') || '').trim();
+    if (state.question.type !== 'text') {
+      if (!/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(value)) { formError('answer-error', new Error('Enter a number without thousands separators, e.g. 1234.5.')); return; }
+      value = Number(value.replace(',', '.'));
+      if (!Number.isFinite(value) || Math.abs(value) > Number.MAX_SAFE_INTEGER) { formError('answer-error', new Error('This number is too large.')); return; }
+    }
+    await submitAnswer(value);
+  } else if (form.id === 'login-form') {
+    await perform(async () => { await api.login(data.get('password')); await refreshAdmin(); }, '', 'login-error');
+    const passwordField = document.getElementById('admin-password'); if (passwordField) passwordField.value = '';
+  } else if (form.id === 'reset-form') {
+    const confirmed = String(data.get('confirm'));
+    if (confirmed !== 'RESET') { toast('Please type RESET in the confirmation field.', true); return; }
+    await perform(async () => { admin = await api.action('reset', { confirm: confirmed }); state = admin; lastRenderKey = ''; }, 'A new quiz session is ready.');
+    const confirm = document.getElementById('reset-confirm'); if (confirm) confirm.value = '';
+  }
+});
+app.addEventListener('click', async event => {
+  const button = event.target.closest('[data-action]');
+  if (!button || button.disabled) return;
+  const action = button.dataset.action;
+  if (action === 'answer-choice') await submitAnswer(Number(button.dataset.value));
+  else if (action === 'control') await perform(async () => { admin = await api.action(button.dataset.control); state = admin; }, 'Presentation and players are up to date.');
+  else if (action === 'review') await perform(async () => { admin = await api.action('review', { questionId: state.question.id, playerId: button.dataset.player, correct: JSON.parse(button.dataset.correct) }); }, 'Answer score updated.');
+  else if (action === 'start-tiebreaker') {
+    const finalists = [...app.querySelectorAll('.finalist-list input:checked')].map(input => input.value);
+    if (!finalists.length) { toast('Please select at least one finalist.', true); return; }
+    await perform(async () => { admin = await api.action('tiebreaker', { finalists }); state = admin; }, 'The tiebreaker is live.');
+  } else if (action === 'select-finalists') {
+    const topPoints = admin.players[0]?.points;
+    const maxAverage = Math.max(...admin.teams.filter(t => t.count > 0).map(t => t.average));
+    const teams = admin.teams.filter(t => t.count > 0 && t.average === maxAverage).map(t => t.name);
+    for (const input of app.querySelectorAll('.finalist-list input')) {
+      const player = admin.players.find(p => p.id === input.value);
+      input.checked = button.dataset.select === 'leaders' ? player.points === topPoints : button.dataset.select === 'teams' ? teams.includes(player.team) : false;
+    }
+  } else if (action === 'logout') await perform(async () => { await api.logout(); admin = null; }, 'You’re signed out.');
+  else if (action === 'fullscreen') {
+    try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }
+    catch { toast('Fullscreen is not available in this browser.', true); }
+  }
+});
+// Build a stable festive background without external image/font requests.
+document.querySelector('.snowfall').innerHTML = Array.from({ length: 20 }, (_, i) => `<i style="--x:${(i * 37 + 11) % 100}%;--delay:-${i * 1.7}s;--speed:${17 + i % 9}s;--size:${2 + i % 3}px"></i>`).join('');
+
+api.subscribe(receiveState, value => {
+  const wasConnected = connected; connected = value;
+  render({ force: true });
+  if (value && !wasConnected) { refreshMe(); refreshAdmin(); }
+});
+try { receiveState(await api.state()); }
+catch (error) {
+  state = { sessionId: 'offline', phase: 'lobby', playerCount: 0, teams: TEAMS.map(name => ({ name, count: 0, total: 0, average: 0 })) };
+  adminChecked = true; render({ force: true }); toast(error.message, true);
+}

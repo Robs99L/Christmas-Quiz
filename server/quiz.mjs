@@ -1,0 +1,166 @@
+import { randomUUID, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
+import { TEAMS, publicQuestion } from './questions.mjs';
+import { createRanking, scoreQuestion } from './scoring.mjs';
+
+export class QuizError extends Error {
+  constructor(message, status = 400) { super(message); this.status = status; }
+}
+
+const tokenHash = token => createHash('sha256').update(token).digest('hex');
+const freshState = () => ({ sessionId: randomUUID(), phase: 'lobby', currentIndex: -1, deadline: null, players: [], answers: {}, revealed: [], finalists: [], qrDataUrl: null, playerUrl: '' });
+
+export class Quiz {
+  constructor(config, saved, onChange = () => {}, now = Date.now) {
+    this.config = config;
+    this.state = saved || freshState();
+    this.onChange = onChange;
+    this.now = now;
+    this.recalculate();
+  }
+  get question() { return this.config.questions[this.state.currentIndex] || null; }
+  changed() { this.recalculate(); this.onChange(this.state); }
+  recalculate() {
+    this.scores = {};
+    this.results = {};
+    for (const q of this.config.questions) {
+      if (!this.state.revealed.includes(q.id)) continue;
+      const results = scoreQuestion(q, this.state.answers[q.id] || []);
+      this.results[q.id] = results;
+      for (const row of results) this.scores[row.playerId] = (this.scores[row.playerId] || 0) + row.points;
+    }
+    this.ranking = createRanking(this.state.players, this.scores, TEAMS);
+  }
+  expire() {
+    if (this.state.phase === 'question' && this.state.deadline <= this.now()) {
+      this.state.phase = 'locked'; this.changed(); return true;
+    }
+    return false;
+  }
+  join(name, team) {
+    name = typeof name === 'string' ? name.trim().replace(/\s+/g, ' ') : '';
+    if (!name || name.length > 40 || /[\u0000-\u001f\u007f]/u.test(name)) throw new QuizError('Please enter a name with 1 to 40 characters.');
+    if (!TEAMS.includes(team)) throw new QuizError('Please select exactly one of the seven teams.');
+    if (this.state.phase !== 'lobby') throw new QuizError('Registration is closed. Registered players can still reconnect.', 409);
+    if (this.state.players.length >= 300) throw new QuizError('Registration is full. Please contact the host.', 409);
+    const token = randomBytes(32).toString('base64url');
+    const player = { id: randomUUID(), name, team, tokenHash: tokenHash(token), joinedAt: this.now() };
+    this.state.players.push(player); this.changed();
+    return { id: player.id, token, sessionId: this.state.sessionId };
+  }
+  authenticate(id, token) {
+    const player = this.state.players.find(p => p.id === id);
+    if (!player || typeof token !== 'string' || !timingSafeEqual(Buffer.from(player.tokenHash, 'hex'), Buffer.from(tokenHash(token), 'hex'))) throw new QuizError('Your player registration has expired. Please join again.', 401);
+    return player;
+  }
+  submit(player, questionId, value) {
+    this.expire();
+    const q = this.question;
+    if (!q || q.id !== questionId || this.state.phase !== 'question') throw new QuizError('Answers for this question are already locked.', 409);
+    if (q.type === 'tiebreaker' && !this.state.finalists.includes(player.id)) throw new QuizError('This round is for selected finalists only.', 403);
+    if (q.type === 'multiple-choice' && (!Number.isInteger(value) || value < 0 || value >= q.options.length)) throw new QuizError('Please choose a valid answer.');
+    if (['number', 'tiebreaker'].includes(q.type) && (typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > Number.MAX_SAFE_INTEGER)) throw new QuizError('Please enter a valid number.');
+    if (q.type === 'text') {
+      if (typeof value !== 'string' || !value.trim() || value.length > 200) throw new QuizError('Please enter an answer with 1 to 200 characters.');
+      value = value.trim();
+    }
+    const answers = this.state.answers[q.id] ||= [];
+    const existing = answers.find(a => a.playerId === player.id);
+    if (existing) {
+      if (existing.value === value) return existing; // safe retry after a lost response
+      throw new QuizError('Your answer has already been saved and cannot be changed.', 409);
+    }
+    const answer = { playerId: player.id, value, submittedAt: this.now() };
+    answers.push(answer); this.changed(); return answer;
+  }
+  start(index, finalists = []) {
+    this.state.currentIndex = index;
+    this.state.phase = 'question';
+    this.state.deadline = this.now() + this.question.durationSeconds * 1000;
+    this.state.finalists = finalists;
+    this.changed();
+  }
+  control(action, payload = {}) {
+    this.expire();
+    const { phase, currentIndex } = this.state;
+    if (action === 'next') {
+      if (!['lobby', 'reveal', 'ranking'].includes(phase)) throw new QuizError('Please lock answers and reveal the answer first.', 409);
+      if (currentIndex >= 11) throw new QuizError('All twelve questions are complete. You can now start the tiebreaker.', 409);
+      this.start(currentIndex + 1); return;
+    }
+    if (action === 'lock') {
+      if (phase !== 'question') throw new QuizError('No question is currently open.', 409);
+      this.state.phase = 'locked';
+    } else if (action === 'reveal') {
+      if (!['locked', 'reveal', 'ranking'].includes(phase) || !this.question) throw new QuizError('Please lock answers first.', 409);
+      if (!this.state.revealed.includes(this.question.id)) this.state.revealed.push(this.question.id);
+      this.state.phase = 'reveal';
+    } else if (action === 'ranking') {
+      if (!['reveal', 'ranking'].includes(phase)) throw new QuizError('Please reveal the answer first.', 409);
+      this.state.phase = 'ranking';
+    } else if (action === 'tiebreaker') {
+      if (currentIndex !== 11 || !this.state.revealed.includes(this.question.id) || !['reveal', 'ranking'].includes(phase)) throw new QuizError('The tiebreaker is available after revealing question 12.', 409);
+      const finalists = [...new Set(payload.finalists || [])];
+      if (!finalists.length || finalists.some(id => !this.state.players.some(p => p.id === id))) throw new QuizError('Please select at least one valid finalist.');
+      this.start(12, finalists); return;
+    } else if (action === 'review') {
+      const q = this.config.questions.find(q => q.id === payload.questionId);
+      if (q?.type !== 'text' || !['locked', 'reveal', 'ranking'].includes(phase)) throw new QuizError('Text answers can be reviewed after submissions are locked.', 409);
+      const answer = this.state.answers[q.id]?.find(a => a.playerId === payload.playerId);
+      if (!answer || ![true, false, null].includes(payload.correct)) throw new QuizError('Invalid answer correction.');
+      if (payload.correct === null) delete answer.override; else answer.override = payload.correct;
+    } else if (action === 'settings') {
+      if (payload.playerUrl !== undefined) {
+        if (payload.playerUrl !== '') {
+          let url; try { url = new URL(payload.playerUrl); } catch { throw new QuizError('Please enter a valid player URL.'); }
+          if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || payload.playerUrl.length > 500) throw new QuizError('Please enter an http or https URL without credentials.');
+        }
+        this.state.playerUrl = payload.playerUrl;
+      }
+      if (payload.qrDataUrl !== undefined) {
+        if (payload.qrDataUrl !== null && (typeof payload.qrDataUrl !== 'string' || payload.qrDataUrl.length > 1_500_000 || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(payload.qrDataUrl))) throw new QuizError('Please use a PNG, JPG or WebP file up to 1 MB.');
+        this.state.qrDataUrl = payload.qrDataUrl;
+      }
+    } else if (action === 'reset') {
+      if (payload.confirm !== 'RESET') throw new QuizError('Please type RESET to reset the quiz.');
+      this.state = freshState();
+    } else throw new QuizError('Unknown action.');
+    this.changed();
+  }
+  snapshot() {
+    const q = this.question;
+    const revealed = !!q && this.state.revealed.includes(q.id);
+    const results = q && revealed ? this.results[q.id] || [] : [];
+    return {
+      sessionId: this.state.sessionId, title: this.config.title, phase: this.state.phase,
+      question: publicQuestion(q, revealed), questionNumber: this.state.currentIndex + 1,
+      regularQuestionCount: 12, deadline: this.state.deadline, serverTime: this.now(),
+      playerCount: this.state.players.length, answerCount: q ? (this.state.answers[q.id] || []).length : 0,
+      eligibleCount: q?.type === 'tiebreaker' ? this.state.finalists.length : this.state.players.length,
+      teams: this.ranking.teams, topPlayers: this.ranking.players.slice(0, 10),
+      correctCount: revealed ? results.filter(r => r.correct || r.points > 0).length : null,
+      estimateResults: revealed && ['number', 'tiebreaker'].includes(q.type)
+        ? results.slice(0, 10).map(r => ({ ...r, name: this.state.players.find(p => p.id === r.playerId)?.name, team: this.state.players.find(p => p.id === r.playerId)?.team, submittedAt: undefined })) : [],
+      qrUrl: this.state.qrDataUrl ? `/api/qr?v=${createHash('sha256').update(this.state.qrDataUrl).digest('hex').slice(0, 12)}` : null, playerUrl: this.state.playerUrl,
+    };
+  }
+  me(player) {
+    const q = this.question;
+    const answer = q ? this.state.answers[q.id]?.find(a => a.playerId === player.id) : null;
+    return {
+      id: player.id, name: player.name, team: player.team, points: this.scores[player.id] || 0,
+      rank: this.ranking.players.find(p => p.id === player.id)?.rank,
+      questionId: q?.id || null,
+      eligible: q?.type !== 'tiebreaker' || this.state.finalists.includes(player.id),
+      answer: answer ? { value: answer.value, submittedAt: answer.submittedAt } : null,
+      result: q ? this.results[q.id]?.find(r => r.playerId === player.id) || null : null,
+    };
+  }
+  adminSnapshot() {
+    return {
+      ...this.snapshot(), question: this.question, players: this.ranking.players,
+      questions: this.config.questions.map(q => ({ ...q, answered: (this.state.answers[q.id] || []).length, revealed: this.state.revealed.includes(q.id) })),
+      answers: this.question ? (this.state.answers[this.question.id] || []).map(a => ({ ...a, name: this.state.players.find(p => p.id === a.playerId)?.name, team: this.state.players.find(p => p.id === a.playerId)?.team })) : [],
+      finalists: this.state.finalists,
+    };
+  }
+}

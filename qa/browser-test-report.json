@@ -1,0 +1,27 @@
+{
+  "result": "PASS",
+  "browser": "Edg/157.0.4341.46",
+  "testedAt": "2026-12-01T14:03:23.399Z",
+  "viewportDesktop": [
+    "1440×1000",
+    "1440×900"
+  ],
+  "viewportMobile": "390×844",
+  "cases": [
+    "password rejection and login",
+    "join and live team counts",
+    "question sync across three URLs",
+    "mobile answer submission",
+    "reload and network reconnect",
+    "numeric validation",
+    "estimate ties",
+    "text override and updated score",
+    "all 12 regular questions",
+    "team and individual rankings",
+    "selected-finalist tiebreaker",
+    "reset invalidates player identity",
+    "no horizontal overflow",
+    "presentation fits viewport without scrolling",
+    "no JavaScript exceptions"
+  ]
+}
