@@ -109,6 +109,8 @@ For Netlify, import this repository and set these **build environment variables*
 
 `netlify.toml` sets the build command to `npm run build`, the publish directory to `dist`, and Node to version 22. Private tokens, database passwords and the quiz admin password are not needed in Netlify.
 
+The project URL and publishable key are public browser settings. `netlify.toml` excludes only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from Netlify's environment-value secret scan so they can appear in the frontend configuration. Secret scanning remains enabled for other credentials; the build also rejects secret, service-role and management keys in the publishable-key setting.
+
 ```powershell
 npm.cmd run build
 ```

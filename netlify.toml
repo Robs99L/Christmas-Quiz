@@ -4,3 +4,5 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # These browser settings are public and intentionally included in config.js.
+  SECRETS_SCAN_OMIT_KEYS = "SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY"
