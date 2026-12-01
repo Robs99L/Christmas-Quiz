@@ -220,29 +220,80 @@ strong { font-weight: 650; }
   .view-presentation .lobby-teams .panel-note { padding: clamp(10px, 1.6dvh, 20px) 26px; font-size: clamp(10px, 1.4dvh, 15px); }
 }
 
-/* Rankings share the screen height, including the separate final result. */
+/* Give the team standings the full canvas height; context and players sit alongside. */
 @media (min-width: 801px) {
-  .view-presentation #app:has(.presentation-rankings) { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-  .view-presentation #app:has(.presentation-rankings) .presentation-layout { display: flex; flex-direction: column; min-height: 0; margin-block: 0; padding-block: clamp(16px, 2.5dvh, 28px); }
-  .view-presentation #app:has(.presentation-rankings) .presentation-section-title { flex-shrink: 0; margin-bottom: 14px; }
-  .view-presentation #app:has(.presentation-rankings) .presentation-section-title h1 { font-size: clamp(28px, 4dvh, 40px); }
-  .view-presentation #app:has(.presentation-rankings) .final-summary { flex-shrink: 0; margin-bottom: 14px; padding-block: 12px; }
-  .view-presentation #app:has(.presentation-rankings) .presentation-rankings { flex: 1; min-height: 0; }
-  .view-presentation #app:has(.presentation-rankings) .team-ranking,
+  .view-presentation #app:has(.team-ranking) { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .view-presentation #app:has(.team-ranking) .presentation-layout { display: flex; min-height: 0; margin-block: 0; padding-block: clamp(14px, 2dvh, 24px); }
+  .view-presentation #app:has(.presentation-rankings) .presentation-rankings { flex: 1; min-height: 0; grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr); gap: clamp(18px, 1.6vw, 28px); }
+  .view-presentation #app:has(.presentation-rankings) .presentation-ranking-sidebar { min-width: 0; min-height: 0; gap: clamp(14px, 2dvh, 24px); }
+  .view-presentation #app:has(.presentation-rankings) .presentation-section-title { flex-shrink: 0; flex-direction: column; align-items: flex-start; gap: 12px; margin: 0; }
+  .view-presentation #app:has(.presentation-rankings) .presentation-section-title h1 { font-size: clamp(24px, min(2.4vw, 3.6dvh), 36px); margin-top: 8px; }
+  .view-presentation #app:has(.presentation-rankings) .final-summary { flex-shrink: 0; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; padding: 12px 20px; }
+  .view-presentation #app:has(.presentation-rankings) .final-summary h2 { font-size: clamp(17px, 2.2dvh, 24px); overflow-wrap: anywhere; }
+  .view-presentation #app:has(.team-ranking) .team-ranking,
   .view-presentation #app:has(.presentation-rankings) .individual-ranking { display: flex; flex-direction: column; min-height: 0; }
-  .view-presentation #app:has(.presentation-rankings) .panel-heading { flex-shrink: 0; padding-block: 14px 12px; }
-  .view-presentation #app:has(.presentation-rankings) .panel-heading h2 { font-size: clamp(20px, 2.6dvh, 28px); }
-  .view-presentation #app:has(.presentation-rankings) .ranking-labels { flex-shrink: 0; }
-  .view-presentation #app:has(.presentation-rankings) .team-list { display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); min-height: 0; padding-bottom: 8px; }
-  .view-presentation #app:has(.presentation-rankings) .team-row { padding-block: 0; }
-  .view-presentation #app:has(.presentation-rankings) .team-name > strong { font-size: clamp(13px, min(1.3vw, 2.1dvh), 20px); }
-  .view-presentation #app:has(.presentation-rankings) .mini-bar { margin-top: 4px; }
-  .view-presentation #app:has(.presentation-rankings) .team-score > strong { font-size: clamp(18px, 2.7dvh, 30px); }
-  .view-presentation #app:has(.presentation-rankings) .team-score > small { margin-top: 3px; font-size: clamp(8px, 1.1dvh, 11px); }
-  .view-presentation #app:has(.presentation-rankings) .panel-note { flex-shrink: 0; padding-block: 10px; font-size: 11px; }
-  .view-presentation #app:has(.presentation-rankings) .player-row { flex: 1; min-height: 0; padding-block: 0; }
-  .view-presentation #app:has(.presentation-rankings) .player-name > strong { font-size: clamp(13px, min(1.3vw, 2.1dvh), 20px); }
-  .view-presentation #app:has(.presentation-rankings) .player-points { font-size: clamp(22px, 3dvh, 32px); }
+  .view-presentation #app:has(.presentation-rankings) .individual-ranking { flex: 1; }
+  .view-presentation #app:has(.team-ranking) .panel-heading { flex-shrink: 0; padding-block: clamp(16px, 2.4dvh, 28px) 14px; }
+  .view-presentation #app:has(.team-ranking) .panel-heading h2 { font-size: clamp(22px, 2.8dvh, 30px); }
+  .view-presentation #app:has(.team-ranking) .team-ranking .panel-heading h2 { font-size: clamp(30px, 4.2dvh, 46px); }
+  .view-presentation #app:has(.team-ranking) .team-ranking .gold-icon { width: clamp(30px, 4dvh, 44px); height: clamp(30px, 4dvh, 44px); }
+  .view-presentation #app:has(.team-ranking) .ranking-labels { flex-shrink: 0; color: var(--muted); font-size: clamp(12px, 1.5dvh, 16px); padding-bottom: 12px; }
+  .view-presentation #app:has(.team-ranking) .team-list { display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); min-height: 0; padding-bottom: 8px; }
+  .view-presentation #app:has(.team-ranking) .team-row { padding-block: 0; grid-template-columns: clamp(32px, 3vw, 52px) minmax(0, 1fr) auto; gap: clamp(10px, 1.3vw, 22px); }
+  .view-presentation #app:has(.team-ranking) .team-row .rank-number { font-size: clamp(24px, 3.5dvh, 38px); color: var(--forest); font-weight: 700; }
+  .view-presentation #app:has(.team-ranking) .leading-row .rank-number { color: #997730; }
+  .view-presentation #app:has(.team-ranking) .team-name > strong { font-size: clamp(19px, min(2vw, 3.4dvh), 36px); }
+  .view-presentation #app:has(.team-ranking) .mini-bar { height: 5px; max-width: 420px; margin-top: 8px; }
+  .view-presentation #app:has(.team-ranking) .team-score > strong { font-size: clamp(32px, 5.2dvh, 60px); font-weight: 700; }
+  .view-presentation #app:has(.team-ranking) .team-score > small { margin-top: 4px; line-height: 1.2; color: var(--muted); font-size: clamp(11px, 1.6dvh, 17px); }
+  .view-presentation #app:has(.team-ranking) .panel-note { flex-shrink: 0; padding-block: 12px; font-size: clamp(11px, 1.4dvh, 15px); }
+  .view-presentation #app:has(.presentation-rankings) .player-row { flex: 1; min-height: 0; padding-block: 0; margin-inline: 20px; gap: 10px; }
+  .view-presentation #app:has(.presentation-rankings) .player-row .rank-number { width: 20px; flex-shrink: 0; }
+  .view-presentation #app:has(.presentation-rankings) .player-row .avatar { width: clamp(28px, 2.5vw, 42px); height: clamp(28px, 2.5vw, 42px); flex-shrink: 0; font-size: 12px; }
+  .view-presentation #app:has(.presentation-rankings) .player-name > strong { font-size: clamp(16px, min(1.4vw, 2.5dvh), 24px); line-height: 1.15; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .view-presentation #app:has(.presentation-rankings) .player-name > small { font-size: clamp(10px, 1.3dvh, 14px); }
+  .view-presentation #app:has(.presentation-rankings) .player-points { font-size: clamp(24px, 3.3dvh, 36px); }
+  .view-presentation #app:has(.presentation-rankings) .presentation-ranking-sidebar:has(.final-summary) { gap: clamp(10px, 1.4dvh, 16px); }
+  .view-presentation #app:has(.presentation-rankings) .presentation-ranking-sidebar:has(.final-summary) .player-name > strong { font-size: clamp(16px, min(1.3vw, 2.2dvh), 22px); }
+  .view-presentation #app:has(.presentation-rankings) .presentation-ranking-sidebar:has(.final-summary) .player-name > small { margin-top: 3px; line-height: 1.2; }
+  .view-presentation #app:has(.presentation-question-layout) .presentation-question-layout { flex: 1; min-height: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 1.6vw, 28px); }
+  .view-presentation #app:has(.presentation-question-layout) .question-stage { min-height: 0; padding: clamp(20px, 2.4vw, 36px); }
+  .view-presentation #app:has(.presentation-question-layout) .question-stage > h1 { flex-shrink: 0; font-size: clamp(27px, min(2.6vw, 4.6dvh), 46px); margin-block: 16px 22px; }
+  .view-presentation #app:has(.presentation-question-layout) .question-stage-header { flex-shrink: 0; }
+  .view-presentation #app:has(.presentation-question-layout) .question-category { margin-top: 14px; }
+  .view-presentation #app:has(.presentation-question-layout) .stage-options { flex-shrink: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-block: 6px 22px; }
+  .view-presentation #app:has(.presentation-question-layout) .stage-option { min-height: clamp(62px, 10dvh, 108px); padding: 16px; }
+  .view-presentation #app:has(.presentation-question-layout) .stage-option > strong { font-size: clamp(17px, 1.6vw, 27px); }
+  .view-presentation #app:has(.presentation-question-layout) .stage-input-hint { flex-shrink: 0; padding: 22px; margin-block: 6px 22px; }
+  .view-presentation #app:has(.presentation-question-layout) .stage-input-hint strong { font-size: clamp(19px, 2vw, 27px); }
+  .view-presentation #app:has(.presentation-question-layout) .stage-bottom { flex-shrink: 0; flex-direction: row; align-items: center; gap: 16px; padding-top: 16px; }
+  .view-presentation #app:has(.presentation-question-layout) .solution { flex-shrink: 0; padding: 16px; }
+  .view-presentation #app:has(.presentation-question-layout) .solution h2 { font-size: clamp(26px, 2.6vw, 38px); }
+  .view-presentation #app:has(.presentation-question-layout) .solution p { font-size: clamp(14px, 1.2vw, 19px); }
+  .view-presentation #app:has(.presentation-question-layout) .table-scroll { min-height: 0; overflow: auto; margin-bottom: 16px; }
+  .view-presentation #app:has(.presentation-question-layout) .team-row { grid-template-columns: clamp(28px, 2vw, 38px) minmax(0, 1fr) auto; gap: clamp(8px, 1vw, 16px); }
+  .view-presentation #app:has(.presentation-question-layout) .team-name > strong { font-size: clamp(16px, min(1.5vw, 3dvh), 30px); }
+  .view-presentation #app:has(.presentation-question-layout) .team-score > strong { font-size: clamp(30px, 4.8dvh, 52px); }
+  .view-presentation #app:has(.presentation-question-layout) .team-score > small { font-size: clamp(10px, 1.3dvh, 14px); }
+  .view-presentation #app:has(.team-ranking) .split-team-scores { --team-score-columns: clamp(32px, 3vw, 52px) minmax(0, 1fr) clamp(98px, 8vw, 150px) clamp(142px, 11vw, 200px); --team-score-gap: clamp(10px, 1.3vw, 22px); }
+  .view-presentation #app:has(.presentation-question-layout) .split-team-scores { --team-score-columns: clamp(28px, 2vw, 38px) minmax(0, 1fr) clamp(80px, 6.8vw, 130px) clamp(104px, 9.5vw, 178px); --team-score-gap: clamp(8px, 1vw, 16px); }
+  .view-presentation #app:has(.team-ranking) .split-team-scores .team-row,
+  .view-presentation #app:has(.team-ranking) .split-team-scores .ranking-labels { display: grid; grid-template-columns: var(--team-score-columns); gap: var(--team-score-gap); }
+  .view-presentation #app:has(.team-ranking) .split-team-scores .ranking-labels { align-items: end; font-size: clamp(12px, 1.5dvh, 16px); }
+  .view-presentation #app:has(.team-ranking) .split-team-scores .ranking-labels > span { text-align: center; color: var(--ink); font-weight: 700; }
+  .view-presentation #app:has(.team-ranking) .split-team-scores .ranking-labels > span:first-child { grid-column: span 2; text-align: left; }
+  .view-presentation #app:has(.team-ranking) .split-team-scores .ranking-labels small { display: block; color: var(--muted); font-size: clamp(10px, 1.25dvh, 13px); font-weight: 400; margin-top: 3px; }
+  .view-presentation #app:has(.team-ranking) .split-team-scores .team-score { min-width: 0; text-align: center; padding: 6px 8px; border-radius: 8px; }
+  .view-presentation #app:has(.team-ranking) .split-team-scores .team-average { background: #eaf1e6; color: var(--forest); }
+  .view-presentation #app:has(.team-ranking) .split-team-scores .team-total { background: #f5ecd9; color: #806027; }
+  .view-presentation #app:has(.presentation-question-layout) .split-team-scores .team-score > strong { font-size: clamp(26px, min(2.65vw, 4.8dvh), 46px); }
+}
+@media (min-width: 801px) and (max-width: 1100px) {
+  .view-presentation #app:has(.presentation-rankings) .player-row .avatar { display: none; }
+}
+@media (min-width: 801px) and (max-height: 800px) {
+  .view-presentation #app:has(.presentation-rankings) .presentation-ranking-sidebar:has(.final-summary) .individual-ranking .eyebrow { display: none; }
+  .view-presentation #app:has(.presentation-rankings) .presentation-ranking-sidebar:has(.final-summary) .individual-ranking h2 { margin-top: 0; }
 }
 
 .presentation-layout { position: relative; width: calc(100% - clamp(48px, 7vw, 128px)); max-width: 1760px; margin: 38px auto 28px; }
@@ -283,7 +334,16 @@ strong { font-weight: 650; }
 .presentation-section-title { display: flex; align-items: center; justify-content: space-between; gap: 20px; color: white; margin-bottom: 24px; }
 .presentation-section-title h1 { margin: 10px 0 0; font-size: clamp(33px, 3vw, 50px); }
 .presentation-rankings { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; }
+.presentation-ranking-sidebar { display: flex; flex-direction: column; gap: 20px; }
 .ranking-labels { display: flex; justify-content: space-between; margin: 0 26px; padding: 0 0 10px; border-bottom: 1px solid var(--line); color: #88957f; font-size: 10px; }
+.split-team-scores { --team-score-columns: 28px minmax(0, 1fr) 72px 86px; }
+.split-team-scores .team-row, .split-team-scores .ranking-labels { display: grid; grid-template-columns: var(--team-score-columns); gap: 10px; }
+.split-team-scores .ranking-labels > span { text-align: center; font-weight: 700; }
+.split-team-scores .ranking-labels > span:first-child { grid-column: span 2; text-align: left; }
+.split-team-scores .ranking-labels small { display: block; margin-top: 3px; font-weight: 400; }
+.split-team-scores .team-score { min-width: 0; text-align: center; border-radius: 6px; padding: 6px; }
+.split-team-scores .team-average { background: #eaf1e6; color: var(--forest); }
+.split-team-scores .team-total { background: #f5ecd9; color: #806027; }
 .team-ranking .team-row { padding-block: 15px; }
 .team-ranking .team-score > strong { font-size: 26px; }
 .team-ranking .team-name > strong { font-size: 16px; }
@@ -300,6 +360,11 @@ strong { font-weight: 650; }
 .final-summary > span { font-size: 11px; color: var(--muted); }
 .presentation-question-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; }
 .question-stage { display: flex; flex-direction: column; padding: 32px; min-height: 600px; }
+.question-stage-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.question-stage-header > div:first-child { min-width: 0; }
+.stage-countdown { flex-shrink: 0; }
+.stage-countdown .timer { width: clamp(74px, 7vw, 110px); }
+.stage-countdown .timer-ring strong { font-size: clamp(30px, 3vw, 44px); }
 .question-stage .question-meta .eyebrow { font-size: 15px; }
 .question-stage .points-badge { font-size: 13px; }
 .question-category { display: block; color: #9ba18d; font-size: 12px; margin-top: 26px; }

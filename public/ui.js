@@ -3,6 +3,7 @@ export const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '
 export const number = value => new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(value || 0);
 export const initials = name => String(name).split(/\s+/).map(s => s[0]).slice(0, 2).join('').toUpperCase();
 export const teamIndex = name => TEAMS.indexOf(name);
+export const teamLabel = name => String(name ?? '').replace(/^OPS-/, '');
 const paths = {
   arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
@@ -41,17 +42,23 @@ export function progress(state) {
   const percent = state.eligibleCount ? Math.round(state.answerCount / state.eligibleCount * 100) : 0;
   return `<div class="answer-progress"><div><span>${icon('users')} Answers received</span><strong><span data-answer-count>${state.answerCount}</span> <span class="muted">/ ${state.eligibleCount}</span></strong></div><div class="progress-track"><span style="width:${percent}%"></span></div></div>`;
 }
-export function teamRows(teams, { lobby = false } = {}) {
+export function teamRows(teams, { lobby = false, splitScores = false } = {}) {
   const rows = lobby ? TEAMS.map(name => teams.find(t => t.name === name)) : teams;
   const max = Math.max(1, ...teams.map(t => lobby ? t.count : t.average));
-  return rows.map((team, i) => `<div class="team-row ${!lobby && team.rank === 1 && team.average > 0 ? 'leading-row' : ''}"><span class="rank-number">${lobby ? `<span class="team-dot team-${teamIndex(team.name)}"></span>` : String(team.rank).padStart(2, '0')}</span><div class="team-name"><strong>${escape(team.name)}</strong><div class="mini-bar"><span class="team-${teamIndex(team.name)}" style="width:${(lobby ? team.count : team.average) / max * 100}%"></span></div></div><div class="team-score"><strong>${number(lobby ? team.count : team.average)}</strong><small>${lobby ? 'players' : `Avg. points · ${number(team.total)} total`}</small></div></div>`).join('');
+  return rows.map(team => `<div class="team-row ${!lobby && team.rank === 1 && team.average > 0 ? 'leading-row' : ''}"><span class="rank-number">${lobby ? `<span class="team-dot team-${teamIndex(team.name)}"></span>` : String(team.rank).padStart(2, '0')}</span><div class="team-name"><strong>${escape(teamLabel(team.name))}</strong><div class="mini-bar"><span class="team-${teamIndex(team.name)}" style="width:${(lobby ? team.count : team.average) / max * 100}%"></span></div></div>${splitScores && !lobby ? `<div class="team-score team-average"><strong>${number(team.average)}</strong></div><div class="team-score team-total"><strong>${number(team.total)}</strong></div>` : `<div class="team-score"><strong>${number(lobby ? team.count : team.average)}</strong><small>${lobby ? 'players' : `Avg. points · ${number(team.total)} total`}</small></div>`}</div>`).join('');
 }
 export function playerRows(players, limit = 5) {
   if (!players.length) return '<div class="empty-state">The first points are waiting for you.</div>';
-  return players.slice(0, limit).map(p => `<div class="player-row"><span class="rank-number">${String(p.rank).padStart(2, '0')}</span><span class="avatar team-${teamIndex(p.team)}">${escape(initials(p.name))}</span><div class="player-name"><strong>${escape(p.name)}</strong><small>${escape(p.team)}</small></div><strong class="player-points">${number(p.points)} <small>pts</small></strong></div>`).join('');
+  return players.slice(0, limit).map(p => `<div class="player-row"><span class="rank-number">${String(p.rank).padStart(2, '0')}</span><span class="avatar team-${teamIndex(p.team)}">${escape(initials(p.name))}</span><div class="player-name"><strong>${escape(p.name)}</strong><small>${escape(teamLabel(p.team))}</small></div><strong class="player-points">${number(p.points)} <small>pts</small></strong></div>`).join('');
+}
+export function teamRankingPanel(state, title = 'Team leaderboard', { splitScores = false } = {}) {
+  return `<section class="panel team-ranking ${splitScores ? 'split-team-scores' : ''}"><div class="panel-heading"><div><span class="eyebrow">Moving up together</span><h2>${escape(title)}</h2></div>${icon('trophy', 'gold-icon')}</div><div class="ranking-labels">${splitScores ? '<span>Team</span><span>Average points<small>per player</small></span><span>Total points<small>whole team</small></span>' : '<span>Team</span><span>Avg. points / player</span>'}</div><div class="team-list">${teamRows(state.teams, { splitScores })}</div></section>`;
+}
+export function playerRankingPanel(state, compact = false) {
+  return `<section class="panel individual-ranking"><div class="panel-heading"><div><span class="eyebrow">Our top quiz minds</span><h2>Top players</h2></div><span class="badge">Top ${compact ? 5 : 10}</span></div>${playerRows(state.topPlayers, compact ? 5 : 10)}</section>`;
 }
 export function rankingPanels(state, compact = false) {
-  return `<section class="panel team-ranking"><div class="panel-heading"><div><span class="eyebrow">Moving up together</span><h2>Team leaderboard</h2></div>${icon('trophy', 'gold-icon')}</div><div class="ranking-labels"><span>Team</span><span>Avg. points / player</span></div><div class="team-list">${teamRows(state.teams)}</div><div class="panel-note">Team score = total points ÷ all registered team members.</div></section><section class="panel individual-ranking"><div class="panel-heading"><div><span class="eyebrow">Our top quiz minds</span><h2>Top players</h2></div><span class="badge">Top ${compact ? 5 : 10}</span></div>${playerRows(state.topPlayers, compact ? 5 : 10)}</section>`;
+  return teamRankingPanel(state) + playerRankingPanel(state, compact);
 }
 export function solution(state) {
   const q = state.question;
@@ -60,5 +67,5 @@ export function solution(state) {
 }
 export function estimateTable(state) {
   if (!state.estimateResults.length) return '<p class="muted empty-state">No estimates were submitted this round.</p>';
-  return `<div class="table-scroll"><table class="estimate-table"><thead><tr><th>Rank / player</th><th>Estimate</th><th>Difference</th>${state.question.type !== 'tiebreaker' ? '<th>Points</th>' : ''}</tr></thead><tbody>${state.estimateResults.map(r => `<tr><td><span class="rank-number">${r.rank}</span><strong>${escape(r.name)}</strong><small>${escape(r.team)}</small></td><td>${number(r.value)}</td><td>${number(r.difference)}</td>${state.question.type !== 'tiebreaker' ? `<td><span class="badge ${r.points ? 'badge-green' : ''}">${r.points > 0 ? '+' : ''}${r.points}</span></td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+  return `<div class="table-scroll"><table class="estimate-table"><thead><tr><th>Rank / player</th><th>Estimate</th><th>Difference</th>${state.question.type !== 'tiebreaker' ? '<th>Points</th>' : ''}</tr></thead><tbody>${state.estimateResults.map(r => `<tr><td><span class="rank-number">${r.rank}</span><strong>${escape(r.name)}</strong><small>${escape(teamLabel(r.team))}</small></td><td>${number(r.value)}</td><td>${number(r.difference)}</td>${state.question.type !== 'tiebreaker' ? `<td><span class="badge ${r.points ? 'badge-green' : ''}">${r.points > 0 ? '+' : ''}${r.points}</span></td>` : ''}</tr>`).join('')}</tbody></table></div>`;
 }
