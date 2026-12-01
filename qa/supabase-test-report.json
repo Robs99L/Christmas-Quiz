@@ -1,0 +1,21 @@
+{
+  "result": "PASS",
+  "project": "nnndfatuvmramzueexof",
+  "testedAt": "2026-12-01T18:24:17.525Z",
+  "cases": [
+    "anonymous writes and private reads blocked; password required",
+    "registration retries deduplicate; player tokens and reconnect verified",
+    "answers immutable; safe retries after locking; reveal scores once; solutions concealed",
+    "estimate ties on both sides; rank-five ties; team denominator includes non-answering members",
+    "database deadline rejects late answers independently of client clocks",
+    "text spellings normalize; wrong text stays wrong; manual correction and undo do not duplicate points",
+    "all 12 questions; selected-only final; tied finalists share rank; regular points unchanged",
+    "reset removes old identities and creates a new session",
+    "300 registrations, 301st rejected, 300 concurrent estimates all saved, correct top-five and total points",
+    "logout revokes the admin session"
+  ],
+  "timings": {
+    "registration300Ms": 4181,
+    "concurrentAnswers300Ms": 4580
+  }
+}

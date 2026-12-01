@@ -3,13 +3,24 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22.19"
+  },
   "scripts": {
     "dev": "node --watch server/index.mjs",
     "start": "node server/index.mjs",
     "build": "node scripts/build.mjs",
     "check": "node --experimental-vm-modules --disable-warning=ExperimentalWarning scripts/check.mjs",
     "test": "node --experimental-test-isolation=none --test test/*.test.mjs",
-    "test:load": "node scripts/load-test.mjs"
+    "test:load": "node scripts/load-test.mjs",
+    "setup:supabase": "node --use-system-ca scripts/setup-supabase.mjs",
+    "test:supabase": "node --use-system-ca scripts/supabase-check.mjs",
+    "test:supabase:browser": "node --use-system-ca scripts/browser-supabase-check.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }

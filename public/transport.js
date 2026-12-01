@@ -1,5 +1,12 @@
-// The UI depends only on this transport contract. Replace this module with
-// Supabase RPC + Realtime later; validation and scoring must remain server-side.
+import { config } from './config.js';
+
+export async function createTransport() {
+  if (config.backend === 'supabase') {
+    const { SupabaseTransport } = await import('./supabase-transport.js');
+    return new SupabaseTransport(config);
+  }
+  return new LocalTransport();
+}
 export class ApiError extends Error {
   constructor(message, status) { super(message); this.status = status; }
 }
@@ -20,7 +27,7 @@ export class LocalTransport {
       }
     }
     let result;
-    try { result = await response.json(); } catch { throw new ApiError('The quiz server is unavailable. Please open the local server address.', response.status); }
+    try { result = await response.json(); } catch { throw new ApiError('The quiz server is unavailable. Please try again later.', response.status); }
     if (!response.ok) throw new ApiError(result.error || 'The request failed.', response.status);
     return result;
   }

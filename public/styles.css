@@ -220,6 +220,31 @@ strong { font-weight: 650; }
   .view-presentation .lobby-teams .panel-note { padding: clamp(10px, 1.6dvh, 20px) 26px; font-size: clamp(10px, 1.4dvh, 15px); }
 }
 
+/* Rankings share the screen height, including the separate final result. */
+@media (min-width: 801px) {
+  .view-presentation #app:has(.presentation-rankings) { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .view-presentation #app:has(.presentation-rankings) .presentation-layout { display: flex; flex-direction: column; min-height: 0; margin-block: 0; padding-block: clamp(16px, 2.5dvh, 28px); }
+  .view-presentation #app:has(.presentation-rankings) .presentation-section-title { flex-shrink: 0; margin-bottom: 14px; }
+  .view-presentation #app:has(.presentation-rankings) .presentation-section-title h1 { font-size: clamp(28px, 4dvh, 40px); }
+  .view-presentation #app:has(.presentation-rankings) .final-summary { flex-shrink: 0; margin-bottom: 14px; padding-block: 12px; }
+  .view-presentation #app:has(.presentation-rankings) .presentation-rankings { flex: 1; min-height: 0; }
+  .view-presentation #app:has(.presentation-rankings) .team-ranking,
+  .view-presentation #app:has(.presentation-rankings) .individual-ranking { display: flex; flex-direction: column; min-height: 0; }
+  .view-presentation #app:has(.presentation-rankings) .panel-heading { flex-shrink: 0; padding-block: 14px 12px; }
+  .view-presentation #app:has(.presentation-rankings) .panel-heading h2 { font-size: clamp(20px, 2.6dvh, 28px); }
+  .view-presentation #app:has(.presentation-rankings) .ranking-labels { flex-shrink: 0; }
+  .view-presentation #app:has(.presentation-rankings) .team-list { display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); min-height: 0; padding-bottom: 8px; }
+  .view-presentation #app:has(.presentation-rankings) .team-row { padding-block: 0; }
+  .view-presentation #app:has(.presentation-rankings) .team-name > strong { font-size: clamp(13px, min(1.3vw, 2.1dvh), 20px); }
+  .view-presentation #app:has(.presentation-rankings) .mini-bar { margin-top: 4px; }
+  .view-presentation #app:has(.presentation-rankings) .team-score > strong { font-size: clamp(18px, 2.7dvh, 30px); }
+  .view-presentation #app:has(.presentation-rankings) .team-score > small { margin-top: 3px; font-size: clamp(8px, 1.1dvh, 11px); }
+  .view-presentation #app:has(.presentation-rankings) .panel-note { flex-shrink: 0; padding-block: 10px; font-size: 11px; }
+  .view-presentation #app:has(.presentation-rankings) .player-row { flex: 1; min-height: 0; padding-block: 0; }
+  .view-presentation #app:has(.presentation-rankings) .player-name > strong { font-size: clamp(13px, min(1.3vw, 2.1dvh), 20px); }
+  .view-presentation #app:has(.presentation-rankings) .player-points { font-size: clamp(22px, 3dvh, 32px); }
+}
+
 .presentation-layout { position: relative; width: calc(100% - clamp(48px, 7vw, 128px)); max-width: 1760px; margin: 38px auto 28px; }
 .presentation-lobby { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; }
 .welcome-panel { position: relative; display: flex; flex-direction: column; min-height: 0; padding: 38px; }

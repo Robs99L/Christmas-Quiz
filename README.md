@@ -4,7 +4,11 @@ A live team quiz for the Christmas party: players at `/`, presentation at `/pres
 
 ## Getting started
 
-Requires Node.js 22 or later. There are no external runtime packages and no `npm install` step.
+Requires Node.js 22.19 or later. Install the Supabase client and build tool once:
+
+```powershell
+npm.cmd install
+```
 
 ```powershell
 npm.cmd start
@@ -14,7 +18,9 @@ npm.cmd start
 - Presentation: <http://localhost:3000/presentation>
 - Host: <http://localhost:3000/admin>
 
-Without configuration, the server prints a random host password when it starts. For a permanent password, copy `.env.example` to `.env` and set `QUIZ_ADMIN_PASSWORD`. `.env` is excluded from Git. Host sessions last twelve hours and expire when the server restarts.
+The configured Supabase project is `nnndfatuvmramzueexof` (RB Christmas Quiz). `.env.local` contains the public project URL/key and the private setup credentials and is excluded from Git. With a public key configured, the local website also uses Supabase. Set `QUIZ_BACKEND=local` to run an independent, file-backed local game instead.
+
+In Supabase mode, the admin password is stored as a bcrypt hash in the private database schema. Host sessions last twelve hours, survive website reloads, and are revoked by signing out. The browser stores the host session token in `sessionStorage`. In standalone local mode, the server prints a random password if `QUIZ_ADMIN_PASSWORD` is not set.
 
 If port 3000 is already in use, set `PORT=3010` in `.env` or in the terminal before starting the server, and use port 3010 in the links. The current local preview runs on port 3010.
 
@@ -68,25 +74,46 @@ Common fields: a unique `id`, `type`, `prompt`, `durationSeconds` (5–600), and
 
 For multiple choice, `correctAnswer` is the **zero-based option index**. `number` and `tiebreaker` expect a JSON number and an optional `unit`. For `text`, the answer is a string; additional accepted spellings go in `acceptedAnswers`. Capitalisation and excess whitespace are normalised. Number fields accept a decimal point or decimal comma, without thousands separators. Displayed numbers use English formatting.
 
-Edit questions between sessions: reset the quiz in the control room, stop the server, archive or remove `.data/quiz-state.json`, edit `questions.json`, and restart. A checksum prevents an old state from being used with a changed question bank. Correct answers are not served as a public file and remain hidden in the player API until the reveal.
+In Supabase mode, edit questions between sessions: reset the quiz in the control room, edit `questions.json`, then run `npm.cmd run setup:supabase`. Setup refuses to replace a changed question bank while players are registered or a round is active. It can safely reapply the same question bank without resetting the quiz.
+
+For standalone local mode, reset the quiz, stop the server, archive or remove `.data/quiz-state.json`, edit `questions.json`, and restart. Correct answers are never built into the public website and remain hidden in the player API until reveal.
 
 ## Realtime and persistence
 
-The Node server is the shared authority for all devices. It distributes state through Server-Sent Events, batches updates within 150 ms and runs a shared server-side timer. Player answers and access tokens are not publicly broadcast. Rankings are recalculated from revealed questions.
+In Supabase mode, Postgres is the shared authority for all devices. Protected RPC functions validate registration, player tokens, deadlines, one-answer enforcement, admin actions and scoring. An answer is acknowledged only after the database transaction commits. Numeric scoring uses exact Postgres decimal arithmetic, including equal differences on opposite sides of the target.
+
+Questions, answers, players, password hashes and admin sessions are held in `quiz_private`, which is excluded from the public Data API and has no browser permissions. Only the sanitized `public.quiz_live` snapshot is readable. Browsers cannot write this table or see unrevealed solutions or other players' access tokens.
+
+Presentation and admin use Supabase Realtime with an HTTP fallback. Smartphones check a small control revision roughly once per second and fetch the full state only when the host changes the round. This avoids one Realtime connection per player and supports the tested event size without depending on the Free plan's Realtime connection limit. Reconnect and tab-focus refresh the state and restore the player's saved answer. Timers use the database deadline; the database rejects late answers regardless of the phone clock.
+
+In standalone local mode, the Node server distributes state through Server-Sent Events, batches updates within 150 ms and runs a shared server-side timer.
 
 The server saves changes atomically to `.data/quiz-state.json` after a 100 ms delay. A normal shutdown waits for saving to finish. An abrupt process or computer failure can lose changes that have not been written yet. The control room reports save failures. Use only one server instance per data directory.
 
-## Connecting Supabase and Netlify later
+## Supabase setup and Netlify deployment
 
-This version needs the local Node server for live games. Supabase and Netlify are not yet connected.
+The Supabase database and 13 demo questions are installed in the configured project. To reapply the schema or update questions between games:
 
-`public/transport.js` isolates the API connection. Later, replace this transport with Supabase RPC and Realtime. Password checks, deadlines, one-answer enforcement and scoring must still run on the server or in the database. Credentials and unrevealed answers must stay out of public client files. The database model and hosting configuration will be implemented during the connection step.
+```powershell
+npm.cmd run setup:supabase
+```
+
+Setup uses `SUPABASE_ACCESS_TOKEN` and `QUIZ_ADMIN_PASSWORD` from `.env.local`. The Personal Access Token is used only for management/setup; the deployed quiz does not need it. The database schema is versioned in `supabase/migrations/202612010001_quiz.sql`.
+
+For Netlify, import this repository and set these **build environment variables**:
+
+| Variable | Value |
+| --- | --- |
+| `SUPABASE_URL` | `https://nnndfatuvmramzueexof.supabase.co` |
+| `SUPABASE_PUBLISHABLE_KEY` | Copy the value from your local `.env.local`, or Supabase Project Settings → API Keys |
+
+`netlify.toml` sets the build command to `npm run build`, the publish directory to `dist`, and Node to version 22. Private tokens, database passwords and the quiz admin password are not needed in Netlify.
 
 ```powershell
 npm.cmd run build
 ```
 
-Builds `dist/` with the frontend and Netlify routing rules for the three URLs. It contains no answer bank, server password or saved state. A static Netlify deployment has **no working live API** until the backend is connected; the UI reports that the quiz server is unavailable. The local Node server with SSE and file storage cannot be deployed unchanged as a scaling Netlify Function.
+Builds `dist/` with the frontend, bundled official Supabase client, public configuration, CSP headers and routing rules for `/`, `/admin` and `/presentation`. All three views connect directly to Supabase. The Node server is only needed for local preview; Netlify serves the static website. Build fails on Netlify if the public Supabase configuration is missing. Redeploy after changing these environment variables.
 
 ## Verification
 
@@ -96,6 +123,16 @@ npm.cmd test
 npm.cmd run test:load
 ```
 
-Syntax checks, question validation and twelve functional/API tests. The load test creates a temporary server without persistent player data, connects 300 live clients and sends 300 answer requests simultaneously. Results are written to `qa/load-test-report.json`, including connection retries and timings. This local test does not validate a future Supabase plan or the event Wi-Fi.
+Syntax checks, question validation, scoring/API tests and protection against exposing privileged keys in the frontend. The standalone local load test connects 300 SSE clients and submits 300 answers.
 
-`scripts/browser-check.mjs` also runs browser verification through an existing Chromium debugging endpoint on port 9222. It requires a preview server on port 3000; set `QUIZ_TEST_PASSWORD` to its host password. **This check resets the preview state** and is intended only for a test instance. Results are written to `qa/browser-test-report.json`, with local screenshots in `qa/screenshots/`.
+For the connected Supabase project:
+
+```powershell
+npm.cmd run test:supabase -- --load
+```
+
+This checks the real Data API, blocked private reads/writes, password/token authentication, all questions, estimate ties, text corrections, the database deadline, reset, 300 registrations and 300 simultaneous estimate submissions. It refuses an occupied/active quiz and removes its own QA players afterwards. Results are in `qa/supabase-test-report.json`. The connected test recorded all 300 answers in about 4.6 seconds; this does not test the event Wi-Fi.
+
+`scripts/browser-supabase-check.mjs` verifies all three connected views with a running headless Chromium debugging endpoint on port 9222. It also refuses an occupied quiz and cleans up its own players. It tests mobile offline/reload reconnect, admin text correction, Realtime subscriptions, the final, and presentation sizing. Results are in `qa/supabase-browser-report.json`.
+
+`scripts/browser-check.mjs` is the original standalone-local browser check; use it only with `QUIZ_BACKEND=local` and set its test URL and password. It resets that local quiz. Screenshots from both checks are in `qa/screenshots/`.

@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { loadQuestions } from './questions.mjs';
 import { Quiz, QuizError } from './quiz.mjs';
+import { publicConfig } from './config.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon' };
@@ -75,12 +76,18 @@ export async function createQuizServer({ config, password, dataDir = null, secur
     try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw new QuizError('Invalid JSON.'); }
   }
   const server = createServer(async (req, res) => {
+    const frontendConfig = publicConfig();
+    const connect = frontendConfig.backend === 'supabase' ? ` ${frontendConfig.supabaseUrl} ${frontendConfig.supabaseUrl.replace('https:', 'wss:')}` : '';
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'same-origin');
     res.setHeader('X-Frame-Options', 'DENY');
-    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
+    res.setHeader('Content-Security-Policy', `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'${connect}; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`);
     try {
       const url = new URL(req.url, `http://${req.headers.host}`);
+      if (req.method === 'GET' && url.pathname === '/config.js') {
+        res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(`export const config = ${JSON.stringify(frontendConfig)};`); return;
+      }
       if (req.method === 'POST' && req.headers.origin) {
         const origin = new URL(req.headers.origin);
         if (origin.host !== req.headers.host || !['http:', 'https:'].includes(origin.protocol)) throw new QuizError('Requests are only allowed from this quiz site.', 403);
@@ -158,11 +165,19 @@ export async function createQuizServer({ config, password, dataDir = null, secur
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
-    try { process.loadEnvFile(resolve(root, '.env')); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+    for (const file of ['.env', '.env.local']) {
+      try { process.loadEnvFile(resolve(root, file)); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+    }
+    const frontendConfig = publicConfig();
+    if (frontendConfig.backend === 'supabase') {
+      const { bundleSupabaseClient } = await import('../scripts/browser-client.mjs');
+      await bundleSupabaseClient();
+    }
     const app = await createQuizServer({ password: process.env.QUIZ_ADMIN_PASSWORD, dataDir: resolve(root, process.env.QUIZ_DATA_DIR || '.data'), secureCookie: process.env.QUIZ_SECURE_COOKIE === 'true' });
     const port = Number(process.env.PORT || 3000);
     app.server.listen({ port, host: process.env.HOST || '0.0.0.0', backlog: 2048 }, () => {
       console.log(`\nChristmas Quiz is running at http://localhost:${port}`);
+      console.log(`Quiz backend: ${frontendConfig.backend}`);
       console.log(`Players: /  ·  Presentation: /presentation  ·  Host: /admin`);
       if (!process.env.QUIZ_ADMIN_PASSWORD) console.log(`Host password for this run: ${app.password}`);
       console.log('For phones, use this computer’s LAN IP instead of localhost.\n');

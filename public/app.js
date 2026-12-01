@@ -1,4 +1,4 @@
-import { LocalTransport } from './transport.js';
+import { createTransport } from './transport.js';
 import { playerView } from './player.js';
 import { presentationView } from './presentation.js';
 import { adminView } from './admin.js';
@@ -6,7 +6,7 @@ import { TEAMS } from './ui.js';
 
 const mode = location.pathname.replace(/\/$/, '') === '/presentation' ? 'presentation' : location.pathname.replace(/\/$/, '') === '/admin' ? 'admin' : 'player';
 document.body.classList.add(`view-${mode}`);
-const app = document.querySelector('#app'), api = new LocalTransport();
+const app = document.querySelector('#app'), api = await createTransport();
 const storageKey = 'rb.christmas-quiz.player.v1';
 let state, me = null, admin = null, adminChecked = false, connected = false, identity = null;
 let reconnecting = false, busy = false, offset = 0, meRequest = 0, adminRefreshing = false, adminDirty = false, lastRenderKey = '', toastTimer;

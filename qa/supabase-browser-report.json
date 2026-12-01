@@ -1,0 +1,20 @@
+{
+  "result": "PASS",
+  "backend": "Supabase",
+  "browser": "Edg/157.0.4341.46",
+  "testedAt": "2026-12-01T19:16:08.217Z",
+  "realtimeSubscriptions": 2,
+  "cases": [
+    "three URLs connected to Supabase",
+    "mobile registration",
+    "presentation live team counts",
+    "player polling without per-player WebSockets",
+    "offline and reload restore identity and saved answer",
+    "multiple-choice and estimate scoring",
+    "admin text correction",
+    "all 12 questions and selected-player tiebreaker",
+    "shared ranking and final winner",
+    "lobby fits 1366x768 and 1440x900",
+    "no JavaScript exceptions"
+  ]
+}
