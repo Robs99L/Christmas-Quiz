@@ -37,7 +37,8 @@ The QR code will be supplied separately and added later. For now, the presentati
 5. For text questions, review answers after locking: **Correct**, **Incorrect**, or **Automatic**. Select **Reveal answer** to award points. Later text corrections recalculate the score without double-counting.
 6. **Show rankings** displays team and player standings. Continue with the next question.
 7. After revealing question 12, choose finalists and select **Start tiebreaker**. Leading players are preselected. For a team tie, choose representatives; **Leading teams** selects all members of the leading teams.
-8. To start fresh, type `RESET` in the control room and select **Reset quiz**. This removes players, answers, scores and QR settings. All devices return to registration.
+8. Select **Export Excel** in the control room to save an `.xlsx` workbook with Overview, Teams, Players, Answers and Questions sheets. The answer sheet includes every player/question combination, including missing answers, selected option text, scores, manual text decisions, estimate distances/ranks and UTC timestamps. Player IDs distinguish people with the same name. Team ranks use average points; the tiebreaker remains separate. Export is available during the quiz and does not change game state; unrevealed answers are marked as awaiting evaluation. Only authenticated hosts can retrieve the export data.
+9. Export results before resetting. To start fresh, type `RESET` in the control room and select **Reset quiz**. This removes players, answers, scores and QR settings. All devices return to registration.
 
 The browser saves the player ID, session and a random access token in `localStorage`. Registration is restored after a reload or Wi-Fi interruption. Names do not need to be unique; every player receives a separate ID. An answer counts once the player sees the saved confirmation. Short connection failures trigger automatic retries followed by a check against the server’s saved answer.
 

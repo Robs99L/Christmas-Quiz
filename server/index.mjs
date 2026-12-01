@@ -103,6 +103,9 @@ export async function createQuizServer({ config, password, dataDir = null, secur
       if (req.method === 'GET' && url.pathname === '/api/admin/state') {
         requireAdmin(req); quiz.expire(); json(res, { ...quiz.adminSnapshot(), persistenceError }); return;
       }
+      if (req.method === 'GET' && url.pathname === '/api/admin/export') {
+        requireAdmin(req); json(res, quiz.exportSnapshot()); return;
+      }
       if (req.method === 'GET' && url.pathname === '/api/qr') {
         if (!quiz.state.qrDataUrl) throw new QuizError('No QR code has been uploaded yet.', 404);
         const [, mime, encoded] = /^data:(image\/(?:png|jpeg|webp));base64,(.+)$/.exec(quiz.state.qrDataUrl);
@@ -169,10 +172,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       try { process.loadEnvFile(resolve(root, file)); } catch (error) { if (error.code !== 'ENOENT') throw error; }
     }
     const frontendConfig = publicConfig();
-    if (frontendConfig.backend === 'supabase') {
-      const { bundleSupabaseClient } = await import('../scripts/browser-client.mjs');
-      await bundleSupabaseClient();
-    }
+    const { bundleBrowserClients } = await import('../scripts/browser-client.mjs');
+    await bundleBrowserClients();
     const app = await createQuizServer({ password: process.env.QUIZ_ADMIN_PASSWORD, dataDir: resolve(root, process.env.QUIZ_DATA_DIR || '.data'), secureCookie: process.env.QUIZ_SECURE_COOKIE === 'true' });
     const port = Number(process.env.PORT || 3000);
     app.server.listen({ port, host: process.env.HOST || '0.0.0.0', backlog: 2048 }, () => {

@@ -143,6 +143,23 @@ export class Quiz {
       qrUrl: this.state.qrDataUrl ? `/api/qr?v=${createHash('sha256').update(this.state.qrDataUrl).digest('hex').slice(0, 12)}` : null, playerUrl: this.state.playerUrl,
     };
   }
+  exportSnapshot() {
+    return {
+      title: this.config.title, sessionId: this.state.sessionId, phase: this.state.phase,
+      questionNumber: this.state.currentIndex + 1, exportedAt: this.now(),
+      finalists: [...this.state.finalists], teams: structuredClone(this.ranking.teams),
+      players: this.ranking.players.map(p => ({ ...p, joinedAt: this.state.players.find(row => row.id === p.id).joinedAt })),
+      questions: this.config.questions.map((q, index) => ({ ...structuredClone(q), position: index + 1, revealed: this.state.revealed.includes(q.id) })),
+      answers: this.config.questions.flatMap(q => (this.state.answers[q.id] || []).map(a => {
+        const result = this.results[q.id]?.find(row => row.playerId === a.playerId);
+        return {
+          questionId: q.id, playerId: a.playerId, value: a.value, submittedAt: a.submittedAt,
+          override: a.override ?? null, correct: result?.correct ?? null, points: result?.points ?? 0,
+          difference: result?.difference ?? null, rank: result?.rank ?? null,
+        };
+      })),
+    };
+  }
   me(player) {
     const q = this.question;
     const answer = q ? this.state.answers[q.id]?.find(a => a.playerId === player.id) : null;

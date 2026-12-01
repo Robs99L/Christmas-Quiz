@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { loadQuestions } from '../server/questions.mjs';
 import { loadEnvironment, projectConfig, management, query, savePublicKey, sqlLiteral } from './supabase-management.mjs';
@@ -11,7 +11,8 @@ const hash = createHash('sha256').update(JSON.stringify(config)).digest('hex');
 const project = await management('');
 if (project.status !== 'ACTIVE_HEALTHY') throw new Error('Supabase project is not active and healthy.');
 await savePublicKey();
-const migration = await readFile('supabase/migrations/202612010001_quiz.sql', 'utf8');
+const migrationFiles = (await readdir('supabase/migrations')).filter(name => name.endsWith('.sql')).sort();
+const migration = (await Promise.all(migrationFiles.map(name => readFile(`supabase/migrations/${name}`, 'utf8')))).join('\n');
 const seed = `
 do $setup$
 declare s quiz_private.settings; v_config jsonb := ${sqlLiteral(JSON.stringify(config))}::jsonb;

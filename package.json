@@ -18,9 +18,15 @@
     "test:supabase:browser": "node --use-system-ca scripts/browser-supabase-check.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.120.0"
+    "@supabase/supabase-js": "2.120.0",
+    "exceljs": "4.4.0"
   },
   "devDependencies": {
     "esbuild": "0.28.2"
+  },
+  "overrides": {
+    "exceljs": {
+      "uuid": "11.1.1"
+    }
   }
 }

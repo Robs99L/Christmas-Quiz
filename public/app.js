@@ -9,7 +9,7 @@ document.body.classList.add(`view-${mode}`);
 const app = document.querySelector('#app'), api = await createTransport();
 const storageKey = 'rb.christmas-quiz.player.v1';
 let state, me = null, admin = null, adminChecked = false, connected = false, identity = null;
-let reconnecting = false, busy = false, offset = 0, meRequest = 0, adminRefreshing = false, adminDirty = false, lastRenderKey = '', toastTimer;
+let reconnecting = false, busy = false, exporting = false, offset = 0, meRequest = 0, adminRefreshing = false, adminDirty = false, lastRenderKey = '', toastTimer;
 try { identity = JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch { identity = null; }
 if (mode === 'player' && identity) { api.setIdentity(identity); reconnecting = true; }
 
@@ -56,7 +56,7 @@ function render({ resetAnswer = false, force = false } = {}) {
   }
   lastRenderKey = renderKey;
   const saved = captureForm();
-  const context = { state, me, admin, connected, identity, reconnecting, adminChecked };
+  const context = { state, me, admin, connected, identity, reconnecting, adminChecked, exporting };
   app.innerHTML = mode === 'presentation' ? presentationView(context) : mode === 'admin' ? adminView(context) : playerView(context);
   restoreForm(saved, resetAnswer);
   if (busy) app.querySelectorAll('button').forEach(button => { button.disabled = true; });
@@ -189,6 +189,14 @@ app.addEventListener('click', async event => {
       const player = admin.players.find(p => p.id === input.value);
       input.checked = button.dataset.select === 'leaders' ? player.points === topPoints : button.dataset.select === 'teams' ? teams.includes(player.team) : false;
     }
+  } else if (action === 'export-results') {
+    await perform(async () => {
+      exporting = true; render({ force: true });
+      try {
+        const [{ downloadResults }, data] = await Promise.all([import('./export-excel.js'), api.exportResults()]);
+        await downloadResults(data);
+      } finally { exporting = false; }
+    }, 'Excel export downloaded.');
   } else if (action === 'logout') await perform(async () => { await api.logout(); admin = null; }, 'You’re signed out.');
   else if (action === 'fullscreen') {
     try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }
