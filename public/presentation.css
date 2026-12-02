@@ -1,0 +1,92 @@
+/* Presentation: quiet surfaces, tabular scores and restrained event branding. */
+body.view-presentation {
+  --ink: #152538;
+  --muted: #657180;
+  --surface: #ffffff;
+  --line: #e0e5e9;
+  --soft: #f2f4f6;
+  background: #f2f4f6;
+  color: var(--ink);
+}
+.view-presentation h1, .view-presentation h2, .view-presentation h3 { letter-spacing: -.015em; }
+.view-presentation .loading { color: var(--ink); }
+.view-presentation .snowfall, .view-presentation .festive-line { display: none; }
+.view-presentation .site-header { border-bottom: 1px solid #cdd5de; }
+.view-presentation .brand-event { color: var(--ink); letter-spacing: -.01em; }
+.view-presentation .brand-event small { color: var(--muted); letter-spacing: .03em; }
+.view-presentation .panel { border-color: #dce2e7; border-radius: 5px; box-shadow: none; }
+.view-presentation .connection { background: transparent; border: 0; border-radius: 0; padding-inline: 0; color: var(--muted); font-weight: 400; }
+.view-presentation .connection.is-offline { color: #865c15; }
+.view-presentation .status-dot { box-shadow: none; width: 6px; height: 6px; }
+.view-presentation .button, .view-presentation .badge, .view-presentation .live-badge, .view-presentation .light-badge { border-radius: 3px; }
+.view-presentation .badge { background: transparent; border-color: var(--line); color: var(--muted); font-weight: 500; }
+.view-presentation .site-footer { color: var(--muted); font-size: 11px; }
+.view-presentation .eyebrow { letter-spacing: .04em; font-weight: 600; }
+.view-presentation .welcome-heading h1 { color: var(--ink); font-size: clamp(32px, 3.2vw, 54px); line-height: 1.18; font-weight: 500; }
+.view-presentation .welcome-heading p { color: var(--muted); }
+.view-presentation .qr-frame { border-radius: 2px; border-color: var(--line); }
+.view-presentation .qr-placeholder { border: 1px dashed #cdd5de; border-radius: 0; gap: 8px; color: var(--muted); }
+.view-presentation .qr-placeholder strong { font-weight: 500; }
+.view-presentation .qr-placeholder span { font-size: 13px; }
+.view-presentation .live-badge { color: var(--muted); background: transparent; border: 0; padding: 0; font-weight: 400; }
+.view-presentation .lobby-total { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; padding: 8px 0 16px; }
+.view-presentation .lobby-total > strong { font-weight: 500; color: var(--ink); }
+.view-presentation .lobby-total > div { font-weight: 400; color: var(--muted); }
+.view-presentation .team-dot { background: #7f929e; }
+.view-presentation .mini-bar { background: #e8ecef; }
+.view-presentation .mini-bar span { background: #9babb5; opacity: 1; }
+.view-presentation .team-ranking .mini-bar { display: none; }
+.view-presentation .leading-row { background: transparent; margin-inline: 0; padding-inline: 0; border-radius: 0; }
+.view-presentation .split-team-scores .team-score { border-radius: 0; }
+.view-presentation .split-team-scores .team-total { background: transparent; }
+.view-presentation .split-team-scores .team-average { background: #eef4ed; box-shadow: none; }
+.view-presentation .player-name > strong { font-weight: 500; }
+.view-presentation .player-points { font-weight: 500; }
+.view-presentation .stage-option { background: transparent; border-radius: 0; border-width: 0 0 1px; border-color: var(--line); }
+.view-presentation .option-letter { border-radius: 0; background: #f0f3f5; border: 0; color: var(--muted); font-weight: 500; }
+.view-presentation .stage-option > strong { font-weight: 500; }
+.view-presentation .stage-input-hint { padding: 16px 0; border-width: 1px 0 0; border-radius: 0; background: transparent; }
+.view-presentation .stage-input-hint p { margin: 0; font-size: clamp(16px, 1.5vw, 22px); }
+.view-presentation .points-badge { color: var(--muted); font-weight: 400; }
+.view-presentation .points-badge .icon, .view-presentation .solution h2 .icon { display: none; }
+.view-presentation .solution { background: #f4f7f3; border-radius: 0; border-width: 0 0 0 3px; border-color: #7e9d7b; }
+.view-presentation .solution h2 { font-weight: 500; }
+.view-presentation .solution .eyebrow { text-transform: none; letter-spacing: 0; }
+.view-presentation .timer-ring { aspect-ratio: auto; min-height: 52px; }
+.view-presentation .timer-ring svg { display: none; }
+.view-presentation .timer-ring strong { position: relative; min-height: 52px; font-weight: 500; }
+.view-presentation .timer > span { text-transform: lowercase; font-size: 12px; }
+.view-presentation .final-summary { border-left: 3px solid #7e9d7b; }
+.view-presentation .final-summary h2 { font-weight: 500; }
+
+/* Match the responsive scoreboard tracks already defined in styles.css. */
+.view-presentation #app:has(.presentation-layout) .team-ranking .panel-heading h2 { font-weight: 500; }
+.view-presentation #app:has(.presentation-layout) .team-row .rank-number { color: var(--muted); font-weight: 400; }
+.view-presentation #app:has(.presentation-layout) .leading-row .rank-number { color: var(--ink); font-weight: 600; }
+.view-presentation #app:has(.presentation-layout) .team-name > strong { font-weight: 500; letter-spacing: 0; }
+.view-presentation #app:has(.presentation-layout) .split-team-scores .ranking-labels > span { text-align: right; font-weight: 500; }
+.view-presentation #app:has(.presentation-layout) .split-team-scores .ranking-labels > span:first-child { text-align: left; }
+.view-presentation #app:has(.presentation-layout) .split-team-scores .ranking-labels .average-label { color: #2d603a; font-weight: 600; }
+.view-presentation #app:has(.presentation-layout) .split-team-scores .team-score { text-align: right; border-radius: 0; }
+.view-presentation #app:has(.presentation-layout) .split-team-scores .team-total { background: transparent; color: var(--ink); }
+.view-presentation #app:has(.presentation-layout) .split-team-scores .team-total > strong { font-weight: 500; }
+.view-presentation #app:has(.presentation-layout) .split-team-scores .team-player-count > strong { font-weight: 400; }
+.view-presentation #app:has(.presentation-layout) .split-team-scores .team-average { align-self: stretch; display: flex; align-items: center; justify-content: flex-end; background: #eef4ed; color: #2d603a; box-shadow: none; }
+.view-presentation #app:has(.presentation-layout) .split-team-scores .team-average > strong { font-weight: 600; }
+.view-presentation #app:has(.presentation-layout) .presentation-section-title { flex-direction: row; align-items: baseline; color: var(--muted); gap: 12px; margin: 0; }
+.view-presentation #app:has(.presentation-layout) .presentation-section-title h1 { margin: 0; font-weight: 400; color: var(--muted); font-size: clamp(17px, 1.5vw, 22px); line-height: 1.4; }
+.view-presentation #app:has(.presentation-layout) .presentation-section-title .light-badge { padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 400; }
+.view-presentation #app:has(.presentation-layout) .question-stage > h1 { font-weight: 500; }
+.view-presentation #app:has(.presentation-layout) .stage-input-hint { padding: 16px 0; }
+.view-presentation #app:has(.presentation-layout) .player-row .rank-number { color: var(--muted); font-weight: 400; }
+.view-presentation #app:has(.presentation-layout) .player-row .player-name > strong { font-weight: 500; }
+.view-presentation #app:has(.presentation-layout) .player-points { font-weight: 500; }
+
+@media (min-width: 801px) {
+  .view-presentation #app:has(.presentation-layout) .team-ranking .panel-heading h2 { font-size: clamp(26px, 3.5dvh, 38px); }
+  .view-presentation #app:has(.presentation-layout) .stage-option { padding: 16px 0; }
+}
+@media (max-width: 800px) {
+  .view-presentation #app:has(.presentation-layout) .presentation-section-title { flex-wrap: wrap; }
+  .view-presentation .site-footer { align-items: flex-start; }
+}
