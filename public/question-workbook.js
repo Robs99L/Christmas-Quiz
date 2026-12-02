@@ -2,7 +2,8 @@ import { validateQuestionBank, validateQuestion } from './question-validation.js
 
 export const questionColumns = [
   ['type', 'Type', 22], ['prompt', 'Question', 65],
-  ['options', 'Answer options', 55], ['correctAnswer', 'Correct answer', 38],
+  ...'ABCDEF'.split('').map(letter => ['option' + letter, 'Option ' + letter, 30]),
+  ['correctAnswer', 'Correct answer', 38],
 ];
 export const defaultQuestionDurationSeconds = 30;
 const labels = { 'multiple-choice': 'Multiple choice', text: 'Text answer', number: 'Estimate', tiebreaker: 'Tiebreaker' };
@@ -17,13 +18,14 @@ export function createQuestionTemplate(config, Workbook) {
   const sheet = workbook.addWorksheet('Questions', { views: [{ state: 'frozen', xSplit: 2, ySplit: 1 }] });
   sheet.columns = questionColumns.map(([key, header, width]) => ({ key, header, width }));
   sheet.addRows(config.questions.map(q => ({
-    type: labels[q.type], prompt: q.prompt, options: (q.options || []).join('\n'),
+    type: labels[q.type], prompt: q.prompt,
+    ...Object.fromEntries('ABCDEF'.split('').map((letter, i) => ['option' + letter, q.options?.[i] ?? ''])),
     correctAnswer: q.type === 'multiple-choice' ? 'ABCDEF'[q.correctAnswer] : q.correctAnswer,
   })));
   sheet.getCell('A1').note = 'Choose the question type. Row order is the question order: 12 regular questions, then the separate Tiebreaker.';
   sheet.getCell('B1').note = 'Enter your question. Imported questions have a 30-second timer.';
-  sheet.getCell('C1').note = 'Multiple choice: enter 2–6 options, one per line (Alt+Enter) or separated by |. Their order corresponds to A–F. Leave blank for other types.';
-  sheet.getCell('D1').note = 'Multiple choice: enter the correct letter A–F. Text answer: enter the correct text. Estimate or Tiebreaker: enter an Excel numeric value. Use values, not formulas.';
+  for (const column of 'CDEFGH') sheet.getCell(`${column}1`).note = 'Multiple choice: enter one answer option per column. Fill 2–6 options from Option A onwards without gaps. Leave unused options blank. Leave all option columns blank for other types.';
+  sheet.getCell('I1').note = 'Multiple choice: enter the correct letter A–F. Text answer: enter the correct text. Estimate or Tiebreaker: enter an Excel numeric value. Use values, not formulas.';
   for (let row = 2; row <= 14; row++) {
     sheet.getCell(`A${row}`).dataValidation = { type: 'list', allowBlank: false, formulae: [row === 14 ? '"Tiebreaker"' : '"Multiple choice,Text answer,Estimate"'], showErrorMessage: true, errorTitle: 'Choose a question type', error: row === 14 ? 'Question 13 must use Tiebreaker.' : 'Choose Multiple choice, Text answer or Estimate.' };
   }
@@ -84,14 +86,16 @@ export function parseQuestionWorkbook(workbook, title = 'OPS & PXP Christmas Qui
       if (!type) throw Error('Choose Multiple choice, Text answer, Estimate or Tiebreaker.');
       if ((position === 13) !== (type === 'tiebreaker')) throw Error('Only question 13 must use Tiebreaker. Questions 1–12 must use a regular type.');
       const q = { id: 'q' + String(position).padStart(2, '0'), type, prompt: text(fields.prompt), durationSeconds: defaultQuestionDurationSeconds };
+      const options = 'ABCDEF'.split('').map(letter => fields['option' + letter]);
       if (type === 'multiple-choice') {
-        q.options = text(fields.options).split(/\r?\n|\|/).map(option => option.trim()).filter(Boolean);
-        if (q.options.length < 2 || q.options.length > 6) throw Error('Enter 2–6 answer options, one per line or separated by |.');
+        const last = options.findLastIndex(option => option !== '');
+        if (last < 1 || options.slice(0, last + 1).some(option => option === '')) throw Error('Fill 2–6 answer options from Option A onwards, without gaps.');
+        q.options = options.slice(0, last + 1).map(text);
         const letter = text(fields.correctAnswer).toUpperCase();
         if (!/^[A-F]$/.test(letter) || 'ABCDEF'.indexOf(letter) >= q.options.length) throw Error('Correct answer must be the letter of an existing option, e.g. B.');
         q.correctAnswer = 'ABCDEF'.indexOf(letter);
       } else {
-        if (fields.options !== '') throw Error('Clear Answer options for text and estimation questions.');
+        if (options.some(option => option !== '')) throw Error('Clear Option A–F for text and estimation questions.');
         q.correctAnswer = type === 'text' ? text(fields.correctAnswer) : number(fields.correctAnswer);
       }
       validateQuestion(q, position - 1);
