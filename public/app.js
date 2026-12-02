@@ -130,8 +130,12 @@ async function perform(operation, success, errorField) {
 }
 async function submitAnswer(value) {
   const questionId = state.question.id;
+  const expectedRevision = me?.questionId === questionId ? me.answer?.revision || 0 : 0;
   await perform(async () => {
-    try { await api.answer(questionId, value); }
+    try {
+      const saved = await api.answer(questionId, value, expectedRevision);
+      if (state.question?.id === questionId && me) me = { ...me, answer: { value: saved.value, submittedAt: saved.submittedAt, revision: saved.revision }, result: null };
+    }
     catch (error) {
       // If the POST response was lost, a read recovers the authoritative answer.
       if (error.status === 0 || error.status === 409) {

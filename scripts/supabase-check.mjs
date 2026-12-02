@@ -25,7 +25,7 @@ const admin = () => rpc('quiz_admin_state', { p_admin_token: adminToken });
 const action = (p_action, p_payload = {}, error = null) => rpc('quiz_admin_action', { p_admin_token: adminToken, p_action, p_payload }, error);
 const playerArgs = p => ({ p_player_id: p.id, p_player_token: p.token });
 const me = (p, error = null) => rpc('quiz_me', playerArgs(p), error);
-const answer = (p, q, value, error = null) => rpc('quiz_answer', { ...playerArgs(p), p_question_id: q, p_value: value }, error);
+const answer = (p, q, value, error = null, expectedRevision = 0) => rpc('quiz_answer', { ...playerArgs(p), p_question_id: q, p_value: value, p_expected_revision: expectedRevision }, error);
 async function join(i, team = TEAMS[i % 7]) {
   return rpc('quiz_join', { p_name: prefix + i, p_team: team, p_join_token: randomBytes(32).toString('hex') });
 }
@@ -61,6 +61,8 @@ try {
   assert.equal(q1.correctAnswer, undefined); assert.equal(q1.explanation, undefined);
   await answer(players[0], q1.id, config.questions[0].correctAnswer);
   await answer(players[0], q1.id, config.questions[0].correctAnswer);
+  await answer(players[0], q1.id, 0, null, 1);
+  await answer(players[0], q1.id, config.questions[0].correctAnswer, null, 2);
   await answer(players[0], q1.id, 0, 409);
   assert.equal((await me(players[0])).points, 0);
   await action('lock');
@@ -69,7 +71,7 @@ try {
   await action('reveal'); await action('reveal');
   assert.equal((await me(players[0])).points, 3);
   assert.equal((await state()).question.correctAnswer, config.questions[0].correctAnswer);
-  cases.push('answers immutable; safe retries after locking; reveal scores once; solutions concealed');
+  cases.push('answer corrections until locking; stale retry protection; reveal scores latest answer once; solutions concealed');
 
   await action('next');
   const estimate = config.questions[1];

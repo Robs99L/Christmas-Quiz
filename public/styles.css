@@ -180,6 +180,13 @@ strong { font-weight: 650; }
 .answer-option > .icon { width: 17px; color: #91a28e; }
 .option-letter { display: flex; align-items: center; justify-content: center; border: 1px solid #d9e3d2; background: #f0f4e9; border-radius: 7px; width: 33px; height: 33px; flex-shrink: 0; font-size: 13px; color: #597348; font-weight: 650; }
 .answer-field { min-height: 62px; font-size: 22px; margin-bottom: 16px; }
+.answer-option.answer-selected { border-color: var(--forest); background: #edf3e9; box-shadow: inset 3px 0 0 var(--forest); }
+.answer-option.answer-selected .option-letter { background: var(--forest); color: white; }
+.answer-saved.editable-answer-saved { display: flex; align-items: flex-start; gap: 12px; text-align: left; padding: 14px 16px; margin: 12px 0 18px; background: #edf3e9; border: 1px solid #d4e1ce; border-radius: 8px; }
+.answer-saved.editable-answer-saved > .icon { flex: 0 0 22px; width: 22px; height: 22px; margin: 0; }
+.answer-saved.editable-answer-saved h2 { font-size: 16px; margin: 0 0 5px; }
+.answer-saved.editable-answer-saved .saved-value { font-size: 18px; margin: 0 0 5px; }
+.answer-saved.editable-answer-saved p { font-size: 12px; margin: 0; }
 .answer-saved { text-align: center; padding: 24px 0; border-top: 1px solid var(--line); }
 .answer-saved > .icon { width: 40px; height: 40px; color: var(--forest); margin-bottom: 20px; }
 .answer-saved h2 { font-size: 24px; }

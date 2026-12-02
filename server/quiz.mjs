@@ -72,8 +72,12 @@ export class Quiz {
     this.changed();
     return this.adminSnapshot();
   }
-  submit(player, questionId, value) {
+  submit(player, questionId, value, expectedRevision = 0) {
     this.expire();
+    if (!this.state.players.includes(player)) throw new QuizError('Your player registration has expired. Please join again.', 401);
+    const existing = this.state.answers[questionId]?.find(a => a.playerId === player.id);
+    // A lost response can be acknowledged again without changing a saved answer.
+    if (existing && existing.value === value) return { ...existing, revision: existing.revision || 1 };
     const q = this.question;
     if (!q || q.id !== questionId || this.state.phase !== 'question') throw new QuizError('Answers for this question are already locked.', 409);
     if (q.type === 'tiebreaker' && !this.state.finalists.includes(player.id)) throw new QuizError('This round is for selected finalists only.', 403);
@@ -83,13 +87,15 @@ export class Quiz {
       if (typeof value !== 'string' || !value.trim() || value.length > 200) throw new QuizError('Please enter an answer with 1 to 200 characters.');
       value = value.trim();
     }
+    if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0) throw new QuizError('Please refresh your saved answer and try again.');
+    if (expectedRevision !== (existing?.revision || (existing ? 1 : 0))) throw new QuizError('Your saved answer changed. Please check it and try again.', 409);
     const answers = this.state.answers[q.id] ||= [];
-    const existing = answers.find(a => a.playerId === player.id);
     if (existing) {
-      if (existing.value === value) return existing; // safe retry after a lost response
-      throw new QuizError('Your answer has already been saved and cannot be changed.', 409);
+      existing.value = value; existing.submittedAt = this.now(); existing.revision = (existing.revision || 1) + 1;
+      delete existing.override;
+      this.changed(); return existing;
     }
-    const answer = { playerId: player.id, value, submittedAt: this.now() };
+    const answer = { playerId: player.id, value, submittedAt: this.now(), revision: 1 };
     answers.push(answer); this.changed(); return answer;
   }
   start(index, finalists = []) {
@@ -199,7 +205,7 @@ export class Quiz {
       rank: this.ranking.players.find(p => p.id === player.id)?.rank,
       questionId: q?.id || null,
       eligible: q?.type !== 'tiebreaker' || this.state.finalists.includes(player.id),
-      answer: answer ? { value: answer.value, submittedAt: answer.submittedAt } : null,
+      answer: answer ? { value: answer.value, submittedAt: answer.submittedAt, revision: answer.revision || 1 } : null,
       result: q ? this.results[q.id]?.find(r => r.playerId === player.id) || null : null,
     };
   }

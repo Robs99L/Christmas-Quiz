@@ -118,7 +118,7 @@ export async function createQuizServer({ config, password, dataDir = null, secur
         const input = await body(req); json(res, quiz.join(input.name, input.team), 201); return;
       }
       if (req.method === 'POST' && url.pathname === '/api/answer') {
-        const p = player(req), input = await body(req); json(res, quiz.submit(p, input.questionId, input.value)); return;
+        const p = player(req), input = await body(req); json(res, quiz.submit(p, input.questionId, input.value, input.expectedRevision)); return;
       }
       if (req.method === 'POST' && url.pathname === '/api/team') {
         const p = player(req), input = await body(req); json(res, quiz.changeTeam(p, input.team)); return;

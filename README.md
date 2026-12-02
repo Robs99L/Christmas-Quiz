@@ -32,7 +32,7 @@ The QR code will be supplied separately and added later. For now, the presentati
 
 1. Players enter their names and choose exactly one of the seven fixed teams. The screens show actual registration counts without an assumed participant total. Before question 1 starts, registered players can select **Change team** on their phone and save a corrected team without registering again. Team counts update live. Starting question 1 closes registration and team changes; registered players can still reconnect.
 2. In **The running order**, set each upcoming question’s **Answer time (seconds)** and click **Save** (whole seconds, 5–600). This also applies to the tiebreaker. Times are saved in the backend, survive resets and cannot change once that question starts. Select **Next question** to start the shared countdown with the saved time limit.
-3. Each player submits one final answer. Retrying the same request after a connection error does not create a duplicate answer.
+3. Players can change their saved answer while the round is open and the timer is running. Multiple-choice options stay selectable; estimates can be edited and saved with **Update answer**. The last saved answer counts. Locking the round or reaching the database deadline prevents further changes. Each player/question keeps one answer row; saved revisions prevent delayed retries from overwriting a newer answer.
 4. **Lock answers** ends submissions early. The server locks automatically when time runs out; the phone’s clock does not determine the deadline.
 5. Select **Reveal answer** to show the solution and award points. This event uses multiple-choice and estimation questions.
 6. **Show rankings** displays team and player standings. Continue with the next question.
@@ -40,7 +40,7 @@ The QR code will be supplied separately and added later. For now, the presentati
 8. Select **Export Excel** in the control room to save an `.xlsx` workbook with Overview, Teams, Players, Answers and Questions sheets. The answer sheet includes every player/question combination, including missing answers, selected option text, scores, manual text decisions, estimate distances/ranks and UTC timestamps. Player IDs distinguish people with the same name. Team ranks use average points; the tiebreaker remains separate. Export is available during the quiz and does not change game state; unrevealed answers are marked as awaiting evaluation. Only authenticated hosts can retrieve the export data.
 9. Export results before resetting. To start fresh, type `RESET` in the control room and select **Reset quiz**. This removes players, answers, scores and QR settings. All devices return to registration.
 
-The browser saves the player ID, session and a random access token in `localStorage`. Registration is restored after a reload or Wi-Fi interruption. Names do not need to be unique; every player receives a separate ID. An answer counts once the player sees the saved confirmation. Short connection failures trigger automatic retries followed by a check against the server’s saved answer.
+The browser saves the player ID, session and a random access token in `localStorage`. Registration is restored after a reload or Wi-Fi interruption. Names do not need to be unique; every player receives a separate ID. A new or updated answer counts once the player sees the saved confirmation. The previous saved answer remains valid until an update is accepted. Short connection failures trigger automatic retries followed by a check against the server’s saved answer.
 
 ## Scoring
 
@@ -84,7 +84,7 @@ For standalone local mode, reset the quiz, stop the server, archive or remove `.
 
 ## Realtime and persistence
 
-In Supabase mode, Postgres is the shared authority for all devices. Protected RPC functions validate registration, player tokens, deadlines, one-answer enforcement, admin actions and scoring. An answer is acknowledged only after the database transaction commits. Numeric scoring uses exact Postgres decimal arithmetic, including equal differences on opposite sides of the target.
+In Supabase mode, Postgres is the shared authority for all devices. Protected RPC functions validate registration, player tokens, deadlines, one current answer per player/question, admin actions and scoring. An answer is acknowledged only after the database transaction commits. Numeric scoring uses exact Postgres decimal arithmetic, including equal differences on opposite sides of the target.
 
 Questions, answers, players, password hashes and admin sessions are held in `quiz_private`, which is excluded from the public Data API and has no browser permissions. Only the sanitized `public.quiz_live` snapshot is readable. Browsers cannot write this table or see unrevealed solutions or other players' access tokens.
 

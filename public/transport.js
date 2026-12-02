@@ -44,7 +44,7 @@ export class LocalTransport {
   me() { return this.request('/api/me', { player: true }); }
   changeTeam(team) { return this.request('/api/team', { method: 'POST', player: true, data: { team } }); }
   setDuration(questionId, durationSeconds) { return this.request('/api/admin/duration', { method: 'POST', data: { questionId, durationSeconds } }); }
-  answer(questionId, value) { return this.request('/api/answer', { method: 'POST', player: true, data: { questionId, value } }); }
+  answer(questionId, value, expectedRevision = 0) { return this.request('/api/answer', { method: 'POST', player: true, data: { questionId, value, expectedRevision } }); }
   adminState() { return this.request('/api/admin/state'); }
   exportResults() { return this.request('/api/admin/export'); }
   importQuestions(config) { return this.request('/api/admin/import-questions', { method: 'POST', data: { config } }); }

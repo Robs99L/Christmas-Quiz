@@ -14,15 +14,18 @@ test('Reconnect restores identity; forged tokens and invalid teams are rejected'
   assert.throws(() => quiz.join('Late', TEAMS[0]), /closed/);
   assert.equal(quiz.authenticate(identity.id, identity.token).id, identity.id);
 });
-test('Responses are immutable, retries are idempotent, scores appear only at reveal', () => {
+test('Answers can be corrected while open, retries are idempotent, and only the latest answer is scored', () => {
   const { quiz, player } = fixture(); quiz.control('next');
-  quiz.submit(player, 'q01', 1); quiz.submit(player, 'q01', 1);
+  quiz.submit(player, 'q01', 0);
+  quiz.submit(player, 'q01', 1, 1); quiz.submit(player, 'q01', 1, 1);
   assert.equal(quiz.snapshot().answerCount, 1);
-  assert.throws(() => quiz.submit(player, 'q01', 2), /already been saved/);
+  assert.equal(quiz.me(player).answer.revision, 2);
+  assert.throws(() => quiz.submit(player, 'q01', 0, 0), /saved answer changed/);
   assert.equal(quiz.me(player).points, 0);
   assert.equal(quiz.snapshot().question.correctAnswer, undefined);
   assert.throws(() => quiz.control('next'), /first/);
   quiz.control('lock'); quiz.control('reveal'); quiz.control('reveal');
+  assert.throws(() => quiz.submit(player, 'q01', 2, 2), /locked/);
   assert.equal(quiz.me(player).points, 3);
 });
 test('Server deadline rejects late responses even if the client timer is stale', () => {
