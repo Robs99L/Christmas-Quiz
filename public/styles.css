@@ -275,8 +275,10 @@ strong { font-weight: 650; }
   .view-presentation #app:has(.presentation-question-layout) .team-name > strong { font-size: clamp(16px, min(1.5vw, 3dvh), 30px); }
   .view-presentation #app:has(.presentation-question-layout) .team-score > strong { font-size: clamp(30px, 4.8dvh, 52px); }
   .view-presentation #app:has(.presentation-question-layout) .team-score > small { font-size: clamp(10px, 1.3dvh, 14px); }
-  .view-presentation #app:has(.team-ranking) .split-team-scores { --team-score-columns: clamp(32px, 3vw, 52px) minmax(0, 1fr) clamp(98px, 8vw, 150px) clamp(142px, 11vw, 200px); --team-score-gap: clamp(10px, 1.3vw, 22px); }
-  .view-presentation #app:has(.presentation-question-layout) .split-team-scores { --team-score-columns: clamp(28px, 2vw, 38px) minmax(0, 1fr) clamp(80px, 6.8vw, 130px) clamp(104px, 9.5vw, 178px); --team-score-gap: clamp(8px, 1vw, 16px); }
+  .view-presentation #app:has(.team-ranking) .split-team-scores { --team-score-columns: clamp(32px, 3vw, 52px) minmax(0, 1fr) clamp(130px, 10.5vw, 186px) clamp(116px, 10vw, 184px); --team-score-gap: clamp(8px, 1vw, 18px); }
+  .view-presentation #app:has(.team-ranking) .split-team-scores.has-team-players { --team-score-columns: clamp(32px, 2.5vw, 44px) minmax(0, 1fr) clamp(54px, 4.5vw, 82px) clamp(130px, 10.5vw, 186px) clamp(116px, 10vw, 184px); }
+  .view-presentation #app:has(.presentation-question-layout) .split-team-scores { --team-score-columns: clamp(24px, 2vw, 36px) minmax(0, 1fr) clamp(96px, 8.6vw, 152px) clamp(92px, 7.8vw, 148px); --team-score-gap: clamp(6px, .7vw, 12px); }
+  .view-presentation #app:has(.presentation-question-layout) .split-team-scores.has-team-players { --team-score-columns: clamp(34px, 2.5vw, 44px) minmax(0, 1fr) clamp(40px, 3.5vw, 66px) clamp(96px, 8.6vw, 152px) clamp(92px, 7.8vw, 148px); }
   .view-presentation #app:has(.team-ranking) .split-team-scores .team-row,
   .view-presentation #app:has(.team-ranking) .split-team-scores .ranking-labels { display: grid; grid-template-columns: var(--team-score-columns); gap: var(--team-score-gap); }
   .view-presentation #app:has(.team-ranking) .split-team-scores .ranking-labels { align-items: end; font-size: clamp(12px, 1.5dvh, 16px); }
@@ -284,9 +286,16 @@ strong { font-weight: 650; }
   .view-presentation #app:has(.team-ranking) .split-team-scores .ranking-labels > span:first-child { grid-column: span 2; text-align: left; }
   .view-presentation #app:has(.team-ranking) .split-team-scores .ranking-labels small { display: block; color: var(--muted); font-size: clamp(10px, 1.25dvh, 13px); font-weight: 400; margin-top: 3px; }
   .view-presentation #app:has(.team-ranking) .split-team-scores .team-score { min-width: 0; text-align: center; padding: 6px 8px; border-radius: 8px; }
-  .view-presentation #app:has(.team-ranking) .split-team-scores .team-average { background: #eaf1e6; color: var(--forest); }
-  .view-presentation #app:has(.team-ranking) .split-team-scores .team-total { background: #f5ecd9; color: #806027; }
-  .view-presentation #app:has(.presentation-question-layout) .split-team-scores .team-score > strong { font-size: clamp(26px, min(2.65vw, 4.8dvh), 46px); }
+  .view-presentation #app:has(.team-ranking) .split-team-scores .ranking-labels .average-label { color: var(--forest); }
+  .view-presentation #app:has(.team-ranking) .split-team-scores .team-average { background: #e5efdf; color: var(--forest); box-shadow: inset 0 0 0 1px #c4d4bd; }
+  .view-presentation #app:has(.team-ranking) .split-team-scores .team-total { background: #f6f2e9; color: var(--ink); }
+  .view-presentation #app:has(.team-ranking) .split-team-scores .team-player-count { padding-inline: 0; }
+  .view-presentation #app:has(.team-ranking) .split-team-scores .team-player-count > strong { font-size: clamp(24px, 3.5dvh, 38px); color: var(--muted); }
+  .view-presentation #app:has(.team-ranking) .split-team-scores .team-total > strong { font-size: clamp(28px, min(3vw, 4.4dvh), 48px); }
+  .view-presentation #app:has(.team-ranking) .split-team-scores .team-average > strong { font-size: clamp(32px, min(3.5vw, 5.2dvh), 56px); font-weight: 800; }
+  .view-presentation #app:has(.presentation-question-layout) .split-team-scores .team-player-count > strong { font-size: clamp(20px, min(1.9vw, 3.4dvh), 32px); }
+  .view-presentation #app:has(.presentation-question-layout) .split-team-scores .team-total > strong { font-size: clamp(22px, min(2.15vw, 4dvh), 38px); }
+  .view-presentation #app:has(.presentation-question-layout) .split-team-scores .team-average > strong { font-size: clamp(26px, min(2.55vw, 4.8dvh), 46px); }
 }
 @media (min-width: 801px) and (max-width: 1100px) {
   .view-presentation #app:has(.presentation-rankings) .player-row .avatar { display: none; }
@@ -341,13 +350,24 @@ strong { font-weight: 650; }
 .presentation-ranking-sidebar { display: flex; flex-direction: column; gap: 20px; }
 .ranking-labels { display: flex; justify-content: space-between; margin: 0 26px; padding: 0 0 10px; border-bottom: 1px solid var(--line); color: #88957f; font-size: 10px; }
 .split-team-scores { --team-score-columns: 28px minmax(0, 1fr) 72px 86px; }
+.split-team-scores.has-team-players { --team-score-columns: 28px minmax(0, 1fr) 48px 72px 86px; }
 .split-team-scores .team-row, .split-team-scores .ranking-labels { display: grid; grid-template-columns: var(--team-score-columns); gap: 10px; }
 .split-team-scores .ranking-labels > span { text-align: center; font-weight: 700; }
 .split-team-scores .ranking-labels > span:first-child { grid-column: span 2; text-align: left; }
 .split-team-scores .ranking-labels small { display: block; margin-top: 3px; font-weight: 400; }
 .split-team-scores .team-score { min-width: 0; text-align: center; border-radius: 6px; padding: 6px; }
-.split-team-scores .team-average { background: #eaf1e6; color: var(--forest); }
-.split-team-scores .team-total { background: #f5ecd9; color: #806027; }
+.split-team-scores .team-average { background: #e5efdf; color: var(--forest); box-shadow: inset 0 0 0 1px #c4d4bd; }
+.split-team-scores .team-total { background: #f6f2e9; color: var(--ink); }
+.split-team-scores .ranking-labels .average-label { color: var(--forest); }
+@media (max-width: 800px) {
+  .split-team-scores.has-team-players { --team-score-columns: 20px minmax(0, 1fr) 36px 58px 70px; }
+  .split-team-scores.has-team-players .team-row, .split-team-scores.has-team-players .ranking-labels { gap: 6px; }
+  .split-team-scores.has-team-players .team-score { padding-inline: 2px; }
+  .split-team-scores.has-team-players .team-player-count > strong { font-size: 16px; color: var(--muted); }
+  .split-team-scores.has-team-players .team-total > strong { font-size: 18px; }
+  .split-team-scores.has-team-players .team-average > strong { font-size: 22px; font-weight: 800; }
+  .split-team-scores.has-team-players .ranking-labels { font-size: 9px; }
+}
 .team-ranking .team-row { padding-block: 15px; }
 .team-ranking .team-score > strong { font-size: 26px; }
 .team-ranking .team-name > strong { font-size: 16px; }
