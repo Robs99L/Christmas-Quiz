@@ -125,15 +125,12 @@ try {
   await presentation.shot('presentation-estimate-reveal');
   await control(admin, 'next'); await control(admin, 'lock'); await control(admin, 'reveal');
   await control(admin, 'next');
-  await mobile.wait('!!document.querySelector("#player-answer") && document.querySelector(".badge")?.textContent === "Text answer"');
-  await setField(mobile, '#player-answer', 'Rudolpf'); await click(mobile, '#answer-form button');
+  await mobile.wait('!!document.querySelector(".answer-option:not(:disabled)")');
+  await click(mobile, '[data-action="answer-choice"][data-value="1"]');
   await mobile.wait('!!document.querySelector(".answer-saved")');
-  await control(admin, 'lock');
-  await admin.wait('!!document.querySelector(".review-controls button:not(:disabled)")');
-  await click(admin, '[data-correct="true"]');
-  await control(admin, 'reveal');
-  await mobile.wait('document.querySelector(".profile-points strong")?.textContent === "13"');
-  await admin.shot('admin-text-review-desktop');
+  await control(admin, 'lock'); await control(admin, 'reveal');
+  await mobile.wait('document.querySelector(".profile-points strong")?.textContent === "11"');
+  await admin.shot('admin-multiple-choice-reveal');
   for (let i = 5; i <= 12; i++) { await control(admin, 'next'); await control(admin, 'lock'); await control(admin, 'reveal'); }
   await control(admin, 'ranking');
   await presentation.wait('!!document.querySelector(".presentation-rankings")');
@@ -152,7 +149,7 @@ try {
   await apiPost('/api/answer', { questionId: 'q13', value: 384399 }, playerHeaders(bob));
   await control(admin, 'lock'); await control(admin, 'reveal');
   await mobile.wait('document.querySelector(".personal-result strong")?.textContent === "Final rank 1"');
-  assert.equal(await mobile.evaluate('document.querySelector(".profile-points strong").textContent'), '13');
+  assert.equal(await mobile.evaluate('document.querySelector(".profile-points strong").textContent'), '11');
   await presentation.wait('!!document.querySelector(".estimate-table")');
   await presentation.shot('presentation-final-reveal');
   assert.deepEqual(errors, [], 'Browser JavaScript exceptions');
@@ -165,7 +162,7 @@ try {
   await admin.call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await admin.evaluate('document.getElementById("toast").hidden=true');
   await admin.shot('admin-mobile');
-  const report = { result: 'PASS', browser: version.Browser, testedAt: new Date().toISOString(), viewportDesktop: ['1440×1000', '1440×900'], viewportMobile: '390×844', cases: ['password rejection and login', 'join and live team counts', 'question sync across three URLs', 'mobile answer submission', 'reload and network reconnect', 'numeric validation', 'estimate ties', 'text override and updated score', 'all 12 regular questions', 'team and individual rankings', 'selected-finalist tiebreaker', 'reset invalidates player identity', 'no horizontal overflow', 'presentation fits viewport without scrolling', 'no JavaScript exceptions'] };
+  const report = { result: 'PASS', browser: version.Browser, testedAt: new Date().toISOString(), viewportDesktop: ['1440×1000', '1440×900'], viewportMobile: '390×844', cases: ['password rejection and login', 'join and live team counts', 'question sync across three URLs', 'mobile answer submission', 'reload and network reconnect', 'numeric validation', 'estimate ties', 'multiple-choice answers and updated score', 'all 12 regular questions', 'team and individual rankings', 'selected-finalist tiebreaker', 'reset invalidates player identity', 'no horizontal overflow', 'presentation fits viewport without scrolling', 'no JavaScript exceptions'] };
   await writeFile('qa/browser-test-report.json', JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify(report, null, 2));
 } finally {

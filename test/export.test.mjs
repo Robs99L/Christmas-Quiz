@@ -10,6 +10,9 @@ const config = await loadQuestions('questions.json');
 const now = () => Date.UTC(2026, 11, 1, 20, 30);
 function completeQuiz() {
   const quiz = new Quiz(structuredClone(config), null, () => {}, now);
+  // Existing answer archives retain compatibility with former text questions.
+  quiz.config.questions[3] = { ...quiz.config.questions[3], type: 'text', correctAnswer: 'Rudolph', acceptedAnswers: ['Rudolf'] };
+  quiz.config.questions[8] = { ...quiz.config.questions[8], type: 'text', correctAnswer: 'Advent', acceptedAnswers: ['Advent season'] };
   const identities = [quiz.join('Alex', TEAMS[0]), quiz.join('Alex', TEAMS[0]), quiz.join('=1+1', TEAMS[1])];
   const players = identities.map(id => quiz.authenticate(id.id, id.token));
   for (let i = 0; i < 12; i++) {

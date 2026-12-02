@@ -39,7 +39,7 @@ test('Excel row order controls the quiz; separate option columns may move and ho
   questions.getCell('C2').value = 12;
   questions.getCell('D2').value = 24;
   questions.getCell('I3').value = -12.75;
-  questions.getCell('I5').value = 'Rudolf';
+  questions.getCell('I5').value = 'b';
   const first = questions.getRow(2).values.slice(), third = questions.getRow(4).values.slice();
   questions.getRow(2).values = third; questions.getRow(4).values = first;
   for (let row = 1; row <= 14; row++) {
@@ -54,7 +54,7 @@ test('Excel row order controls the quiz; separate option columns may move and ho
   assert.equal(result.questions[2].correctAnswer, 1);
   assert.deepEqual(result.questions[2].options, ['12', '24', '25', '31']);
   assert.equal(result.questions[1].correctAnswer, -12.75);
-  assert.equal(result.questions[3].correctAnswer, 'Rudolf');
+  assert.equal(result.questions[3].correctAnswer, 1);
   assert.equal(result.questions[3].acceptedAnswers, undefined);
   assert.equal(result.questions[12].type, 'tiebreaker');
 });
@@ -67,6 +67,7 @@ test('Workbook validation reports row-specific errors and rejects malformed bank
   fails(s => { s.getCell('I3').value = '40,075'; }, /Row 3.*numeric value/);
   fails(s => { s.getCell('A14').value = 'Estimate'; }, /Row 14.*question 13/);
   fails(s => { s.getCell('A2').value = 'Tiebreaker'; }, /Row 2.*Questions 1/);
+  fails(s => { s.getCell('A2').value = 'Text answer'; }, /Row 2.*Free-text/);
   fails(s => { s.getCell('B2').value = 'x'.repeat(501); }, /Row 2.*500/);
   fails(s => { s.getCell('I2').value = { formula: '"B"', result: 'B' }; }, /Row 2.*instead of formulas/);
   fails(s => { s.getCell('E2').value = { formula: '25', result: 25 }; }, /Row 2.*instead of formulas/);
@@ -93,6 +94,9 @@ test('Import validation leaves players and the bank intact on failure and blocks
   const original = structuredClone(quiz.config), originalState = structuredClone(quiz.state);
   const invalid = structuredClone(config); invalid.questions[0].correctAnswer = 100;
   assert.throws(() => quiz.importQuestions(invalid), /existing option/);
+  assert.deepEqual(quiz.config, original); assert.deepEqual(quiz.state, originalState);
+  const textBank = structuredClone(config); textBank.questions[0] = { ...textBank.questions[0], type: 'text', correctAnswer: 'Legacy answer' };
+  assert.throws(() => quiz.importQuestions(textBank), /Free-text/);
   assert.deepEqual(quiz.config, original); assert.deepEqual(quiz.state, originalState);
   const next = structuredClone(config); next.questions[0].prompt = 'Imported question';
   quiz.importQuestions(next);

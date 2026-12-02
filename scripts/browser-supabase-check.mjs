@@ -115,13 +115,12 @@ try {
   assert.deepEqual(reveal.estimateResults.map(r=>[r.rank,r.points]),[[1,5],[1,5],[3,3]]);
   await presentation.wait('!!document.querySelector(".estimate-table")');await presentation.shot('supabase-estimate-reveal');
   await control('next');await control('lock');await control('reveal');await control('next');
-  await mobile.wait('document.querySelector(".badge")?.textContent==="Text answer" && !!document.querySelector("#player-answer")');
-  await setField(mobile,'#player-answer','Rudolpf');await click(mobile,'#answer-form button');await mobile.wait('!!document.querySelector(".answer-saved")');
-  await control('lock');await admin.wait('!!document.querySelector(".review-controls button:not(:disabled)")');
-  await click(admin,'[data-correct="true"][data-player="'+identity.id+'"]');
-  await admin.wait('!!document.querySelector("[data-correct=true].button-primary")');
-  await control('reveal');await mobile.wait('document.querySelector(".profile-points strong")?.textContent==="13"');
-  await admin.shot('supabase-admin-text-review');
+  await mobile.wait('!!document.querySelector(".answer-option:not(:disabled)")');
+  await click(mobile, '[data-action="answer-choice"][data-value="1"]');
+  await mobile.wait('!!document.querySelector(".answer-saved")');
+  await control('lock'); await control('reveal');
+  await mobile.wait('document.querySelector(".profile-points strong")?.textContent === "11"');
+  await admin.shot('admin-multiple-choice-reveal');
   for(let i=5;i<=12;i++){await control('next');await control('lock');await control('reveal');}
   await control('ranking');await presentation.wait('!!document.querySelector(".presentation-rankings")');await presentation.shot('supabase-ranking');
   await admin.wait('!!document.querySelector(".finalist-list")');
@@ -131,12 +130,12 @@ try {
   await setField(mobile,'#player-answer','384400');await click(mobile,'#answer-form button');await mobile.wait('!!document.querySelector(".answer-saved")');
   await control('lock');await control('reveal');
   await mobile.wait('document.querySelector(".personal-result strong")?.textContent==="Final rank 1"');
-  assert.equal(await mobile.evaluate('document.querySelector(".profile-points strong").textContent'),'13');
+  assert.equal(await mobile.evaluate('document.querySelector(".profile-points strong").textContent'),'11');
   await control('ranking');
   await presentation.wait('!!document.querySelector(".final-summary")');await presentation.shot('supabase-final-ranking');
   assert.deepEqual(errors,[],'Browser exceptions');
   assert.ok(realtimeSessions.size>=2,'Realtime subscription did not succeed for admin and presentation');
-  const report={result:'PASS',backend:'Supabase',browser:version.Browser,testedAt:new Date().toISOString(),realtimeSubscriptions:realtimeSessions.size,cases:['three URLs connected to Supabase','mobile registration','presentation live team counts','player polling without per-player WebSockets','offline and reload restore identity and saved answer','multiple-choice and estimate scoring','admin text correction','all 12 questions and selected-player tiebreaker','shared ranking and final winner','lobby fits 1366x768 and 1440x900','no JavaScript exceptions']};
+  const report={result:'PASS',backend:'Supabase',browser:version.Browser,testedAt:new Date().toISOString(),realtimeSubscriptions:realtimeSessions.size,cases:['three URLs connected to Supabase','mobile registration','presentation live team counts','player polling without per-player WebSockets','offline and reload restore identity and saved answer','multiple-choice and estimate scoring','multiple-choice answers without manual review','all 12 questions and selected-player tiebreaker','shared ranking and final winner','lobby fits 1366x768 and 1440x900','no JavaScript exceptions']};
   await writeFile('qa/supabase-browser-report.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
 } finally {
   if(owned&&admin){const current=await admin.evaluate('window.qa.adminState()');if(current.players.every(p=>p.name.startsWith(prefix))){await control('reset',{confirm:'RESET'});console.log('Browser QA players removed; Supabase left in lobby.');}else console.log('Cleanup skipped: other players joined.');}

@@ -30,8 +30,9 @@ test('Server deadline rejects late responses even if the client timer is stale',
   assert.throws(() => quiz.submit(player, 'q01', 1), /locked/);
   assert.equal(quiz.state.phase, 'locked');
 });
-test('Text corrections recompute scores without double counting', () => {
+test('Legacy text corrections recompute scores without double counting', () => {
   const { quiz, player } = fixture();
+  quiz.config.questions[3] = { ...quiz.config.questions[3], type: 'text', correctAnswer: 'Rudolph' };
   for (let i = 0; i < 3; i++) { quiz.control('next'); quiz.control('lock'); quiz.control('reveal'); }
   quiz.control('next'); quiz.submit(player, 'q04', 'Rudolpf'); quiz.control('lock'); quiz.control('reveal');
   assert.equal(quiz.me(player).points, 0);

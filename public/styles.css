@@ -489,6 +489,24 @@ th:not(:first-child), td:not(:first-child) { text-align: right; font-variant-num
 .question-plan-list { padding: 0 26px 16px; }
 .plan-row { display: flex; align-items: center; gap: 12px; padding: 15px 0; border-bottom: 1px solid var(--line); }
 .plan-row:last-child { border-bottom: 0; }
+.question-duration-form { flex: 0 0 130px; min-width: 0; }
+.question-duration-form label { display: block; margin-bottom: 6px; font-size: 10px; color: var(--muted); }
+.question-duration-form label span { font-weight: 400; }
+.question-duration-form > div { display: flex; align-items: center; gap: 6px; }
+.question-duration-form .field { min-height: 36px; padding: 6px 8px; font-size: 14px; width: 70px; }
+.question-duration-form .button { min-height: 36px; padding: 6px 9px; }
+.answer-time-help { padding-inline: 26px; font-size: 12px; line-height: 1.5; }
+.team-change-form { margin: 20px auto 0; max-width: 360px; text-align: left; }
+.team-change-form summary { color: var(--forest); cursor: pointer; font-size: 14px; text-align: center; }
+.team-change-form details[open] { border-top: 1px solid var(--line); padding-top: 16px; }
+.team-change-form details[open] summary { margin-bottom: 18px; }
+.team-change-form .button { width: 100%; }
+@media (max-width: 560px) {
+  .question-plan .plan-row { flex-wrap: wrap; }
+  .question-plan .plan-row > div { flex-basis: calc(100% - 50px); }
+  .question-duration-form { margin-left: 35px; flex-basis: calc(100% - 35px); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .question-duration-form label { margin-bottom: 0; }
+}
 .plan-number { width: 27px; color: #8b9980; font-size: 13px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
 .plan-number .icon { width: 18px; height: 18px; }
 .plan-row > div { min-width: 0; flex: 1; }

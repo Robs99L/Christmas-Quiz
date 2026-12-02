@@ -43,16 +43,18 @@
     },
     {
       "id": "q04",
-      "type": "text",
-      "category": "One word is enough · Demo",
+      "type": "multiple-choice",
+      "category": "Christmas knowledge · Demo",
       "durationSeconds": 35,
       "prompt": "What is the name of the reindeer with the red nose?",
-      "correctAnswer": "Rudolph",
-      "acceptedAnswers": [
-        "Rudolf",
-        "Rudolph the reindeer"
-      ],
-      "explanation": "Rudolph, the red-nosed reindeer. “Rudolf” is also accepted."
+      "correctAnswer": 1,
+      "explanation": "Rudolph is the reindeer with the red nose.",
+      "options": [
+        "Dasher",
+        "Rudolph",
+        "Comet",
+        "Blitzen"
+      ]
     },
     {
       "id": "q05",
@@ -106,16 +108,18 @@
     },
     {
       "id": "q09",
-      "type": "text",
-      "category": "One word is enough · Demo",
+      "type": "multiple-choice",
+      "category": "Christmas knowledge · Demo",
       "durationSeconds": 35,
       "prompt": "What is the season leading up to Christmas called?",
-      "correctAnswer": "Advent",
-      "acceptedAnswers": [
-        "Advent season",
-        "the Advent season"
-      ],
-      "explanation": "Advent is the season of preparation for Christmas."
+      "correctAnswer": 2,
+      "explanation": "Advent is the season of preparation for Christmas.",
+      "options": [
+        "Lent",
+        "Epiphany",
+        "Advent",
+        "Pentecost"
+      ]
     },
     {
       "id": "q10",

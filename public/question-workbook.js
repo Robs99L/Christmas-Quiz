@@ -6,7 +6,7 @@ export const questionColumns = [
   ['correctAnswer', 'Correct answer', 38],
 ];
 export const defaultQuestionDurationSeconds = 30;
-const labels = { 'multiple-choice': 'Multiple choice', text: 'Text answer', number: 'Estimate', tiebreaker: 'Tiebreaker' };
+const labels = { 'multiple-choice': 'Multiple choice', number: 'Estimate', tiebreaker: 'Tiebreaker' };
 const types = new Map(Object.entries(labels).flatMap(([key, label]) => [[key, key], [label.toLowerCase(), key]]));
 export const templateFilename = 'OPS-PXP-Quiz-Question-Template.xlsx';
 
@@ -23,11 +23,11 @@ export function createQuestionTemplate(config, Workbook) {
     correctAnswer: q.type === 'multiple-choice' ? 'ABCDEF'[q.correctAnswer] : q.correctAnswer,
   })));
   sheet.getCell('A1').note = 'Choose the question type. Row order is the question order: 12 regular questions, then the separate Tiebreaker.';
-  sheet.getCell('B1').note = 'Enter your question. Imported questions have a 30-second timer.';
+  sheet.getCell('B1').note = 'Enter your question. Set answer times in the Admin view after importing; the default is 30 seconds.';
   for (const column of 'CDEFGH') sheet.getCell(`${column}1`).note = 'Multiple choice: enter one answer option per column. Fill 2–6 options from Option A onwards without gaps. Leave unused options blank. Leave all option columns blank for other types.';
-  sheet.getCell('I1').note = 'Multiple choice: enter the correct letter A–F. Text answer: enter the correct text. Estimate or Tiebreaker: enter an Excel numeric value. Use values, not formulas.';
+  sheet.getCell('I1').note = 'Multiple choice: enter the correct letter A–F. Estimate or Tiebreaker: enter an Excel numeric value. Use values, not formulas.';
   for (let row = 2; row <= 14; row++) {
-    sheet.getCell(`A${row}`).dataValidation = { type: 'list', allowBlank: false, formulae: [row === 14 ? '"Tiebreaker"' : '"Multiple choice,Text answer,Estimate"'], showErrorMessage: true, errorTitle: 'Choose a question type', error: row === 14 ? 'Question 13 must use Tiebreaker.' : 'Choose Multiple choice, Text answer or Estimate.' };
+    sheet.getCell(`A${row}`).dataValidation = { type: 'list', allowBlank: false, formulae: [row === 14 ? '"Tiebreaker"' : '"Multiple choice,Estimate"'], showErrorMessage: true, errorTitle: 'Choose a question type', error: row === 14 ? 'Question 13 must use Tiebreaker.' : 'Choose Multiple choice or Estimate.' };
   }
   sheet.eachRow((row, index) => {
     row.height = index === 1 ? 32 : 90;
@@ -83,7 +83,7 @@ export function parseQuestionWorkbook(workbook, title = 'OPS & PXP Christmas Qui
       if (Object.values(fields).every(input => input === '')) continue;
       position++;
       const type = types.get(text(fields.type).toLowerCase());
-      if (!type) throw Error('Choose Multiple choice, Text answer, Estimate or Tiebreaker.');
+      if (!type) throw Error('Choose Multiple choice, Estimate or Tiebreaker. Free-text questions are not supported for this quiz.');
       if ((position === 13) !== (type === 'tiebreaker')) throw Error('Only question 13 must use Tiebreaker. Questions 1–12 must use a regular type.');
       const q = { id: 'q' + String(position).padStart(2, '0'), type, prompt: text(fields.prompt), durationSeconds: defaultQuestionDurationSeconds };
       const options = 'ABCDEF'.split('').map(letter => fields['option' + letter]);
@@ -95,8 +95,8 @@ export function parseQuestionWorkbook(workbook, title = 'OPS & PXP Christmas Qui
         if (!/^[A-F]$/.test(letter) || 'ABCDEF'.indexOf(letter) >= q.options.length) throw Error('Correct answer must be the letter of an existing option, e.g. B.');
         q.correctAnswer = 'ABCDEF'.indexOf(letter);
       } else {
-        if (options.some(option => option !== '')) throw Error('Clear Option A–F for text and estimation questions.');
-        q.correctAnswer = type === 'text' ? text(fields.correctAnswer) : number(fields.correctAnswer);
+        if (options.some(option => option !== '')) throw Error('Clear Option A–F for estimation questions.');
+        q.correctAnswer = number(fields.correctAnswer);
       }
       validateQuestion(q, position - 1);
       questions.push(q);

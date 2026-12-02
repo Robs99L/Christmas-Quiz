@@ -28,6 +28,8 @@ export class SupabaseTransport {
     return { p_player_id: this.identity.id, p_player_token: this.identity.token };
   }
   me() { return this.rpc('quiz_me', this.playerArgs(), true); }
+  changeTeam(team) { return this.rpc('quiz_change_team', { ...this.playerArgs(), p_team: team }, true); }
+  setDuration(questionId, durationSeconds) { return this.rpc('quiz_admin_set_duration', { ...this.adminArgs(), p_question_id: questionId, p_duration_seconds: durationSeconds }); }
   answer(questionId, value) { return this.rpc('quiz_answer', { ...this.playerArgs(), p_question_id: questionId, p_value: value }, true); }
   adminArgs() {
     if (!this.adminToken) throw new ApiError('Please sign in as the host.', 401);

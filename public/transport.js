@@ -42,6 +42,8 @@ export class LocalTransport {
   state() { return this.request('/api/state'); }
   join(name, team) { return this.request('/api/join', { method: 'POST', data: { name, team } }); }
   me() { return this.request('/api/me', { player: true }); }
+  changeTeam(team) { return this.request('/api/team', { method: 'POST', player: true, data: { team } }); }
+  setDuration(questionId, durationSeconds) { return this.request('/api/admin/duration', { method: 'POST', data: { questionId, durationSeconds } }); }
   answer(questionId, value) { return this.request('/api/answer', { method: 'POST', player: true, data: { questionId, value } }); }
   adminState() { return this.request('/api/admin/state'); }
   exportResults() { return this.request('/api/admin/export'); }

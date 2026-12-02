@@ -21,7 +21,7 @@ export async function createQuizServer({ config, password, dataDir = null, secur
     await mkdir(dataDir, { recursive: true });
     try {
       const envelope = JSON.parse(await readFile(resolve(dataDir, 'quiz-state.json'), 'utf8'));
-      if (envelope.state?.questionSource === 'excel') config = validateQuestionBank(envelope.config);
+      if (['excel', 'admin'].includes(envelope.state?.questionSource)) config = validateQuestionBank(envelope.config);
       else if (envelope.configHash !== configHash) throw new Error('questions.json has changed. Before starting a new quiz, stop the server and archive or remove .data/quiz-state.json.');
       saved = envelope.state;
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
@@ -31,7 +31,7 @@ export async function createQuizServer({ config, password, dataDir = null, secur
   const persist = () => {
     clearTimeout(saveTimer); saveTimer = null;
     if (!dataDir) return persistence;
-    const serialized = JSON.stringify({ configHash, config: quiz.state.questionSource === 'excel' ? quiz.config : undefined, state: quiz.state });
+    const serialized = JSON.stringify({ configHash, config: ['excel', 'admin'].includes(quiz.state.questionSource) ? quiz.config : undefined, state: quiz.state });
     persistence = persistence.then(async () => {
       const path = resolve(dataDir, 'quiz-state.json');
       await writeFile(`${path}.tmp`, serialized, { mode: 0o600 });
@@ -120,6 +120,16 @@ export async function createQuizServer({ config, password, dataDir = null, secur
       if (req.method === 'POST' && url.pathname === '/api/answer') {
         const p = player(req), input = await body(req); json(res, quiz.submit(p, input.questionId, input.value)); return;
       }
+      if (req.method === 'POST' && url.pathname === '/api/team') {
+        const p = player(req), input = await body(req); json(res, quiz.changeTeam(p, input.team)); return;
+      }
+      if (req.method === 'POST' && url.pathname === '/api/admin/duration') {
+        requireAdmin(req); const input = await body(req);
+        const snapshot = quiz.setDuration(input.questionId, input.durationSeconds);
+        await persist();
+        if (persistenceError) throw new QuizError('The answer time could not be saved. Please try again.', 503);
+        json(res, snapshot); return;
+      }
       if (req.method === 'POST' && url.pathname === '/api/admin/login') {
         throttle(loginAttempts, req.socket.remoteAddress, 10, 600_000);
         const input = await body(req);
@@ -183,7 +193,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const frontendConfig = publicConfig();
     const { bundleBrowserClients } = await import('../scripts/browser-client.mjs');
     await bundleBrowserClients();
-    const app = await createQuizServer({ password: process.env.QUIZ_ADMIN_PASSWORD, dataDir: resolve(root, process.env.QUIZ_DATA_DIR || '.data'), secureCookie: process.env.QUIZ_SECURE_COOKIE === 'true' });
+    const app = await createQuizServer({ password: process.env.QUIZ_ADMIN_PASSWORD, dataDir: frontendConfig.backend === 'supabase' ? null : resolve(root, process.env.QUIZ_DATA_DIR || '.data'), secureCookie: process.env.QUIZ_SECURE_COOKIE === 'true' });
     const port = Number(process.env.PORT || 3000);
     app.server.listen({ port, host: process.env.HOST || '0.0.0.0', backlog: 2048 }, () => {
       console.log(`\nChristmas Quiz is running at http://localhost:${port}`);

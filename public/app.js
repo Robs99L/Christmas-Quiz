@@ -30,14 +30,14 @@ function formError(id, error) {
 }
 function captureForm() {
   const active = document.activeElement;
-  const inputs = [...app.querySelectorAll('[data-persist]')].filter(input => input.type !== 'file').map(input => ({ name: input.name, value: input.value, checked: input.checked, type: input.type }));
+  const inputs = [...app.querySelectorAll('[data-persist]')].filter(input => input.type !== 'file').map(input => ({ id: input.id, name: input.name, value: input.value, checked: input.checked, type: input.type }));
   return { inputs, activeId: active?.id, selection: active?.selectionStart, end: active?.selectionEnd };
 }
 function restoreForm(saved, resetAnswer = false) {
   if (!saved) return;
   for (const input of app.querySelectorAll('[data-persist]')) {
     if (resetAnswer && input.name === 'answer') continue;
-    const previous = saved.inputs.find(p => p.name === input.name && (['checkbox', 'radio'].includes(p.type) ? p.value === input.value : true));
+    const previous = saved.inputs.find(p => (input.id ? p.id === input.id : p.name === input.name) && (['checkbox', 'radio'].includes(p.type) ? p.value === input.value : true));
     if (!previous) continue;
     if (['checkbox', 'radio'].includes(input.type)) input.checked = previous.checked;
     else input.value = previous.value;
@@ -180,6 +180,15 @@ app.addEventListener('submit', async event => {
   } else if (form.id === 'login-form') {
     await perform(async () => { await api.login(data.get('password')); await refreshAdmin(); }, '', 'login-error');
     const passwordField = document.getElementById('admin-password'); if (passwordField) passwordField.value = '';
+  } else if (form.id === 'team-change-form') {
+    const changed = await perform(async () => { me = await api.changeTeam(data.get('team')); }, 'Your team has been updated.', 'team-change-error');
+    if (changed) form.querySelector('details')?.removeAttribute('open');
+  } else if (form.matches('[data-duration-form]')) {
+    const durationSeconds = Number(data.get('durationSeconds'));
+    if (!Number.isInteger(durationSeconds) || durationSeconds < 5 || durationSeconds > 600) { toast('Enter a whole answer time from 5 to 600 seconds.', true); return; }
+    const changed = await perform(async () => { admin = await api.setDuration(form.dataset.questionId, durationSeconds); state = admin; }, 'Answer time saved.');
+    // Saved values must replace the previously persisted input draft.
+    if (changed) { const field = app.querySelector(`#duration-${form.dataset.questionId}`); if (field) field.value = String(durationSeconds); }
   } else if (form.id === 'reset-form') {
     const confirmed = String(data.get('confirm'));
     if (confirmed !== 'RESET') { toast('Please type RESET in the confirmation field.', true); return; }
@@ -217,6 +226,7 @@ app.addEventListener('click', async event => {
       try {
         admin = await api.importQuestions(questionUpload.config);
         state = admin; lastRenderKey = '';
+        app.querySelectorAll('[data-duration-form] [data-persist]').forEach(input => input.removeAttribute('data-persist'));
         questionUpload = { filename: questionUpload.filename, status: 'saved' };
       } catch (error) { questionUpload.status = 'ready'; throw error; }
     }, 'Questions imported. The quiz is ready to start.', 'question-import-error');

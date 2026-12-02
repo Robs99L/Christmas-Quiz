@@ -30,11 +30,11 @@ The QR code will be supplied separately and added later. For now, the presentati
 
 ## Hosting the quiz
 
-1. Players enter their names and choose exactly one of the seven fixed teams. The screens show actual registration counts without an assumed participant total. Registration closes when the first question starts; registered players can still reconnect.
-2. Select **Next question**. The shared countdown starts with the question’s time limit.
+1. Players enter their names and choose exactly one of the seven fixed teams. The screens show actual registration counts without an assumed participant total. Before question 1 starts, registered players can select **Change team** on their phone and save a corrected team without registering again. Team counts update live. Starting question 1 closes registration and team changes; registered players can still reconnect.
+2. In **The running order**, set each upcoming question’s **Answer time (seconds)** and click **Save** (whole seconds, 5–600). This also applies to the tiebreaker. Times are saved in the backend, survive resets and cannot change once that question starts. Select **Next question** to start the shared countdown with the saved time limit.
 3. Each player submits one final answer. Retrying the same request after a connection error does not create a duplicate answer.
 4. **Lock answers** ends submissions early. The server locks automatically when time runs out; the phone’s clock does not determine the deadline.
-5. For text questions, review answers after locking: **Correct**, **Incorrect**, or **Automatic**. Select **Reveal answer** to award points. Later text corrections recalculate the score without double-counting.
+5. Select **Reveal answer** to show the solution and award points. This event uses multiple-choice and estimation questions.
 6. **Show rankings** displays team and player standings. Continue with the next question.
 7. After revealing question 12, choose finalists and select **Start tiebreaker**. Leading players are preselected. For a team tie, choose representatives; **Leading teams** selects all members of the leading teams.
 8. Select **Export Excel** in the control room to save an `.xlsx` workbook with Overview, Teams, Players, Answers and Questions sheets. The answer sheet includes every player/question combination, including missing answers, selected option text, scores, manual text decisions, estimate distances/ranks and UTC timestamps. Player IDs distinguish people with the same name. Team ranks use average points; the tiebreaker remains separate. Export is available during the quiz and does not change game state; unrevealed answers are marked as awaiting evaluation. Only authenticated hosts can retrieve the export data.
@@ -47,7 +47,6 @@ The browser saves the player ID, session and a random access token in `localStor
 | Question type | Points |
 | --- | --- |
 | Multiple choice | 3 for a correct answer |
-| Text answer | 5 for a correct answer; accepted spellings and manual corrections supported |
 | Estimate | The top five ranks earn 5, 4, 3, 2 and 1 point |
 | Tiebreaker | Separate final ranking by distance from the answer; regular scores stay unchanged |
 
@@ -57,11 +56,11 @@ Team score = **total points ÷ all registered team members**. Players who have n
 
 ## Editing the demo questions
 
-Hosts can download **Download template** under **Question upload** in `/admin`, edit the 13 demo rows and upload the resulting `.xlsx` file. The template is also available at `public/assets/OPS-PXP-Quiz-Question-Template.xlsx` and contains one Questions sheet with **Type**, **Question**, separate **Option A** through **Option F** columns, and **Correct answer**. Row order determines question order: 12 regular questions followed by the separate tiebreaker. Choose types from the dropdown. For multiple choice, enter one option per column, filling 2–6 options from Option A onwards without gaps; leave unused options blank. The solution is the correct letter A–F. Leave all option columns blank for other types, enter the correct text for text questions and an Excel numeric value for estimates. Imported questions use a 30-second timer. The browser shows row-specific errors and a full preview before **Import 13 questions** saves the complete bank.
+Hosts can download **Download template** under **Question upload** in `/admin`, edit the 13 demo rows and upload the resulting `.xlsx` file. The template is also available at `public/assets/OPS-PXP-Quiz-Question-Template.xlsx` and contains one Questions sheet with **Type**, **Question**, separate **Option A** through **Option F** columns, and **Correct answer**. Row order determines question order: 12 regular questions followed by the separate tiebreaker. Choose types from the dropdown. For multiple choice, enter one option per column, filling 2–6 options from Option A onwards without gaps; leave unused options blank. The solution is the correct letter A–F. Leave all option columns blank for estimates and enter an Excel numeric value as the correct answer. Only Multiple choice, Estimate and Tiebreaker are supported for uploads. Imported questions default to 30 seconds; set individual answer times in the Admin running order after importing. The browser shows row-specific errors and a full preview before **Import 13 questions** saves the complete bank.
 
-Import is allowed only in the lobby before question 1, with no existing answers. Registered players retain their IDs and teams. Backend validation and an atomic database write prevent partial banks or changes during a running quiz. Uploaded questions survive resets and restarts. Supabase setup preserves an Excel-imported bank instead of replacing it with `questions.json`. The template always uses the repository's demo questions, not the private uploaded solutions. The original JSON file remains the initial question source. Use `node scripts/create-question-template.mjs` to regenerate the template.
+Import is allowed only in the lobby before question 1, with no existing answers. Registered players retain their IDs and teams. Backend validation and an atomic database write prevent partial banks or changes during a running quiz. Uploaded questions survive resets and restarts. Supabase setup preserves an Excel-imported or Admin-edited bank instead of replacing it with `questions.json`. The template always uses the repository's demo questions, not the private uploaded solutions. The original JSON file remains the initial question source. Use `node scripts/create-question-template.mjs` to regenerate the template.
 
-`questions.json` contains twelve regular questions and a tiebreaker in position 13. The server validates and loads the file at startup. The current bank contains six multiple-choice questions, four estimates and two text questions. All content is in English and intended as demo material.
+`questions.json` contains twelve regular questions and a tiebreaker in position 13. The server validates and loads the file at startup. The current bank contains eight multiple-choice questions and four estimates. All content is in English and intended as demo material.
 
 Common fields: a unique `id`, `type`, `prompt`, `durationSeconds` (5–600), and optional `category` and `explanation`.
 
@@ -77,7 +76,7 @@ Common fields: a unique `id`, `type`, `prompt`, `durationSeconds` (5–600), and
 }
 ```
 
-For multiple choice, `correctAnswer` is the **zero-based option index**. `number` and `tiebreaker` expect a JSON number and an optional `unit`. For `text`, the answer is a string; additional accepted spellings go in `acceptedAnswers`. Capitalisation and excess whitespace are normalised. Number fields accept a decimal point or decimal comma, without thousands separators. Displayed numbers use English formatting.
+For multiple choice, `correctAnswer` is the **zero-based option index**. `number` and `tiebreaker` expect a JSON number and an optional `unit`. Legacy text-question records remain readable for existing answer archives, but new Excel imports do not accept text questions. Number fields accept a decimal point or decimal comma, without thousands separators. Displayed numbers use English formatting.
 
 In Supabase mode, edit questions between sessions: reset the quiz in the control room, edit `questions.json`, then run `npm.cmd run setup:supabase`. Setup refuses to replace a changed question bank while players are registered or a round is active. It can safely reapply the same question bank without resetting the quiz.
 
@@ -103,7 +102,7 @@ The Supabase database and 13 demo questions are installed in the configured proj
 npm.cmd run setup:supabase
 ```
 
-Setup uses `SUPABASE_ACCESS_TOKEN` and `QUIZ_ADMIN_PASSWORD` from `.env.local`. The Personal Access Token is used only for management/setup; the deployed quiz does not need it. The database schema is versioned in `supabase/migrations/202612010001_quiz.sql`.
+Setup uses `SUPABASE_ACCESS_TOKEN` and `QUIZ_ADMIN_PASSWORD` from `.env.local`. The Personal Access Token is used only for management/setup; the deployed quiz does not need it. The database schema and subsequent changes are versioned in `supabase/migrations/`.
 
 For Netlify, import this repository and set these **build environment variables**:
 
@@ -138,8 +137,8 @@ For the connected Supabase project:
 npm.cmd run test:supabase -- --load
 ```
 
-This checks the real Data API, blocked private reads/writes, password/token authentication, all questions, estimate ties, text corrections, the database deadline, reset, 300 registrations and 300 simultaneous estimate submissions. It refuses an occupied/active quiz and removes its own QA players afterwards. Results are in `qa/supabase-test-report.json`. The connected test recorded all 300 answers in about 4.6 seconds; this does not test the event Wi-Fi.
+This checks the real Data API, blocked private reads/writes, password/token authentication, all questions, estimate ties, the database deadline, reset, 300 registrations and 300 simultaneous estimate submissions. It refuses an occupied/active quiz and removes its own QA players afterwards. Results are in `qa/supabase-test-report.json`. The connected test recorded all 300 answers in about 4.6 seconds; this does not test the event Wi-Fi.
 
-`scripts/browser-supabase-check.mjs` verifies all three connected views with a running headless Chromium debugging endpoint on port 9222. It also refuses an occupied quiz and cleans up its own players. It tests mobile offline/reload reconnect, admin text correction, Realtime subscriptions, the final, and presentation sizing. Results are in `qa/supabase-browser-report.json`.
+`scripts/browser-supabase-check.mjs` verifies all three connected views with a running headless Chromium debugging endpoint on port 9222. It also refuses an occupied quiz and cleans up its own players. It tests mobile offline/reload reconnect, admin question answers, Realtime subscriptions, the final, and presentation sizing. Results are in `qa/supabase-browser-report.json`.
 
 `scripts/browser-check.mjs` is the original standalone-local browser check; use it only with `QUIZ_BACKEND=local` and set its test URL and password. It resets that local quiz. Screenshots from both checks are in `qa/screenshots/`.

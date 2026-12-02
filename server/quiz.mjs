@@ -53,6 +53,25 @@ export class Quiz {
     if (!player || typeof token !== 'string' || !timingSafeEqual(Buffer.from(player.tokenHash, 'hex'), Buffer.from(tokenHash(token), 'hex'))) throw new QuizError('Your player registration has expired. Please join again.', 401);
     return player;
   }
+  changeTeam(player, team) {
+    if (!this.state.players.includes(player)) throw new QuizError('Your player registration has expired. Please join again.', 401);
+    if (this.state.phase !== 'lobby' || this.state.currentIndex !== -1) throw new QuizError('Teams can only be changed before question 1 starts.', 409);
+    if (!TEAMS.includes(team)) throw new QuizError('Please select exactly one of the seven teams.');
+    // The authenticated player object belongs to the current session.
+    player.team = team;
+    this.changed();
+    return this.me(player);
+  }
+  setDuration(questionId, durationSeconds) {
+    const index = this.config.questions.findIndex(q => q.id === questionId);
+    if (index < 0) throw new QuizError('Please select a valid question.');
+    if (index <= this.state.currentIndex || this.state.revealed.includes(questionId)) throw new QuizError('The answer time can only be changed before that question starts.', 409);
+    if (!Number.isInteger(durationSeconds) || durationSeconds < 5 || durationSeconds > 600) throw new QuizError('Enter a whole answer time from 5 to 600 seconds.');
+    this.config = { ...this.config, questions: this.config.questions.map((q, i) => i === index ? { ...q, durationSeconds } : q) };
+    this.state.questionSource = 'admin';
+    this.changed();
+    return this.adminSnapshot();
+  }
   submit(player, questionId, value) {
     this.expire();
     const q = this.question;
@@ -84,6 +103,7 @@ export class Quiz {
     if (this.state.phase !== 'lobby' || this.state.currentIndex !== -1 || Object.values(this.state.answers).some(rows => rows.length)) throw new QuizError('Export results and reset the quiz before replacing questions.', 409);
     let validated;
     try { validated = validateQuestionBank(config); } catch (error) { throw new QuizError(error.message); }
+    if (validated.questions.some(q => q.type === 'text')) throw new QuizError('Use Multiple choice, Estimate or Tiebreaker. Free-text questions are not supported for this quiz.');
     this.config = { ...validated, questions: validated.questions.map((q, index) => ({ ...q, id: 'q' + String(index + 1).padStart(2, '0') })) };
     this.state.questionSource = 'excel';
     this.state.revealed = []; this.state.finalists = []; this.state.deadline = null;

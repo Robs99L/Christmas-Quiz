@@ -93,19 +93,15 @@ try {
   cases.push('database deadline rejects late answers independently of client clocks');
 
   await action('next');
-  await answer(players[0], 'q04', '  RUDOLF  ');
-  await answer(players[1], 'q04', 'Rudolpf');
-  await answer(players[2], 'q04', 'Definitely wrong');
+  const choice = config.questions[3];
+  await answer(players[0], choice.id, choice.correctAnswer);
+  await answer(players[1], choice.id, (choice.correctAnswer + 1) % choice.options.length);
+  await answer(players[2], choice.id, (choice.correctAnswer + 1) % choice.options.length);
   await action('lock'); await action('reveal');
-  assert.equal((await me(players[0])).points, 13);
+  assert.equal((await me(players[0])).points, 11);
   assert.equal((await me(players[1])).points, 5);
   assert.equal((await me(players[2])).points, 3);
-  await action('review', { questionId: 'q04', playerId: players[1].id, correct: true });
-  await action('review', { questionId: 'q04', playerId: players[1].id, correct: true });
-  assert.equal((await me(players[1])).points, 10);
-  await action('review', { questionId: 'q04', playerId: players[1].id, correct: null });
-  assert.equal((await me(players[1])).points, 5);
-  cases.push('text spellings normalize; wrong text stays wrong; manual correction and undo do not duplicate points');
+  cases.push('multiple-choice correct and incorrect answers are scored without manual review');
   for (let i = 5; i <= 12; i++) { await action('next'); await action('lock'); await action('reveal'); }
   await action('ranking');
   await action('tiebreaker', { finalists: [players[0].id, players[1].id] });
@@ -116,7 +112,7 @@ try {
   await action('lock'); await action('reveal'); await action('ranking');
   assert.equal((await me(players[0])).result.rank, 1);
   assert.equal((await me(players[1])).result.rank, 1);
-  assert.equal((await me(players[0])).points, 13);
+  assert.equal((await me(players[0])).points, 11);
   assert.equal((await me(players[1])).points, 5);
   cases.push('all 12 questions; selected-only final; tied finalists share rank; regular points unchanged');
   await action('reset', { confirm: 'RESET' });

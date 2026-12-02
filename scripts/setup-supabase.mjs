@@ -18,7 +18,7 @@ do $setup$
 declare s quiz_private.settings; v_config jsonb := ${sqlLiteral(JSON.stringify(config))}::jsonb;
 begin
   select * into s from quiz_private.settings where id for update;
-  if s.config_hash not like 'excel:%' and s.config_hash<>${sqlLiteral(hash)} then
+  if s.config_hash not like 'excel:%' and s.config_hash not like 'admin:%' and s.config_hash<>${sqlLiteral(hash)} then
     if exists(select 1 from quiz_private.players) or s.phase<>'lobby' then
       raise exception 'The question bank changed. Reset the quiz before installing different questions.';
     end if;
