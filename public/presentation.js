@@ -1,11 +1,11 @@
-import { escape, header, footer, festiveArt, icon, number, teamRows, questionMeta, timer, progress, solution, teamRankingPanel, playerRankingPanel, estimateTable, phaseLabel } from './ui.js';
+import { escape, header, footer, festiveArt, icon, number, teamRows, questionMeta, timer, solution, teamRankingPanel, playerRankingPanel, estimateTable, phaseLabel } from './ui.js';
 
 export function presentationView({ state, connected }) {
   let body;
   if (state.phase === 'lobby') {
     body = `<div class="presentation-lobby"><section class="panel welcome-panel"><div class="welcome-heading"><span class="eyebrow">Our Christmas Quiz</span><h1>Welcome to the<br><em>Christmas Quiz.</em></h1><p>Grab your phone. Pick a team. Earn points together.</p></div><div class="welcome-join"><div class="qr-frame">${state.qrUrl ? `<img class="qr-image" src="${escape(state.qrUrl)}" alt="QR code to join the quiz">` : `<div class="qr-placeholder">${icon('link')}<strong>Your QR code<br>will appear here.</strong></div>`}</div></div><div class="welcome-decoration">${festiveArt()}</div></section><section class="panel lobby-teams"><div class="panel-heading"><div><span class="eyebrow">The teams are gathering</span><h2>Who’s ready to play?</h2></div><span class="live-badge"><span class="status-dot"></span>Live</span></div><div class="lobby-total"><strong data-player-count>${state.playerCount}</strong><div>quiz minds are ready</div>${icon('users')}</div><div class="team-list">${teamRows(state.teams, { lobby: true })}</div><div class="panel-note">Registration is open. Everyone starts together.</div></section></div>`;
   } else if (state.phase === 'ranking') {
-    body = `<div class="presentation-rankings">${teamRankingPanel(state, 'Team standings', { splitScores: true })}<aside class="presentation-ranking-sidebar"><div class="presentation-section-title"><div><span class="eyebrow gold-text">${state.question.type === 'tiebreaker' ? 'The final results are in' : state.questionNumber === 12 ? 'All twelve questions completed' : `Standings after question ${state.questionNumber}`}</span><h1>${state.question.type === 'tiebreaker' ? 'Let’s hear it for the finalists.' : 'To the top, together.'}</h1></div><span class="light-badge">${number(state.playerCount)} players · 7 teams</span></div>${state.question.type === 'tiebreaker' ? `<section class="panel final-summary"><h2>${icon('trophy')} Final rank 1: ${escape(state.estimateResults.filter(r => r.rank === 1).map(r => r.name).join(' & ') || 'No answer submitted')}</h2><span>Regular scores stay unchanged.</span></section>` : ''}${playerRankingPanel(state, true)}</aside></div>`;
+    body = `<div class="presentation-rankings">${teamRankingPanel(state, 'Team standings', { splitScores: true, showCounts: true })}<aside class="presentation-ranking-sidebar"><div class="presentation-section-title"><div><span class="eyebrow gold-text">${state.question.type === 'tiebreaker' ? 'The final results are in' : state.questionNumber === 12 ? 'All twelve questions completed' : `Standings after question ${state.questionNumber}`}</span><h1>${state.question.type === 'tiebreaker' ? 'Let’s hear it for the finalists.' : 'To the top, together.'}</h1></div><span class="light-badge">${number(state.playerCount)} players · 7 teams</span></div>${state.question.type === 'tiebreaker' ? `<section class="panel final-summary"><h2>${icon('trophy')} Final rank 1: ${escape(state.estimateResults.filter(r => r.rank === 1).map(r => r.name).join(' & ') || 'No answer submitted')}</h2><span>Regular scores stay unchanged.</span></section>` : ''}${playerRankingPanel(state, true)}</aside></div>`;
   } else {
     const q = state.question;
     const answers = state.phase === 'reveal'
@@ -17,9 +17,9 @@ export function presentationView({ state, connected }) {
       <section class="panel question-stage">
         <div class="question-stage-header"><div>${questionMeta(state)}<span class="question-category">${escape(q.category || '')}</span></div><div class="stage-countdown">${state.phase === 'reveal' ? `<span class="badge badge-green">${icon('check')} Round complete</span>` : timer(state)}</div></div>
         <h1>${escape(q.prompt)}</h1>${answers}
-        <div class="stage-bottom"><span class="badge ${state.phase === 'question' ? 'badge-green' : ''}">${phaseLabel(state.phase)}</span>${progress(state)}</div>
+        <div class="stage-bottom"><span class="badge ${state.phase === 'question' ? 'badge-green' : ''}">${phaseLabel(state.phase)}</span></div>
       </section>
-      ${teamRankingPanel(state, 'Team standings', { splitScores: true })}
+      ${teamRankingPanel(state, 'Team standings', { splitScores: true, showCounts: true })}
     </div>`;
   }
   return `${header('presentation', connected)}<main class="presentation-layout">${body}</main>${footer('presentation')}`;

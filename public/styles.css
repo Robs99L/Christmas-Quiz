@@ -324,6 +324,10 @@ strong { font-weight: 650; }
 .rank-number { color: #8c9b7f; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .team-name { min-width: 0; }
 .team-name > strong { display: block; font-size: 14px; line-height: 1.25; overflow-wrap: anywhere; }
+.team-details { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.team-participants { flex-shrink: 0; white-space: nowrap; color: #617255; font-size: clamp(12px, min(1.1vw, 1.8dvh), 20px); line-height: 1.1; }
+.team-participants strong { font-weight: 700; font-variant-numeric: tabular-nums; }
+.view-presentation #app:has(.team-ranking) .team-details .mini-bar { flex: 1; width: auto; margin-top: 0; height: 3px; }
 .mini-bar { margin-top: 8px; height: 3px; width: 88%; max-width: 250px; background: #edf0e7; border-radius: 3px; overflow: hidden; }
 .mini-bar span { display: block; height: 100%; border-radius: inherit; opacity: .75; transition: width .3s; }
 .team-score { text-align: right; min-width: 45px; line-height: 1; }
