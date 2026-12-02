@@ -6,9 +6,10 @@ import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { loadQuestions } from './questions.mjs';
 import { Quiz, QuizError } from './quiz.mjs';
 import { publicConfig } from './config.mjs';
+import { validateQuestionBank } from '../public/question-validation.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
 const digest = value => createHash('sha256').update(value).digest();
 
 export async function createQuizServer({ config, password, dataDir = null, secureCookie = false, broadcastMs = 150 } = {}) {
@@ -20,7 +21,8 @@ export async function createQuizServer({ config, password, dataDir = null, secur
     await mkdir(dataDir, { recursive: true });
     try {
       const envelope = JSON.parse(await readFile(resolve(dataDir, 'quiz-state.json'), 'utf8'));
-      if (envelope.configHash !== configHash) throw new Error('questions.json has changed. Before starting a new quiz, stop the server and archive or remove .data/quiz-state.json.');
+      if (envelope.state?.questionSource === 'excel') config = validateQuestionBank(envelope.config);
+      else if (envelope.configHash !== configHash) throw new Error('questions.json has changed. Before starting a new quiz, stop the server and archive or remove .data/quiz-state.json.');
       saved = envelope.state;
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
@@ -29,7 +31,7 @@ export async function createQuizServer({ config, password, dataDir = null, secur
   const persist = () => {
     clearTimeout(saveTimer); saveTimer = null;
     if (!dataDir) return persistence;
-    const serialized = JSON.stringify({ configHash, state: quiz.state });
+    const serialized = JSON.stringify({ configHash, config: quiz.state.questionSource === 'excel' ? quiz.config : undefined, state: quiz.state });
     persistence = persistence.then(async () => {
       const path = resolve(dataDir, 'quiz-state.json');
       await writeFile(`${path}.tmp`, serialized, { mode: 0o600 });
@@ -132,6 +134,13 @@ export async function createQuizServer({ config, password, dataDir = null, secur
       }
       if (req.method === 'POST' && url.pathname === '/api/admin/action') {
         requireAdmin(req); const input = await body(req); quiz.control(input.action, input.payload); json(res, quiz.adminSnapshot()); return;
+      }
+      if (req.method === 'POST' && url.pathname === '/api/admin/import-questions') {
+        requireAdmin(req); const input = await body(req);
+        const snapshot = quiz.importQuestions(input.config);
+        await persist();
+        if (persistenceError) throw new QuizError('Questions were loaded but could not be saved. Please try again.',503);
+        json(res, snapshot); return;
       }
       if (url.pathname.startsWith('/api/')) throw new QuizError('This API route does not exist.', 404);
       if (!['GET', 'HEAD'].includes(req.method)) throw new QuizError('Method not allowed.', 405);

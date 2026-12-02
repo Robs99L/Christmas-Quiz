@@ -9,6 +9,7 @@ document.body.classList.add(`view-${mode}`);
 const app = document.querySelector('#app'), api = await createTransport();
 const storageKey = 'rb.christmas-quiz.player.v1';
 let state, me = null, admin = null, adminChecked = false, connected = false, identity = null;
+let questionUpload = null, questionUploadRequest = 0;
 let reconnecting = false, busy = false, exporting = false, offset = 0, meRequest = 0, adminRefreshing = false, adminDirty = false, lastRenderKey = '', toastTimer;
 try { identity = JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch { identity = null; }
 if (mode === 'player' && identity) { api.setIdentity(identity); reconnecting = true; }
@@ -56,7 +57,7 @@ function render({ resetAnswer = false, force = false } = {}) {
   }
   lastRenderKey = renderKey;
   const saved = captureForm();
-  const context = { state, me, admin, connected, identity, reconnecting, adminChecked, exporting };
+  const context = { state, me, admin, connected, identity, reconnecting, adminChecked, exporting, questionUpload };
   app.innerHTML = mode === 'presentation' ? presentationView(context) : mode === 'admin' ? adminView(context) : playerView(context);
   restoreForm(saved, resetAnswer);
   if (busy) app.querySelectorAll('button').forEach(button => { button.disabled = true; });
@@ -143,6 +144,22 @@ async function submitAnswer(value) {
   }, 'Your answer is saved.', 'answer-error');
 }
 
+app.addEventListener('change', async event => {
+  if (event.target.id !== 'question-file') return;
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const request = ++questionUploadRequest;
+  questionUpload = { filename: file.name, status: 'reading' }; render({ force: true });
+  try {
+    const { readQuestionFile } = await import('./question-excel.js');
+    const config = await readQuestionFile(file, state.title);
+    if (request === questionUploadRequest) questionUpload = { filename: file.name, status: 'ready', config };
+  } catch (error) {
+    if (request === questionUploadRequest) questionUpload = { filename: file.name, status: 'error', errors: error.errors || [error.message] };
+  }
+  if (request === questionUploadRequest) render({ force: true });
+});
+
 app.addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.target, data = new FormData(form);
@@ -189,6 +206,20 @@ app.addEventListener('click', async event => {
       const player = admin.players.find(p => p.id === input.value);
       input.checked = button.dataset.select === 'leaders' ? player.points === topPoints : button.dataset.select === 'teams' ? teams.includes(player.team) : false;
     }
+  } else if (action === 'choose-question-file') {
+    document.getElementById('question-file').click();
+  } else if (action === 'cancel-question-import') {
+    questionUploadRequest++; questionUpload = null; render({ force: true });
+  } else if (action === 'import-questions') {
+    if (questionUpload?.status !== 'ready') return;
+    await perform(async () => {
+      questionUpload.status = 'saving'; render({ force: true });
+      try {
+        admin = await api.importQuestions(questionUpload.config);
+        state = admin; lastRenderKey = '';
+        questionUpload = { filename: questionUpload.filename, status: 'saved' };
+      } catch (error) { questionUpload.status = 'ready'; throw error; }
+    }, 'Questions imported. The quiz is ready to start.', 'question-import-error');
   } else if (action === 'export-results') {
     await perform(async () => {
       exporting = true; render({ force: true });
@@ -197,7 +228,7 @@ app.addEventListener('click', async event => {
         await downloadResults(data);
       } finally { exporting = false; }
     }, 'Excel export downloaded.');
-  } else if (action === 'logout') await perform(async () => { await api.logout(); admin = null; }, 'You’re signed out.');
+  } else if (action === 'logout') await perform(async () => { await api.logout(); admin = null; questionUploadRequest++; questionUpload = null; }, 'You’re signed out.');
   else if (action === 'fullscreen') {
     try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }
     catch { toast('Fullscreen is not available in this browser.', true); }

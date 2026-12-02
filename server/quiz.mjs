@@ -1,13 +1,14 @@
 import { randomUUID, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { TEAMS, publicQuestion } from './questions.mjs';
 import { createRanking, scoreQuestion } from './scoring.mjs';
+import { validateQuestionBank } from '../public/question-validation.js';
 
 export class QuizError extends Error {
   constructor(message, status = 400) { super(message); this.status = status; }
 }
 
 const tokenHash = token => createHash('sha256').update(token).digest('hex');
-const freshState = () => ({ sessionId: randomUUID(), phase: 'lobby', currentIndex: -1, deadline: null, players: [], answers: {}, revealed: [], finalists: [], qrDataUrl: null, playerUrl: '' });
+const freshState = (questionSource = 'json') => ({ sessionId: randomUUID(), phase: 'lobby', currentIndex: -1, deadline: null, players: [], answers: {}, revealed: [], finalists: [], qrDataUrl: null, playerUrl: '', questionSource });
 
 export class Quiz {
   constructor(config, saved, onChange = () => {}, now = Date.now) {
@@ -79,6 +80,16 @@ export class Quiz {
     this.state.finalists = finalists;
     this.changed();
   }
+  importQuestions(config) {
+    if (this.state.phase !== 'lobby' || this.state.currentIndex !== -1 || Object.values(this.state.answers).some(rows => rows.length)) throw new QuizError('Export results and reset the quiz before replacing questions.', 409);
+    let validated;
+    try { validated = validateQuestionBank(config); } catch (error) { throw new QuizError(error.message); }
+    this.config = { ...validated, questions: validated.questions.map((q, index) => ({ ...q, id: 'q' + String(index + 1).padStart(2, '0') })) };
+    this.state.questionSource = 'excel';
+    this.state.revealed = []; this.state.finalists = []; this.state.deadline = null;
+    this.changed();
+    return this.adminSnapshot();
+  }
   control(action, payload = {}) {
     this.expire();
     const { phase, currentIndex } = this.state;
@@ -122,7 +133,7 @@ export class Quiz {
       }
     } else if (action === 'reset') {
       if (payload.confirm !== 'RESET') throw new QuizError('Please type RESET to reset the quiz.');
-      this.state = freshState();
+      this.state = freshState(this.state.questionSource);
     } else throw new QuizError('Unknown action.');
     this.changed();
   }

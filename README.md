@@ -57,6 +57,10 @@ Team score = **total points ÷ all registered team members**. Players who have n
 
 ## Editing the demo questions
 
+Hosts can download **Download template** under **Question upload** in `/admin`, edit the 13 demo rows and upload the resulting `.xlsx` file. The template is also available at `public/assets/OPS-PXP-Quiz-Question-Template.xlsx` and contains an Instructions sheet, type dropdowns and examples for every supported type. Multiple-choice solutions use letters A–F; text variants use `|` or line breaks; estimates use Excel numeric cells. The browser shows row-specific errors and a full preview before **Import 13 questions** saves the complete bank.
+
+Import is allowed only in the lobby before question 1, with no existing answers. Registered players retain their IDs and teams. Backend validation and an atomic database write prevent partial banks or changes during a running quiz. Uploaded questions survive resets and restarts. Supabase setup preserves an Excel-imported bank instead of replacing it with `questions.json`. The template always uses the repository's demo questions, not the private uploaded solutions. The original JSON file remains the initial question source. Use `node scripts/create-question-template.mjs` to regenerate the template.
+
 `questions.json` contains twelve regular questions and a tiebreaker in position 13. The server validates and loads the file at startup. The current bank contains six multiple-choice questions, four estimates and two text questions. All content is in English and intended as demo material.
 
 Common fields: a unique `id`, `type`, `prompt`, `durationSeconds` (5–600), and optional `category` and `explanation`.

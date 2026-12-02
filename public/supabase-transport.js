@@ -35,6 +35,7 @@ export class SupabaseTransport {
   }
   adminState() { return this.rpc('quiz_admin_state', this.adminArgs(), true); }
   exportResults() { return this.rpc('quiz_admin_export', this.adminArgs(), true); }
+  importQuestions(config) { return this.rpc('quiz_admin_import_questions', { ...this.adminArgs(), p_config: config }); }
   async login(password) {
     const result = await this.rpc('quiz_admin_login', { p_password: password });
     this.adminToken = result.token;
