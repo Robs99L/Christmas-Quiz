@@ -6,7 +6,6 @@ import { join } from 'node:path';
 import ExcelJS from 'exceljs';
 import { loadQuestions, TEAMS } from '../server/questions.mjs';
 import { createQuestionTemplate, parseQuestionWorkbook, templateFilename } from '../public/question-workbook.js';
-import { validateQuestionBank } from '../public/question-validation.js';
 import { Quiz } from '../server/quiz.mjs';
 import { createQuizServer } from '../server/index.mjs';
 
@@ -18,52 +17,62 @@ function fails(edit, match) {
   assert.throws(() => parseQuestionWorkbook(workbook), match);
 }
 
-test('Supplied Excel template round-trips all 13 demo questions, options, variants and numeric values', async () => {
+test('Four-column template preserves all questions, options and solutions with default timers', async () => {
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.load(await template().xlsx.writeBuffer());
-  assert.deepEqual(parseQuestionWorkbook(workbook, config.title), validateQuestionBank(config));
-  assert(workbook.getWorksheet('Instructions'));
-  assert.equal(sheet(workbook).getCell('B2').dataValidation.type, 'list');
+  const expected = { title: config.title, questions: config.questions.map(({ id, type, prompt, options, correctAnswer }) => ({ id, type, prompt, durationSeconds: 30, ...(options ? { options } : {}), correctAnswer })) };
+  assert.deepEqual(parseQuestionWorkbook(workbook, config.title), expected);
+  assert.equal(workbook.worksheets.length, 1);
+  assert.equal(sheet(workbook).columnCount, 4);
+  assert.deepEqual(sheet(workbook).getRow(1).values.slice(1), ['Type', 'Question', 'Answer options', 'Correct answer']);
+  assert.equal(sheet(workbook).getCell('A2').dataValidation.type, 'list');
   assert.equal(sheet(workbook).views[0].xSplit, 2);
   const supplied = new ExcelJS.Workbook();
   await supplied.xlsx.load(await readFile('public/assets/' + templateFilename));
-  assert.deepEqual(parseQuestionWorkbook(supplied, config.title), validateQuestionBank(config));
+  assert.deepEqual(parseQuestionWorkbook(supplied, config.title), expected);
+  assert.equal(sheet(supplied).columnCount, 4);
 });
 
-test('Excel import accepts reordered rows/columns, lower-case option letters and decimal estimates', () => {
+test('Excel row order controls the quiz; columns may move and options accept lines or pipes', () => {
   const workbook = template(), questions = sheet(workbook);
-  const first = questions.getRow(2).values.slice(), last = questions.getRow(14).values.slice();
-  questions.getRow(2).values = last; questions.getRow(14).values = first;
-  questions.getCell('L14').value = 'b';
-  questions.getCell('L3').value = -12.75;
-  questions.getCell('M5').value = 'Rudolf\nRudolph the reindeer';
+  questions.getCell('D2').value = 'b';
+  questions.getCell('C2').value = '12 | 24 | 25 | 31';
+  questions.getCell('D3').value = -12.75;
+  questions.getCell('D5').value = 'Rudolf';
+  const first = questions.getRow(2).values.slice(), third = questions.getRow(4).values.slice();
+  questions.getRow(2).values = third; questions.getRow(4).values = first;
   for (let row = 1; row <= 14; row++) {
-    const a = questions.getRow(row).getCell(1), c = questions.getRow(row).getCell(3), value = a.value;
-    a.value = c.value; c.value = value;
+    const a = questions.getRow(row).getCell(1), b = questions.getRow(row).getCell(2), value = a.value;
+    a.value = b.value; b.value = value;
   }
   const result = parseQuestionWorkbook(workbook);
-  assert.equal(result.questions[0].correctAnswer, 1);
+  assert.equal(result.questions[0].prompt, config.questions[2].prompt);
+  assert.equal(result.questions[0].id, 'q01');
+  assert.equal(result.questions[2].correctAnswer, 1);
+  assert.deepEqual(result.questions[2].options, ['12', '24', '25', '31']);
   assert.equal(result.questions[1].correctAnswer, -12.75);
-  assert.deepEqual(result.questions[3].acceptedAnswers, ['Rudolf', 'Rudolph the reindeer']);
+  assert.equal(result.questions[3].correctAnswer, 'Rudolf');
+  assert.equal(result.questions[3].acceptedAnswers, undefined);
   assert.equal(result.questions[12].type, 'tiebreaker');
 });
 
 test('Workbook validation reports row-specific errors and rejects malformed banks', () => {
-  fails(s => { s.getCell('L2').value = 'F'; }, /Row 2.*existing option/);
-  fails(s => { s.getCell('G2').value = ''; }, /Row 2.*without gaps/);
-  fails(s => { s.getCell('F3').value = 'Unexpected option'; }, /Row 3.*Clear Option/);
-  fails(s => { s.getCell('L3').value = '40,075'; }, /Row 3.*numeric value/);
-  fails(s => { s.getCell('E2').value = 4; }, /Row 2.*5 to 600/);
-  fails(s => { s.getCell('E2').value = 30.5; }, /Row 2.*whole/);
-  fails(s => { s.getCell('A3').value = 1; }, /Row 3.*exactly once/);
-  fails(s => { s.getCell('B14').value = 'Estimate'; }, /Row 14.*question 13/);
-  fails(s => { s.getCell('B2').value = 'Tiebreaker'; }, /Row 2.*Questions 1/);
-  fails(s => { s.getCell('C2').value = 'x'.repeat(501); }, /Row 2.*500/);
-  fails(s => { s.getCell('L2').value = { formula: '"B"', result: 'B' }; }, /Row 2.*instead of formulas/);
-  fails(s => { s.getCell('L3').value = Number.MAX_SAFE_INTEGER + 1; }, /Row 3.*supported range/);
-  fails(s => { s.getCell('M2').value = 'Not valid for MC'; }, /Row 2.*only allowed for Text/);
+  fails(s => { s.getCell('D2').value = 'F'; }, /Row 2.*existing option/);
+  fails(s => { s.getCell('C2').value = 'Only one option'; }, /Row 2.*2–6 answer options/);
+  fails(s => { s.getCell('C2').value = 'a|b|c|d|e|f|g'; }, /Row 2.*2–6 answer options/);
+  fails(s => { s.getCell('C3').value = 'Unexpected option'; }, /Row 3.*Clear Answer options/);
+  fails(s => { s.getCell('D3').value = '40,075'; }, /Row 3.*numeric value/);
+  fails(s => { s.getCell('A14').value = 'Estimate'; }, /Row 14.*question 13/);
+  fails(s => { s.getCell('A2').value = 'Tiebreaker'; }, /Row 2.*Questions 1/);
+  fails(s => { s.getCell('B2').value = 'x'.repeat(501); }, /Row 2.*500/);
+  fails(s => { s.getCell('D2').value = { formula: '"B"', result: 'B' }; }, /Row 2.*instead of formulas/);
+  fails(s => { s.getCell('D3').value = Number.MAX_SAFE_INTEGER + 1; }, /Row 3.*supported range/);
   fails(s => { s.getRow(14).values = []; }, /exactly 13/);
-  fails(s => { s.getCell('A1').value = 'Changed header'; }, /Missing column: Question no/);
+  fails(s => { s.addRow({ type: 'Estimate', prompt: 'Extra question', correctAnswer: 10 }); }, /exactly 13/);
+  fails(s => { s.getCell('A1').value = 'Changed header'; }, /Missing column: Type/);
+  fails(s => { s.getCell('A1').value = 'Question'; }, /Duplicate column heading/);
+  const withBlankRow = template(); sheet(withBlankRow).insertRow(2, []);
+  assert.equal(parseQuestionWorkbook(withBlankRow).questions[12].type, 'tiebreaker');
   const wrongSheet = template(); wrongSheet.getWorksheet('Questions').name = 'Other';
   assert.throws(() => parseQuestionWorkbook(wrongSheet), /sheet named Questions/);
 });
