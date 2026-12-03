@@ -30,6 +30,8 @@ The QR code will be supplied separately and added later. For now, the presentati
 
 ## Hosting the quiz
 
+The English [Admin quick guide (Word)](docs/OPS-PXP-Christmas-Quiz-2026-Admin-Guide.docx) covers question import, per-question timing, live rounds, scoring, the tiebreaker and result export in the style of the Auction Tool guide.
+
 1. Players enter their names and choose exactly one of the seven fixed teams. The screens show actual registration counts without an assumed participant total. Before question 1 starts, registered players can select **Change team** on their phone and save a corrected team without registering again. Team counts update live. Starting question 1 closes registration and team changes; registered players can still reconnect.
 2. In **The running order**, set each upcoming question’s **Answer time (seconds)** and click **Save** (whole seconds, 5–600). This also applies to the tiebreaker. Times are saved in the backend, survive resets and cannot change once that question starts. Select **Next question** to start the shared countdown with the saved time limit.
 3. Players can change their saved answer while the round is open and the timer is running. Multiple-choice options stay selectable; estimates can be edited and saved with **Update answer**. The last saved answer counts. Locking the round or reaching the database deadline prevents further changes. Each player/question keeps one answer row; saved revisions prevent delayed retries from overwriting a newer answer.
