@@ -749,3 +749,21 @@ th:not(:first-child), td:not(:first-child) { text-align: right; font-variant-num
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* A persistent entry point beside the presentation connection indicator. */
+.presentation-join { display: flex; flex-shrink: 0; align-items: center; gap: 14px; margin-right: 14px; color: var(--forest); text-decoration: none; }
+.presentation-join-code { display: block; width: clamp(104px, 13dvh, 144px); height: clamp(104px, 13dvh, 144px); flex-shrink: 0; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: white; }
+.presentation-join-placeholder { display: flex; width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 2px dashed #d8dfcf; border-radius: 3px; color: #8a977f; }
+.presentation-join-placeholder .icon { width: 26px; height: 26px; }
+.presentation-join-placeholder strong { font-size: 12px; }
+.presentation-join-label > strong { display: block; font-size: clamp(16px, 1.3vw, 22px); }
+.presentation-join-label > small { display: block; margin-top: 6px; color: var(--muted); font-size: clamp(11px, .9vw, 14px); }
+@media (max-width: 1100px) {
+  .presentation-join-label { display: none; }
+  .presentation-join { margin-right: 4px; }
+}
+@media (max-width: 800px) {
+  .view-presentation .site-header { flex-wrap: wrap; }
+  .view-presentation .header-actions { flex: 1; justify-content: flex-end; }
+  .presentation-join-code { width: 88px; height: 88px; }
+}

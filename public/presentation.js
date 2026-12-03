@@ -1,5 +1,12 @@
 import { escape, header, footer, festiveArt, icon, number, teamRows, questionMeta, timer, solution, teamRankingPanel, playerRankingPanel, estimateTable, phaseLabel } from './ui.js';
 
+function presentationJoin(state) {
+  const code = state.qrUrl
+    ? `<img class="qr-image" src="${escape(state.qrUrl)}" alt="QR code to join or reconnect to the quiz">`
+    : `<span class="presentation-join-placeholder">${icon('link')}<strong>QR code</strong></span>`;
+  return `<a class="presentation-join" href="/" target="_blank" rel="noopener" aria-label="Open player view to join or reconnect"><span class="presentation-join-code">${code}</span><span class="presentation-join-label"><strong>Join the quiz</strong><small>Scan to join or reconnect</small></span></a>`;
+}
+
 export function presentationView({ state, connected }) {
   let body;
   if (state.phase === 'lobby') {
@@ -22,5 +29,5 @@ export function presentationView({ state, connected }) {
       ${teamRankingPanel(state, 'Team standings', { splitScores: true, showCounts: true })}
     </div>`;
   }
-  return `${header('presentation', connected)}<main class="presentation-layout">${body}</main>${footer('presentation')}`;
+  return `${header('presentation', connected, false, presentationJoin(state))}<main class="presentation-layout">${body}</main>${footer('presentation')}`;
 }

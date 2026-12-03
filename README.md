@@ -26,7 +26,7 @@ If port 3000 is already in use, set `PORT=3010` in `.env` or in the terminal bef
 
 For phones, use the computer’s LAN IP instead of `localhost`, for example `http://192.168.1.25:3000/`. The computer and phones need to be on a network where they can reach each other. The server listens on `0.0.0.0` by default.
 
-The QR code will be supplied separately and added later. For now, the presentation shows a large labelled placeholder. Its lobby fits the available laptop or projector screen height without scrolling, with live counts for all seven teams. The control room has no player-link or QR-upload section. The join form does not show a participant-count line; live counts remain available on the presentation and admin screens.
+The QR code will be supplied separately and added later. For now, the presentation shows a large labelled lobby placeholder and a compact placeholder in its header throughout questions, answer reveals and rankings. Both use the same QR image when it is supplied. The header also links to the player view; registered players can reconnect during the quiz. Its lobby fits the available laptop or projector screen height without scrolling, with live counts for all seven teams. The control room has no player-link or QR-upload section. The join form does not show a participant-count line; live counts remain available on the presentation and admin screens.
 
 ## Hosting the quiz
 
