@@ -89,7 +89,7 @@ try {
   const originalIdentity = await mobile.evaluate("JSON.parse(localStorage.getItem('rb.christmas-quiz.player.v1'))");
   const bob = await apiPost('/api/join', { name: 'Bob Nord', team: 'OPS-Procurement' });
   const cara = await apiPost('/api/join', { name: 'Cara Stern', team: 'OPS-Production' });
-  await presentation.wait('document.querySelector("[data-player-count]")?.textContent === "3"');
+  await presentation.wait('Array.from(document.querySelectorAll(".lobby-teams .team-score > strong")).reduce((sum, el) => sum + Number(el.textContent), 0) === 3');
   await presentation.shot('presentation-lobby-desktop');
   await presentation.call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await presentation.shot('presentation-lobby-laptop');

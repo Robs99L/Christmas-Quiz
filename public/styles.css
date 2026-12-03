@@ -217,8 +217,6 @@ strong { font-weight: 650; }
   .view-presentation .lobby-teams { min-height: 0; }
   .view-presentation .lobby-teams .panel-heading { padding: clamp(16px, 2.5dvh, 28px) 26px clamp(12px, 1.8dvh, 20px); }
   .view-presentation .lobby-teams h2 { font-size: clamp(21px, 2.8dvh, 30px); }
-  .view-presentation .lobby-total { margin: 0 26px 12px; padding: clamp(12px, 1.9dvh, 22px) 20px; }
-  .view-presentation .lobby-total > strong { font-size: clamp(36px, 5.6dvh, 60px); }
   .view-presentation .lobby-teams .team-list { display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); min-height: 0; padding: 0 26px 8px; }
   .view-presentation .lobby-teams .team-row { padding-block: 0; }
   .view-presentation .lobby-teams .team-name > strong { font-size: clamp(13px, min(1.1vw, 2.2dvh), 20px); }
@@ -330,10 +328,6 @@ strong { font-weight: 650; }
 .welcome-decoration .festive-art { width: 300px; }
 .lobby-teams { display: flex; flex-direction: column; }
 .lobby-teams .panel-heading { padding-bottom: 14px; }
-.lobby-total { display: flex; align-items: center; gap: 18px; margin: 0 26px 12px; padding: 17px 20px; background: #eef3e7; border: 1px solid #e0e7d7; border-radius: 10px; }
-.lobby-total > strong { color: var(--forest); font-size: 52px; font-weight: 600; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
-.lobby-total > div { font-size: 15px; font-weight: 600; }
-.lobby-total > .icon { margin-left: auto; width: 32px; height: 32px; color: #9bab86; }
 .team-list { flex: 1; padding: 0 26px 12px; }
 .team-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 13px 0; border-bottom: 1px solid var(--line); }
 .team-row:last-child { border-bottom: 0; }
@@ -567,7 +561,6 @@ th:not(:first-child), td:not(:first-child) { text-align: right; font-variant-num
   .welcome-panel { padding: 48px; }
   .lobby-teams .panel-heading { padding: 32px 36px 20px; }
   .lobby-teams h2 { font-size: 30px; }
-  .lobby-total { margin-inline: 36px; padding-block: 24px; }
   .lobby-teams .team-list { padding-inline: 36px; }
   .lobby-teams .team-row { padding-block: 20px; }
   .lobby-teams .team-name > strong { font-size: 20px; }

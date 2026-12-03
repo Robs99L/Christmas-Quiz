@@ -96,7 +96,7 @@ try {
   const identity=await mobile.evaluate('JSON.parse(localStorage.getItem("rb.christmas-quiz.player.v1"))');
   const bob=await admin.evaluate('window.qa.join('+JSON.stringify(prefix+'Bob')+',"OPS-Procurement")');
   const cara=await admin.evaluate('window.qa.join('+JSON.stringify(prefix+'Cara')+',"OPS-Production")');
-  await presentation.wait('document.querySelector("[data-player-count]")?.textContent==="3"');
+  await presentation.wait('Array.from(document.querySelectorAll(".lobby-teams .team-score > strong")).reduce((sum, el) => sum + Number(el.textContent), 0) === 3');
   await mobile.shot('supabase-player-waiting');
   await click(admin,'[data-control="next"]');
   await mobile.wait('!!document.querySelector(".answer-option:not(:disabled)")');
