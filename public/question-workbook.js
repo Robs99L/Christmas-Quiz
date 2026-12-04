@@ -1,3 +1,4 @@
+import { QUIZ_TITLE } from './quiz-title.js';
 import { validateQuestionBank, validateQuestion } from './question-validation.js';
 
 export const questionColumns = [
@@ -13,7 +14,7 @@ export const templateFilename = 'OPS-PXP-Quiz-Question-Template.xlsx';
 export function createQuestionTemplate(config, Workbook) {
   config = validateQuestionBank(config);
   const workbook = new Workbook();
-  workbook.creator = 'OPS & PXP Christmas Quiz';
+  workbook.creator = QUIZ_TITLE;
   workbook.title = 'Quiz question upload template';
   const sheet = workbook.addWorksheet('Questions', { views: [{ state: 'frozen', xSplit: 2, ySplit: 1 }] });
   sheet.columns = questionColumns.map(([key, header, width]) => ({ key, header, width }));
@@ -63,7 +64,7 @@ function number(input) {
   throw Error('Enter an Excel numeric value, without separators stored as text.');
 }
 
-export function parseQuestionWorkbook(workbook, title = 'OPS & PXP Christmas Quiz 2026') {
+export function parseQuestionWorkbook(workbook, title = QUIZ_TITLE) {
   const sheet = workbook.getWorksheet('Questions');
   if (!sheet) throw new QuestionWorkbookError(['The workbook needs a sheet named Questions. Use the supplied template.']);
   if (sheet.rowCount > 1000 || sheet.columnCount > 100) throw new QuestionWorkbookError(['Use the template with 13 question rows. Remove extra rows and columns.']);

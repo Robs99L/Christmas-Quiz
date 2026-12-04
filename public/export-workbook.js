@@ -1,3 +1,4 @@
+import { QUIZ_TITLE } from './quiz-title.js';
 import { phaseLabel, questionTypeLabel, teamLabel } from './ui.js';
 
 const timestampFormat = 'yyyy-mm-dd hh:mm:ss" UTC"';
@@ -44,7 +45,7 @@ function addTable(workbook, name, columns, rows, frozenColumns = 0) {
 // round-trip verification without loading the browser bundle in Node.
 export function createResultsWorkbook(data, Workbook) {
   const workbook = new Workbook();
-  workbook.creator = 'OPS & PXP Christmas Quiz';
+  workbook.creator = QUIZ_TITLE;
   workbook.title = data.title;
   workbook.created = date(data.exportedAt);
   const questions = [...data.questions].sort((a, b) => a.position - b.position);

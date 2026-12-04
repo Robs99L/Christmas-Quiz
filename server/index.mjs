@@ -196,7 +196,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const app = await createQuizServer({ password: process.env.QUIZ_ADMIN_PASSWORD, dataDir: frontendConfig.backend === 'supabase' ? null : resolve(root, process.env.QUIZ_DATA_DIR || '.data'), secureCookie: process.env.QUIZ_SECURE_COOKIE === 'true' });
     const port = Number(process.env.PORT || 3000);
     app.server.listen({ port, host: process.env.HOST || '0.0.0.0', backlog: 2048 }, () => {
-      console.log(`\nChristmas Quiz is running at http://localhost:${port}`);
+      console.log(`\n${app.quiz.config.title} is running at http://localhost:${port}`);
       console.log(`Quiz backend: ${frontendConfig.backend}`);
       console.log(`Players: /  ·  Presentation: /presentation  ·  Host: /admin`);
       if (!process.env.QUIZ_ADMIN_PASSWORD) console.log(`Host password for this run: ${app.password}`);
