@@ -111,7 +111,6 @@ strong { font-weight: 650; }
 .star-one { top: 50px; left: 25px; }
 .star-two { top: 110px; right: 25px; font-size: 28px; }
 .star-three { left: 28px; bottom: 50px; font-size: 12px; }
-.story-footnote { display: flex; align-items: center; gap: 10px; margin-top: 16px; color: #b6c9c1; font-size: 12px; }
 .join-card { padding: 32px; border-radius: 18px; }
 .join-card-heading h2 { font-size: 31px; margin: 9px 0 12px; }
 .join-card-heading p { font-size: 13px; color: var(--muted); margin-bottom: 22px; }
@@ -644,7 +643,7 @@ th:not(:first-child), td:not(:first-child) { text-align: right; font-variant-num
   .join-story h1 em { display: block; font-size: .9em; }
   .join-story > .eyebrow { font-size: 9px; }
   .join-story > p { font-size: 12px; margin-bottom: 0; }
-  .join-story .festive-art, .join-story .story-footnote { display: none; }
+  .join-story .festive-art { display: none; }
   .join-card-heading h2 { font-size: 27px; }
   .join-card-heading h2 br { display: none; }
   .join-card { padding: 25px; }
