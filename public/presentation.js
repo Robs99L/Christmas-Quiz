@@ -2,7 +2,7 @@ import { QUIZ_NAME, QUIZ_SUBTITLE } from './quiz-title.js';
 import { escape, header, footer, festiveArt, icon, number, teamRows, questionMeta, timer, solution, teamRankingPanel, playerRankingPanel, estimateTable, phaseLabel } from './ui.js';
 
 function presentationQr(state, alt) {
-  return `<img class="qr-image" src="${escape(state.qrUrl || '/assets/quiz-qr-code.png')}" alt="${escape(alt)}">`;
+  return `<img class="qr-image" src="${escape(state.qrUrl || '/assets/quiz-qr-code.jpg')}" alt="${escape(alt)}">`;
 }
 
 function presentationJoin(state) {
