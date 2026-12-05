@@ -2,7 +2,6 @@ import { createTransport } from './transport.js';
 import { playerView } from './player.js';
 import { presentationView } from './presentation.js';
 import { adminView } from './admin.js';
-import { TEAMS } from './ui.js';
 
 const mode = location.pathname.replace(/\/$/, '') === '/presentation' ? 'presentation' : location.pathname.replace(/\/$/, '') === '/admin' ? 'admin' : 'player';
 document.body.classList.add(`view-${mode}`);
@@ -208,17 +207,7 @@ app.addEventListener('click', async event => {
   else if (action === 'control') await perform(async () => { admin = await api.action(button.dataset.control); state = admin; }, 'Presentation and players are up to date.');
   else if (action === 'review') await perform(async () => { admin = await api.action('review', { questionId: state.question.id, playerId: button.dataset.player, correct: JSON.parse(button.dataset.correct) }); }, 'Answer score updated.');
   else if (action === 'start-tiebreaker') {
-    const finalists = [...app.querySelectorAll('.finalist-list input:checked')].map(input => input.value);
-    if (!finalists.length) { toast('Please select at least one finalist.', true); return; }
-    await perform(async () => { admin = await api.action('tiebreaker', { finalists }); state = admin; }, 'The tiebreaker is live.');
-  } else if (action === 'select-finalists') {
-    const topPoints = admin.players[0]?.points;
-    const maxAverage = Math.max(...admin.teams.filter(t => t.count > 0).map(t => t.average));
-    const teams = admin.teams.filter(t => t.count > 0 && t.average === maxAverage).map(t => t.name);
-    for (const input of app.querySelectorAll('.finalist-list input')) {
-      const player = admin.players.find(p => p.id === input.value);
-      input.checked = button.dataset.select === 'leaders' ? player.points === topPoints : button.dataset.select === 'teams' ? teams.includes(player.team) : false;
-    }
+    await perform(async () => { admin = await api.action('tiebreaker'); state = admin; }, 'The tiebreaker is live.');
   } else if (action === 'choose-question-file') {
     document.getElementById('question-file').click();
   } else if (action === 'cancel-question-import') {

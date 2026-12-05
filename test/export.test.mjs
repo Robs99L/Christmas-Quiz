@@ -34,7 +34,8 @@ function completeQuiz() {
       quiz.control('review', { questionId: q.id, playerId: players[1].id, correct: false });
     }
   }
-  quiz.control('tiebreaker', { finalists: identities.slice(0, 2).map(id => id.id) });
+  // Recreate an archived final from the former manual-selection format.
+  quiz.start(12, identities.slice(0, 2).map(id => id.id));
   quiz.submit(players[0], quiz.question.id, quiz.question.correctAnswer - 3);
   quiz.submit(players[1], quiz.question.id, quiz.question.correctAnswer + 3);
   quiz.control('lock'); quiz.control('reveal');

@@ -46,15 +46,26 @@ test('Legacy text corrections recompute scores without double counting', () => {
   quiz.control('review', { questionId: 'q04', playerId: player.id, correct: null });
   assert.equal(quiz.me(player).points, 0);
 });
-test('Tiebreaker is separate, restricted to selected finalists, and not part of regular progression', () => {
-  const { quiz, player } = fixture(); const other = quiz.join('Ben', TEAMS[1]);
+test('Tiebreaker includes every member of the tied leading teams and preserves regular points', () => {
+  const { quiz, player } = fixture(); const teammate = quiz.join('Ann', TEAMS[0]);
+  const rival = quiz.join('Ben', TEAMS[1]); const other = quiz.join('Cleo', TEAMS[2]);
+  const rivalPlayer = quiz.authenticate(rival.id, rival.token);
   assert.throws(() => quiz.control('tiebreaker', { finalists: [player.id] }), /question 12/);
-  for (let i = 0; i < 12; i++) { quiz.control('next'); if (i === 0) quiz.submit(player, 'q01', 1); quiz.control('lock'); quiz.control('reveal'); }
+  for (let i = 0; i < 12; i++) {
+    quiz.control('next');
+    if (i === 0 || i === 2) quiz.submit(player, quiz.question.id, quiz.question.correctAnswer);
+    if (i === 0) quiz.submit(rivalPlayer, quiz.question.id, quiz.question.correctAnswer);
+    quiz.control('lock'); quiz.control('reveal');
+  }
   assert.throws(() => quiz.control('next'), /twelve/);
-  quiz.control('tiebreaker', { finalists: [player.id] });
+  // A client cannot exclude a teammate or include a player from a lower team.
+  quiz.control('tiebreaker', { finalists: [player.id, other.id] });
+  assert.deepEqual(new Set(quiz.state.finalists), new Set([player.id, teammate.id, rival.id]));
+  assert.equal(quiz.snapshot().eligibleCount, 3);
+  assert.equal(quiz.me(quiz.authenticate(teammate.id, teammate.token)).eligible, true);
   assert.throws(() => quiz.submit(quiz.authenticate(other.id, other.token), 'q13', 5), /finalists/);
   quiz.submit(player, 'q13', 384400); quiz.control('lock'); quiz.control('reveal');
-  assert.equal(quiz.me(player).points, 3);
+  assert.equal(quiz.me(player).points, 6);
   assert.equal(quiz.me(player).result.rank, 1);
 });
 test('300 players accepted, 301st rejected; saved state reconnects; reset invalidates IDs', () => {

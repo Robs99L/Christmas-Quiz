@@ -106,7 +106,11 @@ try {
   cases.push('multiple-choice correct and incorrect answers are scored without manual review');
   for (let i = 5; i <= 12; i++) { await action('next'); await action('lock'); await action('reveal'); }
   await action('ranking');
-  await action('tiebreaker', { finalists: [players[0].id, players[1].id] });
+  await action('tiebreaker', {}, 409);
+  // Owned QA session: make Polarix's three-player average equal Procurement's 5.
+  await query("update quiz_private.players set points=4 where id='" + players[7].id + "'::uuid;");
+  await action('tiebreaker');
+  assert.deepEqual(new Set((await admin()).finalists), new Set([players[0].id, players[7].id, retry.id, players[1].id]));
   const final = config.questions[12];
   await answer(players[2], final.id, final.correctAnswer, 403);
   await answer(players[0], final.id, final.correctAnswer - 2);
@@ -116,7 +120,7 @@ try {
   assert.equal((await me(players[1])).result.rank, 1);
   assert.equal((await me(players[0])).points, 11);
   assert.equal((await me(players[1])).points, 5);
-  cases.push('all 12 questions; selected-only final; tied finalists share rank; regular points unchanged');
+  cases.push('all 12 questions; all tied leading-team members qualify; other teams excluded; tied finalists share rank; regular points unchanged');
   await action('reset', { confirm: 'RESET' });
   touched = false; ownedSession = (await state()).sessionId;
   await me(players[0], 401);

@@ -33,13 +33,13 @@ test('Estimate corrections change final distance and points; the database deadli
 });
 
 test('Tiebreaker corrections preserve eligibility and regular scores, and use the final saved estimate',()=>{
- const {quiz,player}=fixture();const id=quiz.join('Ben',TEAMS[1]);const other=quiz.authenticate(id.id,id.token);
- for(let i=0;i<12;i++){quiz.control('next');quiz.control('lock');quiz.control('reveal');}
- quiz.control('tiebreaker',{finalists:[player.id]});
+ const {quiz,player}=fixture();quiz.join('Ben',TEAMS[1]);const id=quiz.join('Cleo',TEAMS[2]);const other=quiz.authenticate(id.id,id.token);
+ for(let i=0;i<12;i++){quiz.control('next');if(i===0){quiz.submit(player,quiz.question.id,quiz.question.correctAnswer);const ben=quiz.state.players.find(p=>p.name==='Ben');quiz.submit(ben,quiz.question.id,quiz.question.correctAnswer);}quiz.control('lock');quiz.control('reveal');}
+ quiz.control('tiebreaker');
  quiz.submit(player,'q13',1,0);quiz.submit(player,'q13',384400,1);
  assert.throws(()=>quiz.submit(other,'q13',384400,0),e=>e.status===403);
  quiz.control('lock');assert.throws(()=>quiz.submit(player,'q13',384399,2),/locked/);
- quiz.control('reveal');assert.equal(quiz.me(player).result.rank,1);assert.equal(quiz.me(player).result.difference,0);assert.equal(quiz.me(player).points,0);
+ quiz.control('reveal');assert.equal(quiz.me(player).result.rank,1);assert.equal(quiz.me(player).result.difference,0);assert.equal(quiz.me(player).points,3);
 });
 
 test('HTTP corrections use the current revision and preserve one answer and its final scored value',async()=>{

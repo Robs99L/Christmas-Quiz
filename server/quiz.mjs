@@ -2,6 +2,7 @@ import { randomUUID, randomBytes, createHash, timingSafeEqual } from 'node:crypt
 import { TEAMS, publicQuestion } from './questions.mjs';
 import { createRanking, scoreQuestion } from './scoring.mjs';
 import { validateQuestionBank } from '../public/question-validation.js';
+import { teamFinalists } from '../public/team-finalists.js';
 
 export class QuizError extends Error {
   constructor(message, status = 400) { super(message); this.status = status; }
@@ -136,8 +137,8 @@ export class Quiz {
       this.state.phase = 'ranking';
     } else if (action === 'tiebreaker') {
       if (currentIndex !== 11 || !this.state.revealed.includes(this.question.id) || !['reveal', 'ranking'].includes(phase)) throw new QuizError('The tiebreaker is available after revealing question 12.', 409);
-      const finalists = [...new Set(payload.finalists || [])];
-      if (!finalists.length || finalists.some(id => !this.state.players.some(p => p.id === id))) throw new QuizError('Please select at least one valid finalist.');
+      const finalists = teamFinalists(this.ranking).players.map(player => player.id);
+      if (!finalists.length) throw new QuizError('The tiebreaker requires at least two teams sharing first place.', 409);
       this.start(12, finalists); return;
     } else if (action === 'review') {
       const q = this.config.questions.find(q => q.id === payload.questionId);
