@@ -42,6 +42,8 @@ The English [Admin quick guide (Word)](docs/OPS-PXP-Christmas-Quiz-2026-Admin-Gu
 8. Select **Export Excel** in the control room to save an `.xlsx` workbook with Overview, Teams, Players, Answers and Questions sheets. The answer sheet includes every player/question combination, including missing answers, selected option text, scores, manual text decisions, estimate distances/ranks and UTC timestamps. Player IDs distinguish people with the same name. Team ranks use average points; the tiebreaker remains separate. Export is available during the quiz and does not change game state; unrevealed answers are marked as awaiting evaluation. Only authenticated hosts can retrieve the export data.
 9. Export results before resetting. To start fresh, type `RESET` in the control room and select **Reset quiz**. This removes players, answers, scores and QR settings. All devices return to registration.
 
+There is no fixed participant-count limit in the application or Supabase registration RPC. Registration remains open until question 1 starts; existing players can reconnect afterwards. The recorded concurrent-answer load test used 300 players and is not an unlimited-capacity guarantee.
+
 The browser saves the player ID, session and a random access token in `localStorage`. Registration is restored after a reload or Wi-Fi interruption. Names do not need to be unique; every player receives a separate ID. A new or updated answer counts once the player sees the saved confirmation. The previous saved answer remains valid until an update is accepted. Short connection failures trigger automatic retries followed by a check against the server’s saved answer.
 
 ## Scoring

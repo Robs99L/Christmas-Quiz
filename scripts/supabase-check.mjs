@@ -135,7 +135,8 @@ try {
     }));
     timings.registration300Ms = Date.now() - started;
     assert.equal((await state()).playerCount, 300);
-    await rpc('quiz_join', { p_name: prefix + 'overflow', p_team: TEAMS[0], p_join_token: randomBytes(32).toString('hex') }, 409);
+    await join(300);
+    assert.equal((await state()).playerCount, 301);
     await action('next'); await action('lock'); await action('reveal'); await action('next');
     const answerStarted = Date.now();
     await Promise.all(loadPlayers.map((p, i) => answer(p, estimate.id, estimate.correctAnswer + i)));
@@ -145,7 +146,7 @@ try {
     assert.deepEqual((await state()).estimateResults.slice(0, 5).map(r => r.points), [5, 4, 3, 2, 1]);
     const totals = (await admin()).players.reduce((sum, p) => sum + p.points, 0);
     assert.equal(totals, 15);
-    cases.push('300 registrations, 301st rejected, 300 concurrent estimates all saved, correct top-five and total points');
+    cases.push('301 registrations accepted without a player cap, 300 concurrent estimates all saved, correct top-five and total points');
   }
   await rpc('quiz_admin_logout', { p_admin_token: adminToken });
   await rpc('quiz_admin_state', { p_admin_token: adminToken }, 401);

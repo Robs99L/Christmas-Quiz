@@ -68,11 +68,11 @@ test('Tiebreaker includes every member of the tied leading teams and preserves r
   assert.equal(quiz.me(player).points, 6);
   assert.equal(quiz.me(player).result.rank, 1);
 });
-test('300 players accepted, 301st rejected; saved state reconnects; reset invalidates IDs', () => {
+test('Registrations exceed 300 without a player cap; saved state reconnects and reset invalidates IDs', () => {
   const { quiz, identity } = fixture();
-  for (let i = 1; i < 300; i++) quiz.join(`Player ${i}`, TEAMS[i % 7]);
-  assert.equal(quiz.snapshot().playerCount, 300);
-  assert.throws(() => quiz.join('Overflow', TEAMS[0]), /Registration is full/);
+  for (let i = 1; i < 600; i++) quiz.join(`Player ${i}`, TEAMS[i % 7]);
+  assert.equal(quiz.snapshot().playerCount, 600);
+  assert.equal(quiz.adminSnapshot().teams.reduce((sum, team) => sum + team.count, 0), 600);
   const restored = new Quiz(config, structuredClone(quiz.state));
   assert.equal(restored.authenticate(identity.id, identity.token).name, 'Ada');
   assert.throws(() => quiz.control('reset', { confirm: 'no' }), /RESET/);

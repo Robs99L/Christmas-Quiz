@@ -43,7 +43,6 @@ export class Quiz {
     if (!name || name.length > 40 || /[\u0000-\u001f\u007f]/u.test(name)) throw new QuizError('Please enter a name with 1 to 40 characters.');
     if (!TEAMS.includes(team)) throw new QuizError('Please select exactly one of the seven teams.');
     if (this.state.phase !== 'lobby') throw new QuizError('Registration is closed. Registered players can still reconnect.', 409);
-    if (this.state.players.length >= 300) throw new QuizError('Registration is full. Please contact the host.', 409);
     const token = randomBytes(32).toString('base64url');
     const player = { id: randomUUID(), name, team, tokenHash: tokenHash(token), joinedAt: this.now() };
     this.state.players.push(player); this.changed();
