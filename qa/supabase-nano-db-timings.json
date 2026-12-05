@@ -1,0 +1,41 @@
+{
+  "sample": "during 600-player test",
+  "metrics": [
+    {
+      "kind": "answer",
+      "calls": 1520,
+      "mean_database_ms": "136.3",
+      "max_database_ms": "2683.7"
+    },
+    {
+      "kind": "other",
+      "calls": 9,
+      "mean_database_ms": "61.3",
+      "max_database_ms": "176.1"
+    },
+    {
+      "kind": "player_profile",
+      "calls": 2479,
+      "mean_database_ms": "1.1",
+      "max_database_ms": "59.7"
+    },
+    {
+      "kind": "polling",
+      "calls": 9786,
+      "mean_database_ms": "0.1",
+      "max_database_ms": "67.6"
+    },
+    {
+      "kind": "registration",
+      "calls": 900,
+      "mean_database_ms": "13.1",
+      "max_database_ms": "182.0"
+    },
+    {
+      "kind": "state",
+      "calls": 2548,
+      "mean_database_ms": "0.4",
+      "max_database_ms": "117.8"
+    }
+  ]
+}

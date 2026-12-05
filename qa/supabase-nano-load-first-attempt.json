@@ -1,0 +1,151 @@
+{
+  "testedAt": "2026-12-05T18:26:06.235Z",
+  "project": "nnndfatuvmramzueexof",
+  "computeReportedByUser": "Nano",
+  "isolation": "temporary schema and cloned current RPCs on the same project",
+  "scenarios": [
+    {
+      "players": 300,
+      "registrationMs": 3423,
+      "registration": {
+        "requests": 300,
+        "failures": 0,
+        "p50Ms": 164,
+        "p95Ms": 276,
+        "p99Ms": 385,
+        "maxMs": 559
+      },
+      "roundPropagation": {
+        "requests": 300,
+        "failures": 0,
+        "p50Ms": 4635,
+        "p95Ms": 4963,
+        "p99Ms": 4971,
+        "maxMs": 4974,
+        "allPlayersSawRound": true
+      },
+      "waves": [
+        {
+          "name": "first-answer",
+          "elapsedMs": 4891,
+          "requests": 300,
+          "failures": 0,
+          "p50Ms": 4606,
+          "p95Ms": 4857,
+          "p99Ms": 4868,
+          "maxMs": 4878,
+          "accepted": 300
+        },
+        {
+          "name": "corrected-answer",
+          "elapsedMs": 3876,
+          "requests": 300,
+          "failures": 0,
+          "p50Ms": 2137,
+          "p95Ms": 3644,
+          "p99Ms": 3797,
+          "maxMs": 3828,
+          "accepted": 300
+        },
+        {
+          "name": "estimate-answer",
+          "elapsedMs": 5589,
+          "requests": 300,
+          "failures": 0,
+          "p50Ms": 3251,
+          "p95Ms": 5544,
+          "p99Ms": 5572,
+          "maxMs": 5586,
+          "accepted": 300
+        }
+      ],
+      "revealMs": 1144,
+      "allLatestAnswersScoredCorrectly": true,
+      "allPlayersSawReveal": true,
+      "polling": {
+        "requests": 5049,
+        "failures": 0,
+        "p50Ms": 280,
+        "p95Ms": 3992,
+        "p99Ms": 4569,
+        "maxMs": 4786
+      },
+      "errors": [],
+      "functionallyPassed": true,
+      "interactiveTargetsMet": false
+    }
+  ],
+  "limitations": [
+    "One test machine; event mobile networks are not simulated.",
+    "Short load test, not an endurance test or an unlimited-capacity guarantee."
+  ],
+  "failure": "Isolated host action failed: lock.",
+  "temporaryObjectsRemoved": true,
+  "productionQuizUnchanged": true,
+  "result": "INCOMPLETE",
+  "requestErrors": [
+    {
+      "phase": "600-players",
+      "kind": "player-poll",
+      "status": 0,
+      "applicationStatus": null,
+      "code": null,
+      "message": "Request failed",
+      "count": 2997
+    },
+    {
+      "phase": "600-players",
+      "kind": "corrected-answer",
+      "status": 500,
+      "applicationStatus": null,
+      "code": "57014",
+      "message": "canceling statement due to statement timeout",
+      "count": 39
+    },
+    {
+      "phase": "600-players",
+      "kind": "screen-state",
+      "status": 0,
+      "applicationStatus": null,
+      "code": null,
+      "message": "Request failed",
+      "count": 5
+    },
+    {
+      "phase": "600-players",
+      "kind": "corrected-answer",
+      "status": 0,
+      "applicationStatus": null,
+      "code": null,
+      "message": "Request failed",
+      "count": 542
+    },
+    {
+      "phase": "600-players",
+      "kind": "control",
+      "status": 0,
+      "applicationStatus": null,
+      "code": null,
+      "message": "Request failed",
+      "count": 1
+    }
+  ],
+  "interactiveTargets": {
+    "questionVisibleP95Ms": 3000,
+    "answerP95Ms": 5000,
+    "answerWaveMs": 10000,
+    "pollingP95Ms": 2000
+  },
+  "transport": {
+    "name": "initial fetch client with uncapped connections"
+  },
+  "incompleteScenario": {
+    "players": 600,
+    "firstAnswerWaveMs": 12012,
+    "firstAnswersAccepted": 600,
+    "correctionWaveMs": 45784,
+    "correctionsAccepted": 19,
+    "correctionsFailed": 581
+  },
+  "testDeadlineSeconds": 600
+}

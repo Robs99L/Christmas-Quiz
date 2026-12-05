@@ -1,0 +1,302 @@
+// Exercise the current quiz RPCs on the real compute instance using temporary,
+// isolated tables/functions. Never reset or seed the production quiz tables.
+import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import { performance } from 'node:perf_hooks';
+import https from 'node:https';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { createClient } from '@supabase/supabase-js';
+import { loadEnvironment, projectConfig, query, sqlLiteral } from './supabase-management.mjs';
+loadEnvironment();
+const { url, key, ref } = projectConfig();
+assert(key, 'The public Supabase key is required.');
+const sizes = (process.argv[2] || '300,600').split(',').map(Number);
+assert(sizes.every(n => Number.isInteger(n) && n >= 1 && n <= 1000), 'Use test sizes from 1 to 1000.');
+const suffix = randomBytes(6).toString('hex');
+const schema = `quiz_bench_${suffix}`, prefix = `${schema}_`, liveTable = `${prefix}live`;
+assert(/^quiz_bench_[a-f0-9]{12}$/.test(schema));
+const adminToken = randomBytes(32).toString('hex');
+const teams = ['Polarix', 'OPS-Procurement', 'OPS-Production', 'OPS-Supply Chain', 'OPS-Services', 'OPS-Operations Efficiency', 'OPS-IE&P'];
+const metrics = [], errors = [], observers = [], outcomes = [];
+const connections = 600;
+const httpAgent = new https.Agent({ keepAlive: true, maxSockets: connections, maxFreeSockets: connections });
+let installed = false, stopPolls = false, phase = 'setup', protectedBefore;
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+const fingerprint = table => `(select md5(coalesce(jsonb_agg(to_jsonb(t) order by to_jsonb(t)::text)::text,'[]')) from ${table} t)`;
+const protectedSql = `select jsonb_build_object('settings',${fingerprint('quiz_private.settings')},'questions',${fingerprint('quiz_private.questions')},'players',${fingerprint('quiz_private.players')},'answers',${fingerprint('quiz_private.answers')},'sessions',${fingerprint('quiz_private.admin_sessions')},'live',${fingerprint('public.quiz_live')}) state`;
+const report = { testedAt: new Date().toISOString(), project: ref, computeReportedByUser: 'Nano', isolation: 'temporary schema and cloned current RPCs on the same project', testDeadlineSeconds: 600, transport: { keepAlive: true, maxConnections: connections }, scenarios: outcomes, limitations: ['One test machine and public IP; event mobile networks are not simulated.', 'Short load test, not an endurance test or an unlimited-capacity guarantee.'] };
+const progress = (step, detail = {}) => console.log(JSON.stringify({ step, ...detail }));
+function errorSummary(rows) {
+  const groups = new Map();
+  for (const row of rows) {
+    const key = JSON.stringify(row);
+    if (!groups.has(key)) groups.set(key, { ...row, count: 0 });
+    groups.get(key).count++;
+  }
+  return [...groups.values()];
+}
+function httpRequest(path, data, timeout) {
+  return new Promise((resolve, reject) => {
+    const body = data === undefined ? null : JSON.stringify(data);
+    const req = https.request(`${url}/rest/v1/${path}`, {
+      method: body === null ? 'GET' : 'POST', agent: httpAgent,
+      headers: { apikey: key, 'Content-Type': 'application/json', ...(body === null ? {} : { 'Content-Length': Buffer.byteLength(body) }) },
+    }, response => {
+      const chunks = [];
+      response.on('data', chunk => chunks.push(chunk));
+      response.on('error', reject);
+      response.on('end', () => {
+        try { resolve({ status: response.statusCode, payload: JSON.parse(Buffer.concat(chunks).toString('utf8')) }); }
+        catch (error) { reject(error); }
+      });
+    });
+    const timer = setTimeout(() => req.destroy(Object.assign(Error('Request timeout'), { code: 'BENCH_TIMEOUT' })), timeout);
+    req.on('error', reject); req.on('close', () => clearTimeout(timer));
+    if (body !== null) req.write(body);
+    req.end();
+  });
+}
+async function request(path, { data, kind = 'control', timeout = 30000, record = true } = {}) {
+  const started = performance.now();
+  let status = 0, payload;
+  try {
+    const response = await httpRequest(path, data, timeout);
+    status = response.status; payload = response.payload;
+    if (status < 200 || status >= 300 || payload?.error) throw Error('Request rejected');
+    return payload;
+  } catch (error) {
+    if (record) errors.push({ phase, kind, status, applicationStatus: payload?.status || null, code: payload?.code || error.cause?.code || error.code || error.name, message: String(payload?.message || payload?.error || 'Request failed').replaceAll(adminToken, '[redacted]').replaceAll(key, '[redacted]').replace(/\b[a-f0-9]{64}\b/g, '[redacted]').slice(0, 180) });
+    return null;
+  } finally {
+    if (record) metrics.push({ phase, kind, ms: performance.now() - started, ok: status >= 200 && status < 300 && !payload?.error });
+  }
+}
+const rpc = (name, data = {}, options = {}) => request(`rpc/${prefix}${name}`, { ...options, data });
+async function action(name, payload = {}) {
+  const state = await rpc('admin_action', { p_admin_token: adminToken, p_action: name, p_payload: payload });
+  assert(state && !state.error, `Isolated host action failed: ${name}.`);
+  return state;
+}
+const playerArgs = player => ({ p_player_id: player.id, p_player_token: player.token });
+function summary(rows) {
+  const times = rows.map(row => row.ms).sort((a, b) => a - b);
+  const percentile = p => Math.round(times[Math.min(times.length - 1, Math.ceil(times.length * p) - 1)] || 0);
+  return { requests: rows.length, failures: rows.filter(row => !row.ok).length, p50Ms: percentile(.5), p95Ms: percentile(.95), p99Ms: percentile(.99), maxMs: percentile(1) };
+}
+async function waitFor(condition, timeout = 15000) {
+  const deadline = performance.now() + timeout;
+  while (!condition() && performance.now() < deadline) await pause(100);
+  return condition();
+}
+async function install() {
+  [protectedBefore] = await query(protectedSql);
+  installed = true;
+  await query(`begin;
+    set local check_function_bodies=false;
+    create schema ${schema};
+    revoke all on schema ${schema} from public,anon,authenticated;
+    do $clone$
+    declare t record; f record; definition text;
+    begin
+      for t in select tablename from pg_tables where schemaname='quiz_private' loop
+        execute format('create table ${schema}.%I (like quiz_private.%I including all)',t.tablename,t.tablename);
+      end loop;
+      create table public.${liveTable} (like public.quiz_live including all);
+      for f in select p.oid from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+        where n.nspname='quiz_private' or (n.nspname='public' and p.proname like 'quiz_%' and p.proname not like 'quiz_bench_%') loop
+        definition:=replace(replace(pg_get_functiondef(f.oid),'quiz_private.','${schema}.'),'public.quiz_','public.${prefix}');
+        execute definition;
+      end loop;
+      for f in select p.oid::regprocedure identity from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+        where n.nspname='${schema}' or (n.nspname='public' and p.proname like '${prefix}%') loop
+        execute format('revoke all on function %s from public,anon,authenticated',f.identity);
+      end loop;
+      for f in select p.oid::regprocedure identity from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+        where n.nspname='public' and p.proname like '${prefix}%' loop
+        execute format('grant execute on function %s to anon,authenticated',f.identity);
+      end loop;
+    end;
+    $clone$;
+    revoke all on all tables in schema ${schema} from public,anon,authenticated;
+    insert into ${schema}.settings(id) values(true);
+    insert into ${schema}.questions select id,position,jsonb_set(body,'{durationSeconds}','600'::jsonb),false from quiz_private.questions;
+    insert into ${schema}.admin_sessions(token_hash,expires_at) values(${schema}.hash(${sqlLiteral(adminToken)}),clock_timestamp()+interval '1 hour');
+    insert into public.${liveTable}(id) values(true);
+    alter table public.${liveTable} enable row level security;
+    create policy read_live on public.${liveTable} for select to anon,authenticated using(id);
+    revoke all on public.${liveTable} from public,anon,authenticated;
+    grant select on public.${liveTable} to anon,authenticated;
+    alter publication supabase_realtime add table public.${liveTable};
+    select ${schema}.publish(true);
+    notify pgrst,'reload schema';
+    commit;`);
+  let reachable = false;
+  for (let i = 0; i < 30; i++) {
+    if (await rpc('state', {}, { record: false })) { reachable = true; break; }
+    await pause(500);
+  }
+  assert(reachable, 'Isolated Data API did not become available.');
+  progress('isolated-rpcs-ready');
+}
+async function startObservers() {
+  for (let i = 0; i < 2; i++) {
+    const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+    const observer = { client, subscribed: false, events: 0, revision: null, timer: null, pending: false, lastState: null };
+    const sync = async () => {
+      if (observer.pending) return;
+      observer.pending = true;
+      try { observer.lastState = await rpc('state', {}, { kind: 'screen-state' }); }
+      finally { observer.pending = false; }
+    };
+    observer.channel = client.channel(`${schema}-screen-${i}`)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: liveTable, filter: 'id=eq.true' }, payload => {
+        observer.events++; observer.revision = payload.new.control_revision;
+        clearTimeout(observer.timer); observer.timer = setTimeout(sync, 80);
+      }).subscribe(status => { observer.subscribed = status === 'SUBSCRIBED'; });
+    observer.interval = setInterval(sync, 5000);
+    observers.push(observer);
+  }
+  assert(await waitFor(() => observers.every(observer => observer.subscribed), 15000), 'Realtime observers did not subscribe.');
+  progress('two-realtime-screens-connected');
+}
+async function pollingPlayer(player, observations) {
+  await pause(Math.random() * 1000);
+  let revision = null;
+  while (!stopPolls) {
+    const row = await request(`${liveTable}?id=eq.true&select=control_revision`, { kind: 'player-poll', timeout: 15000 });
+    if (row?.[0] && row[0].control_revision !== revision) {
+      revision = row[0].control_revision;
+      const state = await rpc('state', {}, { kind: 'player-state' });
+      if (state) observations.set(player.id, { question: state.questionNumber, phase: state.phase, seenAt: performance.now() });
+      await rpc('me', playerArgs(player), { kind: 'player-me' });
+    }
+    if (!stopPolls) await pause(850 + Math.random() * 300);
+  }
+}
+async function answerWave(players, question, revision, name) {
+  const before = metrics.length, started = performance.now();
+  const isEstimate = ['number', 'tiebreaker'].includes(question.type);
+  const values = players.map((_, i) => isEstimate ? question.correctAnswer + (revision ? 0 : i) : revision ? question.correctAnswer : (question.correctAnswer + 1) % question.options.length);
+  const saved = await Promise.all(players.map((player, i) => rpc('answer', { ...playerArgs(player), p_question_id: question.id, p_value: values[i], p_expected_revision: revision }, { kind: name, timeout: 45000 })));
+  const elapsedMs = Math.round(performance.now() - started);
+  const stats = summary(metrics.slice(before).filter(row => row.kind === name));
+  progress('answer-wave', { players: players.length, wave: name, elapsedMs, ...stats });
+  return { name, elapsedMs, ...stats, accepted: saved.filter(Boolean).length, values };
+}
+async function scenario(size) {
+  phase = `${size}-players`;
+  await action('reset', { confirm: 'RESET' });
+  const startMetric = metrics.length, startError = errors.length, registrationStarted = performance.now(), players = new Array(size);
+  let next = 0;
+  await Promise.all(Array.from({ length: 16 }, async () => {
+    while (next < size) {
+      const i = next++;
+      const player = await rpc('join', { p_name: `Load ${i + 1}`, p_team: teams[i % 7], p_join_token: randomBytes(32).toString('hex') }, { kind: 'registration' });
+      assert(player?.id, 'Isolated registration failed.'); players[i] = player;
+    }
+  }));
+  const registrationMs = Math.round(performance.now() - registrationStarted);
+  progress('registered', { players: size, elapsedMs: registrationMs });
+  const observations = new Map();
+  stopPolls = false;
+  const polling = players.map(player => pollingPlayer(player, observations));
+  const result = { players: size, registrationMs, waves: [], functionallyPassed: false, interactiveTargetsMet: false };
+  outcomes.push(result);
+  try {
+    assert(await waitFor(() => observations.size === size, 30000), 'Not every virtual phone obtained the initial state.');
+    await pause(8000);
+    const started = performance.now(), current = await action('next'), question = current.question;
+    const allSawRound = await waitFor(() => [...observations.values()].filter(row => row.question === 1).length === size, 30000);
+    const delays = [...observations.values()].filter(row => row.question === 1).map(row => ({ ms: row.seenAt - started, ok: true }));
+    const roundPropagation = { ...summary(delays), allPlayersSawRound: allSawRound };
+    result.roundPropagation = roundPropagation;
+    progress('round-delivered', { players: size, ...roundPropagation });
+    const waves = [await answerWave(players, question, 0, 'first-answer')];
+    result.waves = waves.map(({ values, ...wave }) => wave);
+    if (waves[0].accepted < size) {
+      progress('scenario-complete', { players: size, functionallyPassed: false, stoppingAfterIncompleteAnswerWave: true });
+      return result;
+    }
+    await pause(1000);
+    waves.push(await answerWave(players, question, 1, 'corrected-answer'));
+    result.waves = waves.map(({ values, ...wave }) => wave);
+    if (waves[1].accepted < size) { progress('stopping-after-incomplete-correction-wave', { players: size }); return result; }
+    await action('lock');
+    const revealStarted = performance.now(), revealed = await action('reveal');
+    const revealMs = Math.round(performance.now() - revealStarted);
+    const expectedPoints = question.type === 'multiple-choice' ? 3 : 5;
+    const firstRoundCorrect = revealed.answerCount === size && revealed.players.every(player => player.points === expectedPoints);
+    const seenReveal = await waitFor(() => [...observations.values()].filter(row => row.phase === 'reveal').length === size, 30000);
+    await pause(1000);
+    const second = await action('next');
+    if (second.question.type === 'number') {
+      await waitFor(() => [...observations.values()].filter(row => row.question === 2).length === size, 30000);
+      waves.push(await answerWave(players, second.question, 0, 'estimate-answer'));
+      result.waves = waves.map(({ values, ...wave }) => wave);
+      await action('lock');
+      const estimates = await action('reveal');
+      const allRanked = estimates.answerCount === size && estimates.estimateResults.slice(0, 5).map(row => row.points).join(',') === '5,4,3,2,1';
+      assert(allRanked, 'Estimate scoring did not retain all answers and correct top-five points.');
+    }
+    const scenarioMetrics = metrics.slice(startMetric), scenarioErrors = errors.slice(startError);
+    const polls = summary(scenarioMetrics.filter(row => row.kind === 'player-poll'));
+    const functionallyPassed = waves.every(wave => wave.accepted === size && wave.failures === 0) && firstRoundCorrect && seenReveal && allSawRound;
+    const interactiveTargetsMet = roundPropagation.p95Ms <= 3000 && waves.every(wave => wave.p95Ms <= 5000 && wave.elapsedMs <= 10000) && polls.p95Ms <= 2000;
+    Object.assign(result, { registration: summary(scenarioMetrics.filter(row => row.kind === 'registration')), revealMs, allLatestAnswersScoredCorrectly: firstRoundCorrect, allPlayersSawReveal: seenReveal, polling: polls, errors: errorSummary(scenarioErrors), functionallyPassed, interactiveTargetsMet });
+    progress('scenario-complete', { players: size, functionallyPassed, interactiveTargetsMet, errors: scenarioErrors.length });
+  } finally {
+    stopPolls = true; await Promise.allSettled(polling);
+    result.polling = summary(metrics.slice(startMetric).filter(row => row.kind === 'player-poll'));
+    result.errors = errorSummary(errors.slice(startError));
+  }
+  return result;
+}
+async function cleanup() {
+  stopPolls = true;
+  for (const observer of observers) {
+    clearTimeout(observer.timer); clearInterval(observer.interval);
+    await observer.client.removeAllChannels();
+  }
+  if (installed) {
+    await query(`begin;
+      do $drop$ declare f record;
+      begin
+        for f in select p.oid::regprocedure identity from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+          where n.nspname='public' and p.proname like '${prefix}%' loop
+          execute format('drop function if exists %s cascade',f.identity);
+        end loop;
+      end;
+      $drop$;
+      drop table if exists public.${liveTable};
+      drop schema if exists ${schema} cascade;
+      notify pgrst,'reload schema';
+      commit;`);
+    const [after] = await query(protectedSql);
+    assert.deepEqual(after, protectedBefore, 'Production quiz state changed during the test.');
+    report.temporaryObjectsRemoved = true; report.productionQuizUnchanged = true;
+  }
+  httpAgent.destroy();
+}
+let failure;
+try {
+  await install(); await startObservers();
+  for (const size of sizes) {
+    const result = await scenario(size);
+    if (!result.functionallyPassed) { progress('stopping-after-functional-failure'); break; }
+    await pause(2000);
+  }
+  report.realtime = { connectedScreens: observers.filter(observer => observer.subscribed).length, eventsReceived: observers.map(observer => observer.events) };
+} catch (error) {
+  failure = error;
+  // Do not echo remote payloads or dynamically constructed SQL/credentials.
+  report.failure = error instanceof assert.AssertionError ? String(error.message).slice(0, 180) : 'Load test could not complete.';
+} finally {
+  await cleanup();
+  report.result = failure ? 'INCOMPLETE' : outcomes.every(outcome => outcome.functionallyPassed) ? 'PASS' : 'FAIL';
+  report.requestErrors = errorSummary(errors);
+  report.interactiveTargets = { questionVisibleP95Ms: 3000, answerP95Ms: 5000, answerWaveMs: 10000, pollingP95Ms: 2000 };
+  await mkdir('qa', { recursive: true });
+  await writeFile('qa/supabase-nano-load-report.json', JSON.stringify(report, null, 2) + '\n');
+  progress('load-report', { result: report.result, scenarios: outcomes.map(outcome => ({ players: outcome.players, functionallyPassed: outcome.functionallyPassed, interactiveTargetsMet: outcome.interactiveTargetsMet, waves: outcome.waves, polling: outcome.polling })), errorCounts: report.requestErrors, temporaryObjectsRemoved: report.temporaryObjectsRemoved, productionQuizUnchanged: report.productionQuizUnchanged });
+}
+if (failure || report.result !== 'PASS') process.exitCode = 1;

@@ -15,7 +15,8 @@
     "test:load": "node scripts/load-test.mjs",
     "setup:supabase": "node --use-system-ca scripts/setup-supabase.mjs",
     "test:supabase": "node --use-system-ca scripts/supabase-check.mjs",
-    "test:supabase:browser": "node --use-system-ca scripts/browser-supabase-check.mjs"
+    "test:supabase:browser": "node --use-system-ca scripts/browser-supabase-check.mjs",
+    "test:supabase:load": "node --use-system-ca scripts/supabase-load-isolated.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",
