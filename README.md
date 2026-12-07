@@ -135,13 +135,18 @@ npm.cmd run test:load
 
 Syntax checks, question validation, scoring/API tests and protection against exposing privileged keys in the frontend. The standalone local load test connects 300 SSE clients and submits 300 answers.
 
-For the connected Supabase project:
+For a complete check against the installed Supabase functions and uploaded questions:
 
 ```powershell
-npm.cmd run test:supabase -- --load
+npm.cmd run test:supabase:functional
+npm.cmd run test:supabase:browser:isolated -- path/to/questions.xlsx
 ```
 
-This checks the real Data API, blocked private reads/writes, password/token authentication, all questions, estimate ties, the database deadline, reset, 300 registrations and 300 simultaneous estimate submissions. It refuses an occupied/active quiz and removes its own QA players afterwards. Results are in `qa/supabase-test-report.json`. The connected test recorded all 300 answers in about 4.6 seconds; this does not test the event Wi-Fi.
+Both checks use disposable copies of the database tables and RPC functions. They preserve production questions, players, answers, host sessions and live state, verified by fingerprints after cleanup. The API check covers host authentication, all seven teams, reconnect tokens, team changes, per-question durations, answer revisions, MC and estimate scoring, average team rankings, every round, whole-team tiebreaker eligibility, export and reset. Its report is `qa/supabase-functional-report.json`.
+
+The browser check uses the published website and redirects requests within its isolated browser contexts to the disposable Supabase backend. It requires a headless Chromium debugging endpoint on port 9226. It verifies the smartphone flow, offline/reload reconnect, Excel upload, all twelve rounds, long options, presentation sizing, the final, a real Excel download and reopening its five worksheets, reset and natural timer expiry. Its report is `qa/browser-functional-report.json`. Screenshots and private downloaded workbooks are ignored by Git.
+
+The older `test:supabase` and `test:supabase:browser` scripts operate on production and assume the original demo bank. Use the isolated checks above with uploaded questions.
 
 To benchmark the current Supabase compute without resetting the real quiz:
 
@@ -150,8 +155,6 @@ npm.cmd run test:supabase:load -- 300,600
 ```
 
 This copies the current RPCs into temporary isolated tables/functions on the same project, simulates roughly one status check per second per phone, connects two Realtime screens, and sends simultaneous answers, corrections and estimates. It uses a reusable HTTPS connection pool from one test machine. Temporary objects are removed afterwards, and fingerprints verify that real questions, participants, answers, host sessions and live state stayed unchanged. Results are saved in `qa/supabase-nano-load-report.json`. Response targets in that report are test criteria, not a hosting guarantee; mobile networks and a full-event endurance test are outside this benchmark.
-
-`scripts/browser-supabase-check.mjs` verifies all three connected views with a running headless Chromium debugging endpoint on port 9222. It also refuses an occupied quiz and cleans up its own players. It tests mobile offline/reload reconnect, admin question answers, Realtime subscriptions, the final, and presentation sizing. Results are in `qa/supabase-browser-report.json`.
 
 `scripts/browser-check.mjs` is the original standalone-local browser check; use it only with `QUIZ_BACKEND=local` and set its test URL and password. It resets that local quiz. Screenshots from both checks are in `qa/screenshots/`.
 

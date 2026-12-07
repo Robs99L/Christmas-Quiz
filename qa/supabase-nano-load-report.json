@@ -1,8 +1,9 @@
 {
-  "testedAt": "2026-12-05T18:31:18.236Z",
+  "testedAt": "2026-12-07T07:53:41.199Z",
   "project": "nnndfatuvmramzueexof",
   "computeReportedByUser": "Nano",
   "isolation": "temporary schema and cloned current RPCs on the same project",
+  "testDeadlineSeconds": 600,
   "transport": {
     "keepAlive": true,
     "maxConnections": 600
@@ -10,18 +11,18 @@
   "scenarios": [
     {
       "players": 300,
-      "registrationMs": 21230,
+      "registrationMs": 3254,
       "waves": [
         {
           "name": "first-answer",
-          "elapsedMs": 31843,
+          "elapsedMs": 14286,
           "requests": 300,
-          "failures": 5,
-          "p50Ms": 24680,
-          "p95Ms": 26756,
-          "p99Ms": 31715,
-          "maxMs": 31839,
-          "accepted": 295
+          "failures": 1,
+          "p50Ms": 9322,
+          "p95Ms": 13954,
+          "p99Ms": 14201,
+          "maxMs": 14213,
+          "accepted": 299
         }
       ],
       "functionallyPassed": false,
@@ -29,19 +30,19 @@
       "roundPropagation": {
         "requests": 300,
         "failures": 0,
-        "p50Ms": 1278,
-        "p95Ms": 1876,
-        "p99Ms": 1900,
-        "maxMs": 1903,
+        "p50Ms": 1312,
+        "p95Ms": 1743,
+        "p99Ms": 1795,
+        "maxMs": 1807,
         "allPlayersSawRound": true
       },
       "polling": {
-        "requests": 4847,
-        "failures": 316,
-        "p50Ms": 163,
-        "p95Ms": 15010,
-        "p99Ms": 15202,
-        "maxMs": 15277
+        "requests": 1962,
+        "failures": 109,
+        "p50Ms": 1243,
+        "p95Ms": 15001,
+        "p99Ms": 15014,
+        "maxMs": 15037
       },
       "errors": [
         {
@@ -51,7 +52,7 @@
           "applicationStatus": null,
           "code": "BENCH_TIMEOUT",
           "message": "Request failed",
-          "count": 316
+          "count": 109
         },
         {
           "phase": "300-players",
@@ -60,7 +61,7 @@
           "applicationStatus": null,
           "code": "57014",
           "message": "canceling statement due to statement timeout",
-          "count": 5
+          "count": 1
         }
       ]
     }
@@ -72,8 +73,8 @@
   "realtime": {
     "connectedScreens": 2,
     "eventsReceived": [
-      597,
-      597
+      601,
+      601
     ]
   },
   "temporaryObjectsRemoved": true,
@@ -87,7 +88,7 @@
       "applicationStatus": null,
       "code": "BENCH_TIMEOUT",
       "message": "Request failed",
-      "count": 316
+      "count": 109
     },
     {
       "phase": "300-players",
@@ -96,7 +97,7 @@
       "applicationStatus": null,
       "code": "57014",
       "message": "canceling statement due to statement timeout",
-      "count": 5
+      "count": 1
     }
   ],
   "interactiveTargets": {
@@ -104,6 +105,5 @@
     "answerP95Ms": 5000,
     "answerWaveMs": 10000,
     "pollingP95Ms": 2000
-  },
-  "testDeadlineSeconds": 600
+  }
 }

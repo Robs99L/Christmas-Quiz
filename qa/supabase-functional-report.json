@@ -1,0 +1,18 @@
+{
+  "result": "PASS",
+  "testedAt": "2026-12-07T07:50:22.597Z",
+  "backend": "Supabase Data API; isolated clone of installed functions and uploaded questions",
+  "cases": [
+    "Host password, protected operations and logout",
+    "Seven teams, duplicate names, idempotent registration, reconnect and team correction",
+    "Uploaded bank imports atomically and preserves participants",
+    "Per-question time, closed registration, answer revisions and hidden solutions",
+    "Estimates: distance, equal-distance ties, skipped ranks, fifth-place ties and corrections",
+    "All twelve rounds, MC scoring, repeat reveal, team totals and averages",
+    "Tiebreaker includes every leading-team member, excludes others and preserves regular points",
+    "Consistent export includes identity, team, final answers, points, ranks and timestamps",
+    "Reset preserves bank and durations, revokes identities; database deadline rejects late answers"
+  ],
+  "productionQuizUnchanged": true,
+  "temporaryObjectsRemoved": true
+}

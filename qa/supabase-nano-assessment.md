@@ -1,5 +1,29 @@
 # Nano load assessment — 5 December 2026
 
+## Repeat verification — 7 December 2026
+
+The current installed RPCs and uploaded questions were checked again in isolated
+copies. The complete functional API and browser checks passed, including all
+rounds, scoring, reconnect, Excel import/export and reset. The 300-player load
+test did not pass: 299 of 300 simultaneous first answers were acknowledged,
+one answer received a PostgreSQL statement timeout, and 109 phone-status
+requests exceeded the test's 15-second deadline. The answer wave took
+14.286 seconds (p95: 13.954 seconds). Corrections and later rounds were skipped
+after that failure; an unacknowledged request was not counted as a saved answer.
+
+The test's quiz deadline was 600 seconds, so these failures were not caused by
+the question timer expiring. Two Realtime screens stayed connected. Temporary
+objects were removed and production data fingerprints remained unchanged.
+The current configuration is still not approved for reliable use with 300
+simultaneous players. Review serialized answer writes and full-state publication,
+consider Micro compute, and repeat the load test after changes. A compute upgrade
+alone has not been verified as sufficient. No compute upgrade was performed.
+
+Current evidence: `supabase-nano-load-report.json`,
+`supabase-functional-report.json`, and `browser-functional-report.json`.
+
+## Earlier assessment
+
 Nano was not consistently reliable enough to approve for the event. An initial
 300-player run worked, but repeated load produced database statement timeouts.
 Upgrading compute alone is not a proven fix; the answer RPC also serializes all

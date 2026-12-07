@@ -1,0 +1,18 @@
+{
+  "result": "PASS",
+  "testedAt": "2026-12-07T07:59:09.638Z",
+  "frontend": "http://127.0.0.1:61356",
+  "backend": "Disposable Supabase copy",
+  "cases": [
+    "Three published views, host login, QR, Excel import and persistent running order",
+    "Mobile registration, team correction and live team counts",
+    "Answer correction, saved-answer reconnect after offline/reload, admin lock and reveal",
+    "All twelve rounds, estimates, long answer options, average ranking and whole-team tiebreaker",
+    "Admin Excel download and reopening all five worksheets with complete answer rows",
+    "Admin reset, automatic return to registration and natural timer expiry",
+    "Backend unavailable on first load: offline screen, automatic reconnect and preserved input"
+  ],
+  "productionQuizUnchanged": true,
+  "temporaryObjectsRemoved": true,
+  "noBrowserErrors": true
+}

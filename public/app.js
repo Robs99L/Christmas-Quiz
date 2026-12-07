@@ -2,6 +2,7 @@ import { createTransport } from './transport.js';
 import { playerView } from './player.js';
 import { presentationView } from './presentation.js';
 import { adminView } from './admin.js';
+import { TEAMS } from './ui.js';
 
 const mode = location.pathname.replace(/\/$/, '') === '/presentation' ? 'presentation' : location.pathname.replace(/\/$/, '') === '/admin' ? 'admin' : 'player';
 document.body.classList.add(`view-${mode}`);
