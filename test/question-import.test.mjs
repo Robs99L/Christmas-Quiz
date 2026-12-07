@@ -69,6 +69,7 @@ test('Workbook validation reports row-specific errors and rejects malformed bank
   fails(s => { s.getCell('A2').value = 'Tiebreaker'; }, /Row 2.*Questions 1/);
   fails(s => { s.getCell('A2').value = 'Text answer'; }, /Row 2.*Free-text/);
   fails(s => { s.getCell('B2').value = 'x'.repeat(501); }, /Row 2.*500/);
+  fails(s => { s.getCell('F2').value = 'x'.repeat(501); }, /Row 2.*Option D.*500/);
   fails(s => { s.getCell('I2').value = { formula: '"B"', result: 'B' }; }, /Row 2.*instead of formulas/);
   fails(s => { s.getCell('E2').value = { formula: '25', result: 25 }; }, /Row 2.*instead of formulas/);
   fails(s => { s.getCell('I3').value = Number.MAX_SAFE_INTEGER + 1; }, /Row 3.*supported range/);
@@ -86,6 +87,32 @@ test('Workbook validation reports row-specific errors and rejects malformed bank
   assert.equal(parseQuestionWorkbook(withBlankRow).questions[12].type, 'tiebreaker');
   const wrongSheet = template(); wrongSheet.getWorksheet('Questions').name = 'Other';
   assert.throws(() => parseQuestionWorkbook(wrongSheet), /sheet named Questions/);
+});
+
+test('Excel accepts long answer options without truncation and scores the saved selection', async () => {
+  const workbook = template(), questions = sheet(workbook);
+  // Reproduce the supplied workbook's 201-character correct option in Excel row 12.
+  questions.getRow(12).values = ['Multiple choice', 'Which experiment happened?', 'Option one', 'Option two', 'Option three', 'x'.repeat(201), 'Option five', '', 'D'];
+  questions.getCell('G2').value = 'Option five';
+  questions.getCell('H2').value = 'y'.repeat(500);
+  const loaded = new ExcelJS.Workbook();
+  await loaded.xlsx.load(await workbook.xlsx.writeBuffer());
+  const bank = parseQuestionWorkbook(loaded);
+  assert.equal(bank.questions[10].options[3], 'x'.repeat(201));
+  assert.equal(bank.questions[10].correctAnswer, 3);
+  assert.equal(bank.questions[0].options[5], 'y'.repeat(500));
+  const quiz = new Quiz(config);
+  const identity = quiz.join('Excel QA player', TEAMS[0]);
+  const player = quiz.authenticate(identity.id, identity.token);
+  quiz.importQuestions(bank);
+  for (let round = 0; round < 11; round++) {
+    quiz.control('next');
+    if (round === 10) quiz.submit(player, 'q11', 3);
+    quiz.control('lock'); quiz.control('reveal');
+  }
+  assert.equal(quiz.config.questions[10].options[3], 'x'.repeat(201));
+  assert.equal(quiz.me(player).points, 3);
+  assert.equal(quiz.exportSnapshot().questions[10].options[3], 'x'.repeat(201));
 });
 
 test('Import validation leaves players and the bank intact on failure and blocks an active quiz', () => {
@@ -124,11 +151,13 @@ test('HTTP import requires the host and persists uploaded questions across resta
     assert.equal((await send(invalid, cookie)).status, 400);
     const identity = app.quiz.join('Ada', TEAMS[0]);
     const upload = structuredClone(config); upload.questions[0].prompt = 'Persisted Excel question';
+    upload.questions[0].options[1] = 'x'.repeat(500);
     const response = await send(upload, cookie);
     assert.equal(response.status, 200); assert.equal(response.headers.get('cache-control'), 'no-store');
     assert.equal((await response.json()).questions[0].prompt, 'Persisted Excel question');
     await app.close(); app = await createQuizServer({ password: 'test-import-password', dataDir: directory }); base = await listen();
     assert.equal(app.quiz.config.questions[0].prompt, 'Persisted Excel question');
+    assert.equal(app.quiz.config.questions[0].options[1], 'x'.repeat(500));
     assert.equal(app.quiz.authenticate(identity.id, identity.token).team, TEAMS[0]);
     app.quiz.control('next');
     assert.equal(app.quiz.snapshot().question.correctAnswer, undefined);

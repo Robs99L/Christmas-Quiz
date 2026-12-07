@@ -1,4 +1,5 @@
 export const questionTypes = ['multiple-choice', 'text', 'number', 'tiebreaker'];
+export const maxAnswerOptionLength = 500;
 
 export function validateQuestionBank(config) {
   if (!config || typeof config.title !== 'string' || !config.title.trim() || config.title.length > 120 || !Array.isArray(config.questions)) throw Error('A quiz title and questions are required.');
@@ -24,7 +25,10 @@ export function validateQuestion(q, index = 0) {
   const result = { id: q.id, type: q.type, prompt: q.prompt.trim(), durationSeconds: q.durationSeconds };
   for (const field of ['category', 'unit', 'explanation']) if (q[field]?.trim()) result[field] = q[field].trim();
   if (q.type === 'multiple-choice') {
-    if (!Array.isArray(q.options) || q.options.length < 2 || q.options.length > 6 || q.options.some(option => typeof option !== 'string' || !option.trim() || option.length > 200)) fail('Enter 2 to 6 answer options, with at most 200 characters each.');
+    if (!Array.isArray(q.options) || q.options.length < 2 || q.options.length > 6) fail('Enter 2 to 6 answer options.');
+    q.options.forEach((option, i) => {
+      if (typeof option !== 'string' || !option.trim() || option.length > maxAnswerOptionLength) fail(`Option ${'ABCDEF'[i]} must contain 1 to ${maxAnswerOptionLength} characters.`);
+    });
     if (!Number.isInteger(q.correctAnswer) || q.correctAnswer < 0 || q.correctAnswer >= q.options.length) fail('The correct answer must refer to an existing option.');
     result.options = q.options.map(option => option.trim());
   } else if (q.type === 'text') {

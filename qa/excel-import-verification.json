@@ -1,0 +1,69 @@
+{
+  "result": "PASS",
+  "testedAt": "2026-12-07T07:06:21.216Z",
+  "unitTests": {
+    "passed": 35,
+    "failed": 0
+  },
+  "browser": {
+    "result": "PASS",
+    "testedAt": "2026-12-07T07:06:21.216Z",
+    "questions": 13,
+    "originalWorkbookUnchanged": true,
+    "presentation": [
+      {
+        "width": 1440,
+        "height": 900,
+        "documentHeight": 900,
+        "panelBottom": 836,
+        "bottom": 817,
+        "optionBottom": 681.859375,
+        "fontSize": "16.56px",
+        "optionsVisible": true,
+        "scrollFree": true
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "documentHeight": 1080,
+        "panelBottom": 1006.40625,
+        "bottom": 983.8125,
+        "optionBottom": 784.515625,
+        "fontSize": "20px",
+        "optionsVisible": true,
+        "scrollFree": true
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "documentHeight": 720,
+        "panelBottom": 659.609375,
+        "bottom": 643.1875,
+        "optionBottom": 599.1875,
+        "fontSize": "14.72px",
+        "optionsVisible": true,
+        "scrollFree": true
+      }
+    ],
+    "browserUploadAndImport": true,
+    "exactQuestionsAndSolutionsPreserved": true,
+    "correctAnswerScored": true,
+    "noBrowserErrors": true
+  },
+  "supabase": {
+    "result": "PASS",
+    "testedAt": "2026-12-07T06:57:20.888Z",
+    "questions": 13,
+    "maxOptionLength": 500,
+    "exactWorkbookPreserved": true,
+    "hostAuthentication": true,
+    "boundaryValidation": true,
+    "invalidImportAtomic": true,
+    "playerPreserved": true,
+    "longOptionScored": true,
+    "activeQuizImportBlocked": true,
+    "productionDataUnchanged": true,
+    "temporaryObjectsRemoved": true,
+    "migrationApplied": true
+  }
+}

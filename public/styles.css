@@ -300,6 +300,25 @@ strong { font-weight: 650; }
   .view-presentation #app:has(.presentation-question-layout) .split-team-scores .team-player-count > strong { font-size: clamp(20px, min(1.9vw, 3.4dvh), 32px); }
   .view-presentation #app:has(.presentation-question-layout) .split-team-scores .team-total > strong { font-size: clamp(22px, min(2.15vw, 4dvh), 38px); }
   .view-presentation #app:has(.presentation-question-layout) .split-team-scores .team-average > strong { font-size: clamp(26px, min(2.55vw, 4.8dvh), 46px); }
+  .view-presentation #app:has(.presentation-question-layout--long-options) .presentation-question-layout--long-options { grid-template-columns: minmax(0, 1.8fr) minmax(340px, 1fr); }
+  .view-presentation #app:has(.presentation-question-layout--long-options) .presentation-question-layout--long-options .question-stage { padding: clamp(16px, 2dvh, 26px); }
+  .view-presentation #app:has(.presentation-question-layout--long-options) .presentation-question-layout--long-options .question-stage > h1 { font-size: clamp(22px, min(2vw, 3.3dvh), 34px); margin-block: 8px 10px; }
+  .view-presentation #app:has(.presentation-question-layout--long-options) .presentation-question-layout--long-options .question-category:empty { display: none; }
+  .view-presentation #app:has(.presentation-question-layout--long-options) .presentation-question-layout--long-options .stage-countdown .timer { width: clamp(52px, 6.8dvh, 74px); }
+  .view-presentation #app:has(.presentation-question-layout--long-options) .presentation-question-layout--long-options .stage-options { grid-template-columns: minmax(0, 1fr); gap: clamp(4px, .6dvh, 7px); margin-block: 0 8px; }
+  .view-presentation #app:has(.presentation-question-layout--long-options) .presentation-question-layout--long-options .stage-option { min-height: 0; gap: 10px; padding: clamp(4px, .6dvh, 7px) 12px; }
+  .view-presentation #app:has(.presentation-question-layout--long-options) .presentation-question-layout--long-options .stage-option > strong { min-width: 0; font-size: clamp(14px, 1.15vw, 20px); line-height: 1.35; }
+  .view-presentation #app:has(.presentation-question-layout--long-options) .presentation-question-layout--long-options .stage-option .option-letter { width: 30px; height: 30px; font-size: 15px; }
+  .view-presentation #app:has(.presentation-question-layout--long-options) .presentation-question-layout--long-options .stage-bottom { padding-top: 6px; }
+  .view-presentation #app:has(.presentation-question-layout--long-options) .presentation-question-layout--long-options .split-team-scores.has-team-players { --team-score-columns: 34px minmax(0, 1fr) 44px clamp(58px, 5vw, 92px) clamp(64px, 5.5vw, 100px); --team-score-gap: 5px; }
+  .view-presentation #app:has(.presentation-question-layout--long-options) .presentation-question-layout--long-options .team-ranking .panel-heading { padding-inline: 16px; }
+  .view-presentation #app:has(.presentation-question-layout--long-options) .presentation-question-layout--long-options .split-team-scores .team-list,
+  .view-presentation #app:has(.presentation-question-layout--long-options) .presentation-question-layout--long-options .split-team-scores .ranking-labels { padding-inline: 16px; }
+  .view-presentation #app:has(.presentation-question-layout--long-options) .presentation-question-layout--long-options .team-rank { font-size: 26px; }
+  .view-presentation #app:has(.presentation-question-layout--long-options) .presentation-question-layout--long-options .team-name > strong { font-size: clamp(13px, 1.15vw, 20px); }
+  .view-presentation #app:has(.presentation-question-layout--long-options) .presentation-question-layout--long-options .ranking-labels { font-size: clamp(10px, .9vw, 15px); }
+  .view-presentation #app:has(.presentation-question-layout--long-options) .presentation-question-layout--long-options .team-total > strong { font-size: clamp(22px, 2vw, 36px); }
+  .view-presentation #app:has(.presentation-question-layout--long-options) .presentation-question-layout--long-options .team-average > strong { font-size: clamp(26px, 2.3vw, 42px); }
 }
 @media (min-width: 801px) and (max-width: 1100px) {
   .view-presentation #app:has(.presentation-rankings) .player-row .avatar { display: none; }

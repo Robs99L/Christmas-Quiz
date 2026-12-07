@@ -1,5 +1,5 @@
 import { QUIZ_TITLE } from './quiz-title.js';
-import { validateQuestionBank, validateQuestion } from './question-validation.js';
+import { validateQuestionBank, validateQuestion, maxAnswerOptionLength } from './question-validation.js';
 
 export const questionColumns = [
   ['type', 'Type', 22], ['prompt', 'Question', 65],
@@ -25,7 +25,7 @@ export function createQuestionTemplate(config, Workbook) {
   })));
   sheet.getCell('A1').note = 'Choose the question type. Row order is the question order: 12 regular questions, then the separate Tiebreaker.';
   sheet.getCell('B1').note = 'Enter your question. Set answer times in the Admin view after importing; the default is 30 seconds.';
-  for (const column of 'CDEFGH') sheet.getCell(`${column}1`).note = 'Multiple choice: enter one answer option per column. Fill 2–6 options from Option A onwards without gaps. Leave unused options blank. Leave all option columns blank for other types.';
+  for (const column of 'CDEFGH') sheet.getCell(`${column}1`).note = `Multiple choice: enter one answer option per column, with at most ${maxAnswerOptionLength} characters each. Fill 2–6 options from Option A onwards without gaps. Leave unused options blank. Leave all option columns blank for other types.`;
   sheet.getCell('I1').note = 'Multiple choice: enter the correct letter A–F. Estimate or Tiebreaker: enter an Excel numeric value. Use values, not formulas.';
   for (let row = 2; row <= 14; row++) {
     sheet.getCell(`A${row}`).dataValidation = { type: 'list', allowBlank: false, formulae: [row === 14 ? '"Tiebreaker"' : '"Multiple choice,Estimate"'], showErrorMessage: true, errorTitle: 'Choose a question type', error: row === 14 ? 'Question 13 must use Tiebreaker.' : 'Choose Multiple choice or Estimate.' };
