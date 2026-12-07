@@ -125,9 +125,15 @@ function receiveState(next) {
   if (mode === 'player' && identity && identity.sessionId !== next.sessionId) clearIdentity();
   if (questionChanged && me) me = { ...me, questionId: next.question?.id, answer: null, result: null, eligible: next.question?.type !== 'tiebreaker' };
   if (sessionChanged) { lastRenderKey = ''; meRequest++; }
-  render({ resetAnswer: questionChanged, force: sessionChanged || questionChanged });
+  const profile = mode === 'player' && identity && next.playerProfile;
+  if (profile) {
+    meRequest++;
+    if (profile.status === 401) clearIdentity();
+    else if (profile.id === identity.id) { me = profile; reconnecting = false; }
+  }
+  render({ resetAnswer: questionChanged, force: sessionChanged || questionChanged || !!profile });
   if (mode === 'admin') refreshAdmin();
-  if (mode === 'player' && identity && (!previous || questionChanged || previous.phase !== next.phase || next.phase === 'reveal' || next.phase === 'ranking')) refreshMe();
+  if (mode === 'player' && identity && !profile && (!previous || questionChanged || previous.phase !== next.phase || next.phase === 'reveal' || next.phase === 'ranking')) refreshMe();
 }
 
 async function perform(operation, success, errorField) {
@@ -147,7 +153,12 @@ async function submitAnswer(value) {
   await perform(async () => {
     try {
       const saved = await api.answer(questionId, value, expectedRevision);
-      if (state.question?.id === questionId && me) me = { ...me, answer: { value: saved.value, submittedAt: saved.submittedAt, revision: saved.revision }, result: null };
+      // The acknowledgement already contains the authoritative answer. Avoid a
+      // second profile read for every save; phase changes still refresh scoring.
+      if (state.question?.id === questionId && state.phase === 'question' && me) {
+        meRequest++; // Discard profile reads started before this acknowledgement.
+        me = { ...me, answer: { value: saved.value, submittedAt: saved.submittedAt, revision: saved.revision }, result: null };
+      } else await refreshMe();
     }
     catch (error) {
       // If the POST response was lost, a read recovers the authoritative answer.
@@ -157,7 +168,6 @@ async function submitAnswer(value) {
       }
       throw error;
     }
-    await refreshMe();
   }, 'Your answer is saved.', 'answer-error');
 }
 
@@ -257,7 +267,7 @@ document.querySelector('.snowfall').innerHTML = Array.from({ length: 20 }, (_, i
 api.subscribe(receiveState, value => {
   const wasConnected = connected; connected = value;
   render({ force: true });
-  if (value && !wasConnected) { refreshMe(); refreshAdmin(); }
+  if (value && !wasConnected) { if (!api.includesPlayerProfile) refreshMe(); refreshAdmin(); }
 });
 try { receiveState(await api.state()); }
 catch (error) {

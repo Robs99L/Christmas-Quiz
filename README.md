@@ -92,7 +92,9 @@ In Supabase mode, Postgres is the shared authority for all devices. Protected RP
 
 Questions, answers, players, password hashes and admin sessions are held in `quiz_private`, which is excluded from the public Data API and has no browser permissions. Only the sanitized `public.quiz_live` snapshot is readable. Browsers cannot write this table or see unrevealed solutions or other players' access tokens.
 
-Presentation and admin use Supabase Realtime with an HTTP fallback. Smartphones check a small control revision roughly once per second and fetch the full state only when the host changes the round. This avoids one Realtime connection per player and supports the tested event size without depending on the Free plan's Realtime connection limit. Reconnect and tab-focus refresh the state and restore the player's saved answer. Timers use the database deadline; the database rejects late answers regardless of the phone clock.
+Presentation and admin use Supabase Realtime with an HTTP fallback. Smartphones check a small control revision roughly every 1.5 seconds and fetch the public state and their own profile in one request when the host changes the round. This keeps Realtime connections limited to the host screens. Reconnect and tab-focus refresh the state and restore the player's saved answer. Timers use the database deadline; the database rejects late answers regardless of the phone clock.
+
+Answers from different players save in parallel, using a shared settings lock and a lock on the individual player. Host controls take an exclusive settings lock, so manual locking, reveal and reset wait for accepted writes to commit. Revisions still reject conflicting edits of one player. Saving an answer does not rebuild the full ranking or write the shared live snapshot. Host screens read current answer counts about once per second during a question; scores and rankings are published on reveal. Successful saves use the server acknowledgement without an extra profile request, and older status responses cannot replace an acknowledged answer or team correction.
 
 In standalone local mode, the Node server distributes state through Server-Sent Events, batches updates within 150 ms and runs a shared server-side timer.
 
@@ -139,10 +141,13 @@ For a complete check against the installed Supabase functions and uploaded quest
 
 ```powershell
 npm.cmd run test:supabase:functional
+npm.cmd run test:supabase:concurrency
 npm.cmd run test:supabase:browser:isolated -- path/to/questions.xlsx
 ```
 
-Both checks use disposable copies of the database tables and RPC functions. They preserve production questions, players, answers, host sessions and live state, verified by fingerprints after cleanup. The API check covers host authentication, all seven teams, reconnect tokens, team changes, per-question durations, answer revisions, MC and estimate scoring, average team rankings, every round, whole-team tiebreaker eligibility, export and reset. Its report is `qa/supabase-functional-report.json`.
+These checks use disposable copies of the database tables and RPC functions. They preserve production questions, players, answers, host sessions and live state, verified by fingerprints after cleanup. The API check covers host authentication, all seven teams, reconnect tokens, team changes, per-question durations, answer revisions, MC and estimate scoring, average team rankings, every round, whole-team tiebreaker eligibility, export and reset. Its report is `qa/supabase-functional-report.json`.
+
+The concurrency check holds real answer transactions open to verify independent-player saves, same-player revision conflicts, live counts without snapshot writes, manual lock and reset ordering, and corrections queued past the deadline. Its report is `qa/supabase-concurrency-report.json`. To verify a new migration before installing it in production, set `QUIZ_TEST_MIGRATION` to its relative path under `supabase/migrations/`; the isolated API, concurrency, browser and load checks apply it only to their disposable copies.
 
 The browser check uses the published website and redirects requests within its isolated browser contexts to the disposable Supabase backend. It requires a headless Chromium debugging endpoint on port 9226. It verifies the smartphone flow, offline/reload reconnect, Excel upload, all twelve rounds, long options, presentation sizing, the final, a real Excel download and reopening its five worksheets, reset and natural timer expiry. Its report is `qa/browser-functional-report.json`. Screenshots and private downloaded workbooks are ignored by Git.
 
@@ -160,7 +165,7 @@ For 200 simulated players with a separate report (preserving earlier results):
 npm.cmd run test:supabase:load -- 200 qa/supabase-200-load-report.json
 ```
 
-This copies the current RPCs into temporary isolated tables/functions on the same project, simulates roughly one status check per second per phone, connects two Realtime screens, and sends simultaneous answers, corrections and estimates. It uses a reusable HTTPS connection pool from one test machine. Temporary objects are removed afterwards, and fingerprints verify that real questions, participants, answers, host sessions and live state stayed unchanged. Results are saved in `qa/supabase-nano-load-report.json`. Response targets in that report are test criteria, not a hosting guarantee; mobile networks and a full-event endurance test are outside this benchmark.
+This copies the current RPCs into temporary isolated tables/functions on the same project, simulates roughly one status check every 1.5 seconds per phone, connects two Realtime screens, and sends simultaneous answers, corrections and estimates. It uses a reusable HTTPS connection pool from one test machine. Temporary objects are removed afterwards, and fingerprints verify that real questions, participants, answers, host sessions and live state stayed unchanged. Results are saved in `qa/supabase-nano-load-report.json`. Response targets in that report are test criteria, not a hosting guarantee; mobile networks and a full-event endurance test are outside this benchmark.
 
 `scripts/browser-check.mjs` is the original standalone-local browser check; use it only with `QUIZ_BACKEND=local` and set its test URL and password. It resets that local quiz. Screenshots from both checks are in `qa/screenshots/`.
 

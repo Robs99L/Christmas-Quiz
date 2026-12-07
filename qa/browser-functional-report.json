@@ -1,7 +1,7 @@
 {
   "result": "PASS",
-  "testedAt": "2026-12-07T07:59:09.638Z",
-  "frontend": "http://127.0.0.1:61356",
+  "testedAt": "2026-12-07T22:25:26.746Z",
+  "frontend": "http://127.0.0.1:60251",
   "backend": "Disposable Supabase copy",
   "cases": [
     "Three published views, host login, QR, Excel import and persistent running order",

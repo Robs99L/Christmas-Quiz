@@ -2,6 +2,10 @@
 
 **The repeat run passed functional checks. The two runs do not establish consistently reliable performance.**
 
+These are the historical baseline results. The subsequent optimized implementation
+passed two 200-player runs with all response-time targets met; see
+`supabase-optimization-assessment.md`.
+
 Both runs used disposable copies of the installed Supabase functions and uploaded
 questions, 200 simulated phone clients polling approximately once per second, and
 two Realtime screens. Production data remained unchanged and temporary objects

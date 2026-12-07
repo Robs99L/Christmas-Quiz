@@ -7,6 +7,7 @@ import https from 'node:https';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createClient } from '@supabase/supabase-js';
 import { loadEnvironment, projectConfig, query, sqlLiteral } from './supabase-management.mjs';
+import { applyCandidateMigration } from './supabase-test-copy.mjs';
 loadEnvironment();
 const { url, key, ref } = projectConfig();
 assert(key, 'The public Supabase key is required.');
@@ -26,7 +27,7 @@ let installed = false, stopPolls = false, phase = 'setup', protectedBefore;
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const fingerprint = table => `(select md5(coalesce(jsonb_agg(to_jsonb(t) order by to_jsonb(t)::text)::text,'[]')) from ${table} t)`;
 const protectedSql = `select jsonb_build_object('settings',${fingerprint('quiz_private.settings')},'questions',${fingerprint('quiz_private.questions')},'players',${fingerprint('quiz_private.players')},'answers',${fingerprint('quiz_private.answers')},'sessions',${fingerprint('quiz_private.admin_sessions')},'live',${fingerprint('public.quiz_live')}) state`;
-const report = { testedAt: new Date().toISOString(), project: ref, computeReportedByUser: 'Nano', isolation: 'temporary schema and cloned current RPCs on the same project', testDeadlineSeconds: 600, transport: { keepAlive: true, maxConnections: connections }, scenarios: outcomes, limitations: ['One test machine and public IP; event mobile networks are not simulated.', 'Short load test, not an endurance test or an unlimited-capacity guarantee.'] };
+const report = { testedAt: new Date().toISOString(), project: ref, computeReportedByUser: 'Nano', isolation: 'temporary schema and cloned current RPCs on the same project', candidateMigration: process.env.QUIZ_TEST_MIGRATION || null, testDeadlineSeconds: 600, transport: { keepAlive: true, maxConnections: connections, playerPollDelayMs: [1350,1650] }, scenarios: outcomes, limitations: ['One test machine and public IP; event mobile networks are not simulated.', 'Short load test, not an endurance test or an unlimited-capacity guarantee.'] };
 const progress = (step, detail = {}) => console.log(JSON.stringify({ step, ...detail }));
 function errorSummary(rows) {
   const groups = new Map();
@@ -132,6 +133,7 @@ async function install() {
     select ${schema}.publish(true);
     notify pgrst,'reload schema';
     commit;`);
+  await applyCandidateMigration(schema, prefix);
   let reachable = false;
   for (let i = 0; i < 30; i++) {
     if (await rpc('state', {}, { record: false })) { reachable = true; break; }
@@ -155,7 +157,9 @@ async function startObservers() {
         observer.events++; observer.revision = payload.new.control_revision;
         clearTimeout(observer.timer); observer.timer = setTimeout(sync, 80);
       }).subscribe(status => { observer.subscribed = status === 'SUBSCRIBED'; });
-    observer.interval = setInterval(sync, 5000);
+    // Mirror host screens: cheap live counts every second during a question.
+    observer.interval = setInterval(() => { if (observer.lastState?.phase === 'question' || !observer.subscribed) sync(); }, 1000);
+    observer.fallbackInterval = setInterval(sync, 5000);
     observers.push(observer);
   }
   assert(await waitFor(() => observers.every(observer => observer.subscribed), 15000), 'Realtime observers did not subscribe.');
@@ -168,11 +172,11 @@ async function pollingPlayer(player, observations) {
     const row = await request(`${liveTable}?id=eq.true&select=control_revision`, { kind: 'player-poll', timeout: 15000 });
     if (row?.[0] && row[0].control_revision !== revision) {
       revision = row[0].control_revision;
-      const state = await rpc('state', {}, { kind: 'player-state' });
+      const result = await rpc('player_state', playerArgs(player), { kind: 'player-state' });
+      const state = result?.state;
       if (state) observations.set(player.id, { question: state.questionNumber, phase: state.phase, seenAt: performance.now() });
-      await rpc('me', playerArgs(player), { kind: 'player-me' });
     }
-    if (!stopPolls) await pause(850 + Math.random() * 300);
+    if (!stopPolls) await pause(1350 + Math.random() * 300);
   }
 }
 async function answerWave(players, question, revision, name) {
@@ -223,6 +227,8 @@ async function scenario(size) {
     waves.push(await answerWave(players, question, 1, 'corrected-answer'));
     result.waves = waves.map(({ values, ...wave }) => wave);
     if (waves[1].accepted < size) { progress('stopping-after-incomplete-correction-wave', { players: size }); return result; }
+    result.screenAnswerCountsUpdated = await waitFor(() => observers.every(observer => observer.lastState?.questionNumber === 1 && observer.lastState?.answerCount === size), 10000);
+    assert(result.screenAnswerCountsUpdated, 'Host screens did not receive live answer counts.');
     await action('lock');
     const revealStarted = performance.now(), revealed = await action('reveal');
     const revealMs = Math.round(performance.now() - revealStarted);
@@ -262,6 +268,7 @@ async function cleanup() {
   stopPolls = true;
   for (const observer of observers) {
     clearTimeout(observer.timer); clearInterval(observer.interval);
+    clearInterval(observer.fallbackInterval);
     await observer.client.removeAllChannels();
   }
   if (installed) {

@@ -1,0 +1,13 @@
+{
+  "result": "PASS",
+  "testedAt": "2026-12-07T22:24:47.033Z",
+  "cases": [
+    "Independent players save in parallel; live counts stay current without shared snapshot writes",
+    "Concurrent edits of one player accept one revision; old retries cannot overwrite it",
+    "Host lock waits for accepted answers; reveal scores them; late changes are rejected",
+    "Reset waits for answer transactions, clears them, and revokes old identities",
+    "A correction queued behind another save cannot pass the deadline; lost acknowledgements still recover"
+  ],
+  "productionQuizUnchanged": true,
+  "temporaryObjectsRemoved": true
+}

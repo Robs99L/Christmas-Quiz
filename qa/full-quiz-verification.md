@@ -1,6 +1,10 @@
 # Complete quiz verification — 7 December 2026
 
-**Functional behavior passes. The current configuration is not approved for reliable use with 300 concurrent participants.**
+**Functional behavior passes. The original 300-player benchmark below predates the answer-processing optimization. It does not measure the updated implementation.**
+
+The final optimized implementation passed two subsequent 200-player runs with
+all response-time targets met. See `supabase-optimization-assessment.md` for
+measurements, implementation changes and concurrency verification.
 
 The checks used the installed Supabase functions and the uploaded question bank in
 disposable copies. Production questions, participants, answers, host sessions and

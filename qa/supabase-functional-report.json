@@ -1,6 +1,6 @@
 {
   "result": "PASS",
-  "testedAt": "2026-12-07T07:50:22.597Z",
+  "testedAt": "2026-12-07T22:24:24.156Z",
   "backend": "Supabase Data API; isolated clone of installed functions and uploaded questions",
   "cases": [
     "Host password, protected operations and logout",

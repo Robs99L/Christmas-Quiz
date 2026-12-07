@@ -7,9 +7,10 @@ export class SupabaseTransport {
   constructor(config) {
     this.client = createClient(config.supabaseUrl, config.supabaseKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
     this.identity = null; this.adminToken = null; this.controlRevision = null;
+    this.includesPlayerProfile = true; this.stateRequest = null; this.profileGeneration = 0;
     try { this.adminToken = JSON.parse(sessionStorage.getItem(adminStorageKey))?.token || null; } catch { /* In-memory admin login still works. */ }
   }
-  setIdentity(identity) { this.identity = identity; }
+  setIdentity(identity) { this.identity = identity; this.profileGeneration++; }
   async rpc(name, args = {}, retry = false) {
     for (let attempt = 0; attempt < (retry ? 3 : 1); attempt++) {
       const { data, error, status } = await this.client.rpc(name, args);
@@ -21,16 +22,27 @@ export class SupabaseTransport {
       return data;
     }
   }
-  state() { return this.rpc('quiz_state', {}, true); }
+  state() {
+    const player = !['/admin', '/presentation'].includes(location.pathname.replace(/\/$/, '')) && this.identity;
+    const requestKey = player ? this.identity.id : 'public';
+    if (this.stateRequest?.key === requestKey) return this.stateRequest.promise;
+    const generation = this.profileGeneration;
+    const promise = (player
+      ? this.rpc('quiz_player_state', this.playerArgs(), true).then(data => ({ ...data.state, ...(generation === this.profileGeneration ? { playerProfile: data.player } : {}) }))
+      : this.rpc('quiz_state', {}, true)).finally(() => {
+        if (this.stateRequest?.promise === promise) this.stateRequest = null;
+      });
+    this.stateRequest = { key: requestKey, promise }; return promise;
+  }
   join(name, team) { const token = randomToken(); return this.rpc('quiz_join', { p_name: name, p_team: team, p_join_token: token }, true); }
   playerArgs() {
     if (!this.identity) throw new ApiError('Please join the quiz first.', 401);
     return { p_player_id: this.identity.id, p_player_token: this.identity.token };
   }
   me() { return this.rpc('quiz_me', this.playerArgs(), true); }
-  changeTeam(team) { return this.rpc('quiz_change_team', { ...this.playerArgs(), p_team: team }, true); }
+  changeTeam(team) { return this.rpc('quiz_change_team', { ...this.playerArgs(), p_team: team }, true).then(value => { this.profileGeneration++; return value; }); }
   setDuration(questionId, durationSeconds) { return this.rpc('quiz_admin_set_duration', { ...this.adminArgs(), p_question_id: questionId, p_duration_seconds: durationSeconds }); }
-  answer(questionId, value, expectedRevision = 0) { return this.rpc('quiz_answer', { ...this.playerArgs(), p_question_id: questionId, p_value: value, p_expected_revision: expectedRevision }, true); }
+  answer(questionId, value, expectedRevision = 0) { return this.rpc('quiz_answer', { ...this.playerArgs(), p_question_id: questionId, p_value: value, p_expected_revision: expectedRevision }, true).then(value => { this.profileGeneration++; return value; }); }
   adminArgs() {
     if (!this.adminToken) throw new ApiError('Please sign in as the host.', 401);
     return { p_admin_token: this.adminToken };
@@ -54,10 +66,11 @@ export class SupabaseTransport {
   subscribe(onState, onConnection) {
     const player = !['/admin', '/presentation'].includes(location.pathname.replace(/\/$/, ''));
     let stopped = false, polling = false, syncRequested = false, timer, deadlineTimer, liveTimer, realtime = false;
-    let lastConnection = null;
+    let lastConnection = null, currentPhase = null;
     const connection = value => { if (!stopped && value !== lastConnection) { lastConnection = value; onConnection(value); } };
     const deliver = state => {
       if (stopped) return;
+      currentPhase = state.phase;
       onState(state); connection(true);
       clearTimeout(deadlineTimer);
       if (state.phase === 'question' && state.deadline) {
@@ -81,7 +94,9 @@ export class SupabaseTransport {
         polling = false; clearTimeout(timer);
         if (!stopped) {
           if (syncRequested) { syncRequested = false; timer = setTimeout(() => poll(true), 0); }
-          else timer = setTimeout(poll, player || !realtime ? 850 + Math.random() * 300 : 5000);
+          // Phones need only control changes. Two host screens read live counts
+          // during a question; Realtime still delivers host actions immediately.
+          else timer = setTimeout(poll, player ? 1350 + Math.random() * 300 : !realtime || currentPhase === 'question' ? 850 + Math.random() * 300 : 5000);
         }
       }
     };

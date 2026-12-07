@@ -61,6 +61,13 @@ try {
       const repeated=await answer(players[0],q,q.correctAnswer,1);assert.equal(repeated.submittedAt,corrected.submittedAt);
       await answer(players[0],q,incorrect,1,409);
       assert.equal((await me(players[0])).answer.value,q.correctAnswer);
+      const combined = await c.rpc('player_state', playerArgs(players[0]));
+      assert.equal(combined.player.answer.value, q.correctAnswer);assert.equal(combined.player.answer.revision, 2);
+      assert.equal(combined.state.question.id, combined.player.questionId);
+      assert(!('correctAnswer' in combined.state.question));
+      assert(!JSON.stringify(combined).includes(players[0].token));
+      const forged = await c.rpc('player_state', {p_player_id:players[0].id,p_player_token:'forged'});
+      assert.equal(forged.player.status,401);assert(!('answer' in forged.player));
       await answer(players[1],q,q.correctAnswer);
       await answer(players[2],q,incorrect);
       for(const p of players.slice(3,7))await answer(p,q,q.correctAnswer);
@@ -122,6 +129,8 @@ try {
   assert.deepEqual(reset.questions.map(q=>q.prompt),c.config.questions.map(q=>q.prompt));
   assert.equal(reset.questions[0].durationSeconds,300);
   await me(players[0],401);
+  const expired = await c.rpc('player_state', playerArgs(players[0]));
+  assert.equal(expired.player.status,401);assert.equal(expired.state.phase,'lobby');
   await c.rpc('admin_set_duration',{...adminArgs(),p_question_id:q01.id,p_duration_seconds:5});
   const timedPlayer=await c.rpc('join',{p_name:'Deadline QA',p_team:teams[0],p_join_token:randomBytes(32).toString('hex')});
   await action('next');await query(`update ${c.schema}.settings set deadline=clock_timestamp()-interval '1 second' where id`);

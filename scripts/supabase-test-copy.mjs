@@ -1,7 +1,16 @@
 // Shared disposable copy for end-to-end checks against the actual Supabase Data API.
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { loadEnvironment, projectConfig, query, sqlLiteral } from './supabase-management.mjs';
+
+export async function applyCandidateMigration(schema, prefix) {
+  if (!process.env.QUIZ_TEST_MIGRATION) return;
+  assert(/^quiz_bench_[a-f0-9]{12}$/.test(schema) && prefix === schema + '_');
+  assert(/^supabase\/migrations\/\d+_[a-z_]+\.sql$/.test(process.env.QUIZ_TEST_MIGRATION), 'Use a workspace migration for isolated QA.');
+  const sql = (await readFile(process.env.QUIZ_TEST_MIGRATION, 'utf8')).replaceAll('quiz_private.', schema + '.').replaceAll('public.quiz_', 'public.' + prefix);
+  await query(`begin;\n${sql}\ncommit;`);
+}
 
 export async function createSupabaseTestCopy() {
   loadEnvironment();
@@ -76,6 +85,7 @@ export async function createSupabaseTestCopy() {
       select ${schema}.publish(true);
       notify pgrst,'reload schema';
       commit;`);
+    await applyCandidateMigration(schema, prefix);
     for (let attempt = 0; ; attempt++) {
       try { await context.rpc('state'); break; }
       catch (error) { if (attempt >= 25) throw error; await new Promise(resolve => setTimeout(resolve, 400)); }

@@ -1,0 +1,110 @@
+{
+  "testedAt": "2026-12-07T22:26:02.698Z",
+  "project": "nnndfatuvmramzueexof",
+  "computeReportedByUser": "Nano",
+  "isolation": "temporary schema and cloned current RPCs on the same project",
+  "candidateMigration": "supabase/migrations/202612070003_parallel_answers.sql",
+  "testDeadlineSeconds": 600,
+  "transport": {
+    "keepAlive": true,
+    "maxConnections": 600,
+    "playerPollDelayMs": [
+      1350,
+      1650
+    ]
+  },
+  "scenarios": [
+    {
+      "players": 200,
+      "registrationMs": 2624,
+      "waves": [
+        {
+          "name": "first-answer",
+          "elapsedMs": 866,
+          "requests": 200,
+          "failures": 0,
+          "p50Ms": 555,
+          "p95Ms": 814,
+          "p99Ms": 816,
+          "maxMs": 858,
+          "accepted": 200
+        },
+        {
+          "name": "corrected-answer",
+          "elapsedMs": 915,
+          "requests": 200,
+          "failures": 0,
+          "p50Ms": 656,
+          "p95Ms": 884,
+          "p99Ms": 890,
+          "maxMs": 910,
+          "accepted": 200
+        },
+        {
+          "name": "estimate-answer",
+          "elapsedMs": 799,
+          "requests": 200,
+          "failures": 0,
+          "p50Ms": 662,
+          "p95Ms": 771,
+          "p99Ms": 789,
+          "maxMs": 792,
+          "accepted": 200
+        }
+      ],
+      "functionallyPassed": true,
+      "interactiveTargetsMet": true,
+      "roundPropagation": {
+        "requests": 200,
+        "failures": 0,
+        "p50Ms": 1497,
+        "p95Ms": 1941,
+        "p99Ms": 1984,
+        "maxMs": 2105,
+        "allPlayersSawRound": true
+      },
+      "screenAnswerCountsUpdated": true,
+      "registration": {
+        "requests": 200,
+        "failures": 0,
+        "p50Ms": 164,
+        "p95Ms": 452,
+        "p99Ms": 638,
+        "maxMs": 744
+      },
+      "revealMs": 215,
+      "allLatestAnswersScoredCorrectly": true,
+      "allPlayersSawReveal": true,
+      "polling": {
+        "requests": 2845,
+        "failures": 0,
+        "p50Ms": 155,
+        "p95Ms": 566,
+        "p99Ms": 1357,
+        "maxMs": 1602
+      },
+      "errors": []
+    }
+  ],
+  "limitations": [
+    "One test machine and public IP; event mobile networks are not simulated.",
+    "Short load test, not an endurance test or an unlimited-capacity guarantee."
+  ],
+  "realtime": {
+    "connectedScreens": 2,
+    "eventsReceived": [
+      231,
+      231
+    ]
+  },
+  "temporaryObjectsRemoved": true,
+  "productionQuizUnchanged": true,
+  "result": "PASS",
+  "requestErrors": [],
+  "interactiveTargets": {
+    "questionVisibleP95Ms": 3000,
+    "answerP95Ms": 5000,
+    "answerWaveMs": 10000,
+    "pollingP95Ms": 2000
+  }
+}
