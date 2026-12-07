@@ -111,12 +111,34 @@ try {
     const bytes = Uint8Array.from(atob(${JSON.stringify(bytes.toString('base64'))}), c => c.charCodeAt(0));
     return readQuestionFile(new File([bytes], 'questions.xlsx'));
   })`);
+  // An import error must survive a live admin re-render and allow a retry.
+  await evaluate(`import('/transport.js').then(({LocalTransport}) => {
+    const original = LocalTransport.prototype.importQuestions;
+    LocalTransport.prototype.importQuestions = async function(...args) {
+      LocalTransport.prototype.importQuestions = original;
+      throw new Error('Import QA: please retry.');
+    };
+  })`);
+  await evaluate('document.querySelector("[data-action=import-questions]").click(); true');
+  await wait('!!document.querySelector("#question-import-error:not([hidden])")');
+  const joinAgain = await fetch(base + '/api/join', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Import refresh QA', team: 'Polarix' }),
+  });
+  assert(joinAgain.ok);
+  await wait('Number(document.querySelector(".admin-stats .stat-card strong").textContent) === 2');
+  assert.equal(await evaluate('document.querySelector("#question-import-error").hidden'), false);
+  assert.equal(await evaluate('document.querySelector("#question-import-error").textContent'), 'Import QA: please retry.');
   await evaluate('document.querySelector("[data-action=import-questions]").click(); true');
   await wait('!!document.querySelector(".upload-success")');
   assert.deepEqual(app.quiz.config, expected);
-  assert.equal(app.quiz.state.players.length, 1);
+  assert.equal(app.quiz.state.players.length, 2);
+  const prompts = 'Array.from(document.querySelectorAll(".question-plan-list .plan-row strong"), el => el.textContent)';
+  assert.deepEqual(await evaluate(prompts), expected.questions.map(question => question.prompt));
+  await send('Page.reload', { ignoreCache: true });
+  await wait('document.querySelectorAll(".question-plan-list .plan-row").length === 13');
+  assert.deepEqual(await evaluate(prompts), expected.questions.map(question => question.prompt));
   assert.equal(errors.length, 0);
-  console.log(JSON.stringify({ result: 'PASS', nativePickerSurvivesLiveRefresh: true, previewVisible: true, cancellationRetainsPreview: true, invalidWorkbookShowsError: true, sameFileCanBeSelectedAgain: true, exactBankImported: true, playersPreserved: true, noBrowserErrors: true, isolatedQuizOnly: true }));
+  console.log(JSON.stringify({ result: 'PASS', nativePickerSurvivesLiveRefresh: true, previewVisible: true, cancellationRetainsPreview: true, invalidWorkbookShowsError: true, sameFileCanBeSelectedAgain: true, importErrorSurvivesRefresh: true, importRetryWorks: true, exactBankImported: true, runningOrderSurvivesReload: true, playersPreserved: true, noBrowserErrors: true, isolatedQuizOnly: true }));
 } finally {
   if (ws.readyState === WebSocket.OPEN) {
     for (const browserContextId of contexts) await send('Target.disposeBrowserContext', { browserContextId }, null).catch(() => {});

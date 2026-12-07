@@ -1,0 +1,32 @@
+{
+  "result": "PASS",
+  "testedAt": "2026-12-07",
+  "cause": "Supabase Data API safe-update checks rejected the unqualified DELETE during question import.",
+  "fix": "Explicit predicates on question deletion and player score updates; import errors remain visible during live refresh.",
+  "originalWorkbook": {
+    "questions": 13,
+    "importedThroughProductionAdmin": true,
+    "exactQuestionsAndAnswersSavedInSupabase": true,
+    "runningOrderUpdated": true,
+    "runningOrderSurvivesReload": true
+  },
+  "isolatedDataApiRegression": {
+    "command": "npm run test:supabase:import",
+    "authenticatedImport": true,
+    "playersAndTeamsPreserved": true,
+    "adminStateMatchesImportedBank": true,
+    "optionLengthBoundary": true,
+    "invalidImportAtomic": true,
+    "productionQuizUnchanged": true,
+    "temporaryObjectsRemoved": true
+  },
+  "isolatedBrowserRegression": {
+    "command": "npm run test:upload:browser -- <xlsx path>",
+    "nativePickerSurvivesLiveRefresh": true,
+    "importErrorSurvivesLiveRefresh": true,
+    "retryWorks": true,
+    "runningOrderSurvivesReload": true
+  },
+  "functionalTestsPassed": 35,
+  "buildPassed": true
+}

@@ -228,13 +228,13 @@ app.addEventListener('click', async event => {
   } else if (action === 'import-questions') {
     if (questionUpload?.status !== 'ready') return;
     await perform(async () => {
-      questionUpload.status = 'saving'; render({ force: true });
+      questionUpload.status = 'saving'; delete questionUpload.importError; render({ force: true });
       try {
         admin = await api.importQuestions(questionUpload.config);
         state = admin; lastRenderKey = '';
         app.querySelectorAll('[data-duration-form] [data-persist]').forEach(input => input.removeAttribute('data-persist'));
         questionUpload = { filename: questionUpload.filename, status: 'saved' };
-      } catch (error) { questionUpload.status = 'ready'; throw error; }
+      } catch (error) { questionUpload.status = 'ready'; questionUpload.importError = error.message; throw error; }
     }, 'Questions imported. The quiz is ready to start.', 'question-import-error');
   } else if (action === 'export-results') {
     await perform(async () => {
