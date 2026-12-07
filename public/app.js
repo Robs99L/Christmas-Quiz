@@ -10,6 +10,18 @@ const storageKey = 'rb.christmas-quiz.player.v1';
 let state, me = null, admin = null, adminChecked = false, connected = false, identity = null;
 let questionUpload = null, questionUploadRequest = 0;
 let reconnecting = false, busy = false, exporting = false, offset = 0, meRequest = 0, adminRefreshing = false, adminDirty = false, lastRenderKey = '', toastTimer;
+// Keep the native picker connected while live updates replace the admin view.
+const questionFileInput = mode === 'admin' ? document.createElement('input') : null;
+if (questionFileInput) {
+  questionFileInput.id = 'question-file'; questionFileInput.type = 'file'; questionFileInput.hidden = true; questionFileInput.disabled = true;
+  questionFileInput.accept = '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  questionFileInput.addEventListener('change', () => {
+    const file = questionFileInput.files?.[0];
+    questionFileInput.value = '';
+    if (file) readQuestionUpload(file);
+  });
+  document.body.append(questionFileInput);
+}
 try { identity = JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch { identity = null; }
 if (mode === 'player' && identity) { api.setIdentity(identity); reconnecting = true; }
 
@@ -58,6 +70,7 @@ function render({ resetAnswer = false, force = false } = {}) {
   const saved = captureForm();
   const context = { state, me, admin, connected, identity, reconnecting, adminChecked, exporting, questionUpload };
   app.innerHTML = mode === 'presentation' ? presentationView(context) : mode === 'admin' ? adminView(context) : playerView(context);
+  if (questionFileInput) questionFileInput.disabled = busy || !connected || !admin || admin.phase !== 'lobby' || admin.questionNumber !== 0 || questionUpload?.status === 'saving';
   restoreForm(saved, resetAnswer);
   if (busy) app.querySelectorAll('button').forEach(button => { button.disabled = true; });
   updateTimers();
@@ -147,10 +160,7 @@ async function submitAnswer(value) {
   }, 'Your answer is saved.', 'answer-error');
 }
 
-app.addEventListener('change', async event => {
-  if (event.target.id !== 'question-file') return;
-  const file = event.target.files?.[0];
-  if (!file) return;
+async function readQuestionUpload(file) {
   const request = ++questionUploadRequest;
   questionUpload = { filename: file.name, status: 'reading' }; render({ force: true });
   try {
@@ -160,8 +170,11 @@ app.addEventListener('change', async event => {
   } catch (error) {
     if (request === questionUploadRequest) questionUpload = { filename: file.name, status: 'error', errors: error.errors || [error.message] };
   }
-  if (request === questionUploadRequest) render({ force: true });
-});
+  if (request === questionUploadRequest) {
+    render({ force: true });
+    app.querySelector('.upload-feedback')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+}
 
 app.addEventListener('submit', async event => {
   event.preventDefault();

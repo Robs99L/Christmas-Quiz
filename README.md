@@ -154,3 +154,5 @@ This copies the current RPCs into temporary isolated tables/functions on the sam
 `scripts/browser-supabase-check.mjs` verifies all three connected views with a running headless Chromium debugging endpoint on port 9222. It also refuses an occupied quiz and cleans up its own players. It tests mobile offline/reload reconnect, admin question answers, Realtime subscriptions, the final, and presentation sizing. Results are in `qa/supabase-browser-report.json`.
 
 `scripts/browser-check.mjs` is the original standalone-local browser check; use it only with `QUIZ_BACKEND=local` and set its test URL and password. It resets that local quiz. Screenshots from both checks are in `qa/screenshots/`.
+
+`npm.cmd run test:upload:browser -- path/to/questions.xlsx` checks the native Excel picker during live updates, cancellation, validation errors, selecting the same file again and the final import. It starts an isolated local quiz with no saved data. A headless Chromium debugging endpoint must already be running on port 9226; set `QUIZ_BROWSER_DEBUG_URL` to use another endpoint.

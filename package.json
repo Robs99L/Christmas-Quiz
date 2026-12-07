@@ -13,6 +13,7 @@
     "check": "node --experimental-vm-modules --disable-warning=ExperimentalWarning scripts/check.mjs",
     "test": "node --experimental-test-isolation=none --test test/*.test.mjs",
     "test:load": "node scripts/load-test.mjs",
+    "test:upload:browser": "node scripts/browser-upload-check.mjs",
     "setup:supabase": "node --use-system-ca scripts/setup-supabase.mjs",
     "test:supabase": "node --use-system-ca scripts/supabase-check.mjs",
     "test:supabase:browser": "node --use-system-ca scripts/browser-supabase-check.mjs",

@@ -560,7 +560,7 @@ th:not(:first-child), td:not(:first-child) { text-align: right; font-variant-num
 .upload-feedback .notice { margin: 0; }
 .upload-feedback ul { padding-left: 20px; margin-bottom: 0; }
 .upload-feedback li + li { margin-top: 6px; }
-.upload-success { color: var(--forest); background: #eef3e7; }
+.upload-success, .upload-ready { color: var(--forest); background: #eef3e7; }
 .upload-preview-title, .upload-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .upload-preview-title { justify-content: space-between; margin-bottom: 14px; }
 .upload-actions { margin-top: 18px; }

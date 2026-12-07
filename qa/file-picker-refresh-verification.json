@@ -1,0 +1,39 @@
+{
+  "result": "PASS",
+  "failureReproduced": {
+    "testedAt": "2026-12-07T07:24:24.359Z",
+    "fixed": false,
+    "gameIsolated": true,
+    "nativePickerOpened": true,
+    "liveRefreshWhilePickerOpen": true,
+    "pickerInputPreserved": false,
+    "fileSelectedOnDetachedInput": true,
+    "previewAfterSelection": false,
+    "feedbackAfterSelection": "",
+    "failureReproduced": true,
+    "result": "PASS",
+    "noBrowserErrors": true
+  },
+  "fixedOriginalWorkbook": {
+    "testedAt": "2026-12-07T07:25:12.730Z",
+    "fixed": true,
+    "gameIsolated": true,
+    "nativePickerOpened": true,
+    "liveRefreshWhilePickerOpen": true,
+    "pickerInputPreserved": true,
+    "previewAfterSelection": true,
+    "sameFileCanBeSelectedAgain": true,
+    "importWorks": true,
+    "result": "PASS",
+    "noBrowserErrors": true
+  },
+  "additionalBrowserChecks": {
+    "nativePickerSurvivesLiveRefresh": true,
+    "previewVisible": true,
+    "cancellationRetainsPreview": true,
+    "invalidWorkbookShowsError": true,
+    "sameFileCanBeSelectedAgain": true,
+    "exactBankImported": true,
+    "playersPreserved": true
+  }
+}
