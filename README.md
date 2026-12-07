@@ -154,6 +154,12 @@ To benchmark the current Supabase compute without resetting the real quiz:
 npm.cmd run test:supabase:load -- 300,600
 ```
 
+For 200 simulated players with a separate report (preserving earlier results):
+
+```powershell
+npm.cmd run test:supabase:load -- 200 qa/supabase-200-load-report.json
+```
+
 This copies the current RPCs into temporary isolated tables/functions on the same project, simulates roughly one status check per second per phone, connects two Realtime screens, and sends simultaneous answers, corrections and estimates. It uses a reusable HTTPS connection pool from one test machine. Temporary objects are removed afterwards, and fingerprints verify that real questions, participants, answers, host sessions and live state stayed unchanged. Results are saved in `qa/supabase-nano-load-report.json`. Response targets in that report are test criteria, not a hosting guarantee; mobile networks and a full-event endurance test are outside this benchmark.
 
 `scripts/browser-check.mjs` is the original standalone-local browser check; use it only with `QUIZ_BACKEND=local` and set its test URL and password. It resets that local quiz. Screenshots from both checks are in `qa/screenshots/`.

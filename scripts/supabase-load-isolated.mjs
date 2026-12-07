@@ -12,6 +12,8 @@ const { url, key, ref } = projectConfig();
 assert(key, 'The public Supabase key is required.');
 const sizes = (process.argv[2] || '300,600').split(',').map(Number);
 assert(sizes.every(n => Number.isInteger(n) && n >= 1 && n <= 1000), 'Use test sizes from 1 to 1000.');
+const reportPath = process.argv[3] || 'qa/supabase-nano-load-report.json';
+assert(/^qa\/[a-zA-Z0-9_-]+\.json$/.test(reportPath), 'Save the load report as a JSON file directly inside qa/.');
 const suffix = randomBytes(6).toString('hex');
 const schema = `quiz_bench_${suffix}`, prefix = `${schema}_`, liveTable = `${prefix}live`;
 assert(/^quiz_bench_[a-f0-9]{12}$/.test(schema));
@@ -228,9 +230,14 @@ async function scenario(size) {
     const firstRoundCorrect = revealed.answerCount === size && revealed.players.every(player => player.points === expectedPoints);
     const seenReveal = await waitFor(() => [...observations.values()].filter(row => row.phase === 'reveal').length === size, 30000);
     await pause(1000);
-    const second = await action('next');
+    // Uploaded banks may place their first estimate later than question 2.
+    // Exercise that actual estimate instead of silently skipping estimate load.
+    let second = await action('next');
+    while (second.question.type !== 'number' && second.questionNumber < 12) {
+      await action('lock'); await action('reveal'); second = await action('next');
+    }
     if (second.question.type === 'number') {
-      await waitFor(() => [...observations.values()].filter(row => row.question === 2).length === size, 30000);
+      assert(await waitFor(() => [...observations.values()].filter(row => row.question === second.questionNumber).length === size, 30000), 'Not every virtual phone received the estimate.');
       waves.push(await answerWave(players, second.question, 0, 'estimate-answer'));
       result.waves = waves.map(({ values, ...wave }) => wave);
       await action('lock');
@@ -296,7 +303,7 @@ try {
   report.requestErrors = errorSummary(errors);
   report.interactiveTargets = { questionVisibleP95Ms: 3000, answerP95Ms: 5000, answerWaveMs: 10000, pollingP95Ms: 2000 };
   await mkdir('qa', { recursive: true });
-  await writeFile('qa/supabase-nano-load-report.json', JSON.stringify(report, null, 2) + '\n');
+  await writeFile(reportPath, JSON.stringify(report, null, 2) + '\n');
   progress('load-report', { result: report.result, scenarios: outcomes.map(outcome => ({ players: outcome.players, functionallyPassed: outcome.functionallyPassed, interactiveTargetsMet: outcome.interactiveTargetsMet, waves: outcome.waves, polling: outcome.polling })), errorCounts: report.requestErrors, temporaryObjectsRemoved: report.temporaryObjectsRemoved, productionQuizUnchanged: report.productionQuizUnchanged });
 }
 if (failure || report.result !== 'PASS') process.exitCode = 1;

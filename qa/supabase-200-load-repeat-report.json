@@ -1,0 +1,104 @@
+{
+  "testedAt": "2026-12-07T22:02:46.706Z",
+  "project": "nnndfatuvmramzueexof",
+  "computeReportedByUser": "Nano",
+  "isolation": "temporary schema and cloned current RPCs on the same project",
+  "testDeadlineSeconds": 600,
+  "transport": {
+    "keepAlive": true,
+    "maxConnections": 600
+  },
+  "scenarios": [
+    {
+      "players": 200,
+      "registrationMs": 2954,
+      "waves": [
+        {
+          "name": "first-answer",
+          "elapsedMs": 2757,
+          "requests": 200,
+          "failures": 0,
+          "p50Ms": 1953,
+          "p95Ms": 2642,
+          "p99Ms": 2725,
+          "maxMs": 2736,
+          "accepted": 200
+        },
+        {
+          "name": "corrected-answer",
+          "elapsedMs": 1948,
+          "requests": 200,
+          "failures": 0,
+          "p50Ms": 952,
+          "p95Ms": 1866,
+          "p99Ms": 1919,
+          "maxMs": 1937,
+          "accepted": 200
+        },
+        {
+          "name": "estimate-answer",
+          "elapsedMs": 2202,
+          "requests": 200,
+          "failures": 0,
+          "p50Ms": 1263,
+          "p95Ms": 2131,
+          "p99Ms": 2184,
+          "maxMs": 2193,
+          "accepted": 200
+        }
+      ],
+      "functionallyPassed": true,
+      "interactiveTargetsMet": false,
+      "roundPropagation": {
+        "requests": 200,
+        "failures": 0,
+        "p50Ms": 1015,
+        "p95Ms": 1571,
+        "p99Ms": 1622,
+        "maxMs": 1640,
+        "allPlayersSawRound": true
+      },
+      "registration": {
+        "requests": 200,
+        "failures": 0,
+        "p50Ms": 192,
+        "p95Ms": 490,
+        "p99Ms": 634,
+        "maxMs": 672
+      },
+      "revealMs": 250,
+      "allLatestAnswersScoredCorrectly": true,
+      "allPlayersSawReveal": true,
+      "polling": {
+        "requests": 4146,
+        "failures": 0,
+        "p50Ms": 158,
+        "p95Ms": 2277,
+        "p99Ms": 3097,
+        "maxMs": 5879
+      },
+      "errors": []
+    }
+  ],
+  "limitations": [
+    "One test machine and public IP; event mobile networks are not simulated.",
+    "Short load test, not an endurance test or an unlimited-capacity guarantee."
+  ],
+  "realtime": {
+    "connectedScreens": 2,
+    "eventsReceived": [
+      826,
+      826
+    ]
+  },
+  "temporaryObjectsRemoved": true,
+  "productionQuizUnchanged": true,
+  "result": "PASS",
+  "requestErrors": [],
+  "interactiveTargets": {
+    "questionVisibleP95Ms": 3000,
+    "answerP95Ms": 5000,
+    "answerWaveMs": 10000,
+    "pollingP95Ms": 2000
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "testedAt": "2026-12-07T22:00:13.492Z",
+  "project": "nnndfatuvmramzueexof",
+  "computeReportedByUser": "Nano",
+  "isolation": "temporary schema and cloned current RPCs on the same project",
+  "testDeadlineSeconds": 600,
+  "transport": {
+    "keepAlive": true,
+    "maxConnections": 600
+  },
+  "scenarios": [
+    {
+      "players": 200,
+      "registrationMs": 11843,
+      "waves": [],
+      "functionallyPassed": false,
+      "interactiveTargetsMet": false,
+      "polling": {
+        "requests": 393,
+        "failures": 190,
+        "p50Ms": 13694,
+        "p95Ms": 15014,
+        "p99Ms": 15017,
+        "maxMs": 15019
+      },
+      "errors": [
+        {
+          "phase": "200-players",
+          "kind": "player-poll",
+          "status": 0,
+          "applicationStatus": null,
+          "code": "BENCH_TIMEOUT",
+          "message": "Request failed",
+          "count": 190
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "One test machine and public IP; event mobile networks are not simulated.",
+    "Short load test, not an endurance test or an unlimited-capacity guarantee."
+  ],
+  "failure": "Not every virtual phone obtained the initial state.",
+  "temporaryObjectsRemoved": true,
+  "productionQuizUnchanged": true,
+  "result": "INCOMPLETE",
+  "requestErrors": [
+    {
+      "phase": "200-players",
+      "kind": "player-poll",
+      "status": 0,
+      "applicationStatus": null,
+      "code": "BENCH_TIMEOUT",
+      "message": "Request failed",
+      "count": 190
+    }
+  ],
+  "interactiveTargets": {
+    "questionVisibleP95Ms": 3000,
+    "answerP95Ms": 5000,
+    "answerWaveMs": 10000,
+    "pollingP95Ms": 2000
+  }
+}
