@@ -7,7 +7,7 @@ function presentationQr(state, alt) {
 
 function presentationJoin(state) {
   const code = presentationQr(state, 'QR code to join or reconnect to the quiz');
-  return `<a class="presentation-join" href="/" target="_blank" rel="noopener" aria-label="Open player view to join or reconnect"><span class="presentation-join-code">${code}</span><span class="presentation-join-label"><strong>Join the quiz</strong><small>Scan to join or reconnect</small></span></a>`;
+  return `<a class="presentation-join" href="/" target="_blank" rel="noopener" aria-label="Open player view to join or reconnect"><span class="presentation-join-code">${code}</span><span class="presentation-join-label"><strong>Join the quiz</strong><small>Scan to reconnect</small></span></a>`;
 }
 
 export function presentationView({ state, connected }) {

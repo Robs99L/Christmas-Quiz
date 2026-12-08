@@ -2,7 +2,6 @@ import { QUIZ_NAME, QUIZ_SUBTITLE, QUIZ_TITLE } from './quiz-title.js';
 export const TEAMS = ['Polarix', 'OPS-Procurement', 'OPS-Production', 'OPS-Supply Chain', 'OPS-Services', 'OPS-Operations Efficiency', 'OPS-IE&P'];
 export const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const number = value => new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(value || 0);
-export const initials = name => String(name).split(/\s+/).map(s => s[0]).slice(0, 2).join('').toUpperCase();
 export const teamIndex = name => TEAMS.indexOf(name);
 export const teamLabel = name => String(name ?? '').replace(/^OPS-/, '');
 const paths = {
@@ -51,7 +50,7 @@ export function teamRows(teams, { lobby = false, splitScores = false, showCounts
 }
 export function playerRows(players, limit = 5) {
   if (!players.length) return '<div class="empty-state">The first points are waiting for you.</div>';
-  return players.slice(0, limit).map(p => `<div class="player-row"><span class="rank-number">${String(p.rank).padStart(2, '0')}</span><span class="avatar team-${teamIndex(p.team)}">${escape(initials(p.name))}</span><div class="player-name"><strong>${escape(p.name)}</strong><small>${escape(teamLabel(p.team))}</small></div><strong class="player-points">${number(p.points)} <small>pts</small></strong></div>`).join('');
+  return players.slice(0, limit).map(p => `<div class="player-row"><span class="rank-number">${String(p.rank).padStart(2, '0')}</span><div class="player-name"><strong>${escape(p.name)}</strong><small>${escape(teamLabel(p.team))}</small></div><strong class="player-points">${number(p.points)} <small>pts</small></strong></div>`).join('');
 }
 export function teamRankingPanel(state, title = 'Team leaderboard', { splitScores = false, showCounts = false } = {}) {
   const labels = splitScores ? `<span>Team</span>${showCounts ? '<span>Players</span>' : ''}<span>Total points<small>whole team</small></span><span class="average-label">Average points<small>per player</small></span>` : '<span>Team</span><span>Avg. points / player</span>';

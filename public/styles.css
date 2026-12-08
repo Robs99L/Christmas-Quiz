@@ -246,7 +246,6 @@ strong { font-weight: 650; }
   .view-presentation #app:has(.team-ranking) .panel-note { flex-shrink: 0; padding-block: 12px; font-size: clamp(11px, 1.4dvh, 15px); }
   .view-presentation #app:has(.presentation-rankings) .player-row { flex: 1; min-height: 0; padding-block: 0; margin-inline: 20px; gap: 10px; }
   .view-presentation #app:has(.presentation-rankings) .player-row .rank-number { width: 20px; flex-shrink: 0; }
-  .view-presentation #app:has(.presentation-rankings) .player-row .avatar { width: clamp(28px, 2.5vw, 42px); height: clamp(28px, 2.5vw, 42px); flex-shrink: 0; font-size: 12px; }
   .view-presentation #app:has(.presentation-rankings) .player-name > strong { font-size: clamp(16px, min(1.4vw, 2.5dvh), 24px); line-height: 1.15; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .view-presentation #app:has(.presentation-rankings) .player-name > small { font-size: clamp(10px, 1.3dvh, 14px); }
   .view-presentation #app:has(.presentation-rankings) .player-points { font-size: clamp(24px, 3.3dvh, 36px); }
@@ -314,7 +313,6 @@ strong { font-weight: 650; }
   .view-presentation #app:has(.presentation-question-layout--long-options) .presentation-question-layout--long-options .team-average > strong { font-size: clamp(26px, 2.3vw, 42px); }
 }
 @media (min-width: 801px) and (max-width: 1100px) {
-  .view-presentation #app:has(.presentation-rankings) .player-row .avatar { display: none; }
 }
 @media (min-width: 801px) and (max-height: 800px) {
   .view-presentation #app:has(.presentation-rankings) .presentation-ranking-sidebar:has(.final-summary) .individual-ranking .eyebrow { display: none; }
@@ -729,7 +727,6 @@ th:not(:first-child), td:not(:first-child) { text-align: right; font-variant-num
   .team-ranking .team-name > strong { font-size: 12px; }
   .team-ranking .team-score > strong { font-size: 22px; }
   .player-row { gap: 9px; margin-inline: 20px; }
-  .player-row .avatar { width: 30px; height: 30px; font-size: 10px; }
   .player-name > strong { font-size: 12px; }
   .player-name > small { font-size: 8px; }
   .player-points { font-size: 22px; }
