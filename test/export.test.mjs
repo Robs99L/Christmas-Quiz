@@ -124,13 +124,13 @@ test('Excel includes unscored and unasked questions without presenting them as w
 
 test('Excel handles all 300 players and every question', async () => {
   const quiz = new Quiz(config, null, () => {}, now);
-  for (let i = 0; i < 300; i++) quiz.join(`Player ${i + 1}`, TEAMS[i % 7]);
+  for (let i = 0; i < 300; i++) quiz.join(`Player ${i + 1}`, TEAMS[i % TEAMS.length]);
   const workbook = createResultsWorkbook(quiz.exportSnapshot(), ExcelJS.Workbook);
   const loaded = new ExcelJS.Workbook();
   await loaded.xlsx.load(await workbook.xlsx.writeBuffer());
   assert.equal(loaded.getWorksheet('Answers').rowCount, 3901);
   assert.equal(loaded.getWorksheet('Players').rowCount, 301);
-  assert.equal(loaded.getWorksheet('Teams').rowCount, 8);
+  assert.equal(loaded.getWorksheet('Teams').rowCount, TEAMS.length + 1);
 });
 
 test('Local export API requires a current host session and returns all answers without credentials', async () => {

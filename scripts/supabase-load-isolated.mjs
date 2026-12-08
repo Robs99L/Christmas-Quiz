@@ -1,3 +1,4 @@
+import { TEAMS } from '../public/teams.js';
 // Exercise the current quiz RPCs on the real compute instance using temporary,
 // isolated tables/functions. Never reset or seed the production quiz tables.
 import assert from 'node:assert/strict';
@@ -19,7 +20,7 @@ const suffix = randomBytes(6).toString('hex');
 const schema = `quiz_bench_${suffix}`, prefix = `${schema}_`, liveTable = `${prefix}live`;
 assert(/^quiz_bench_[a-f0-9]{12}$/.test(schema));
 const adminToken = randomBytes(32).toString('hex');
-const teams = ['Polarix', 'OPS-Procurement', 'OPS-Production', 'OPS-Supply Chain', 'OPS-Services', 'OPS-Operations Efficiency', 'OPS-IE&P'];
+const teams = TEAMS;
 const metrics = [], errors = [], observers = [], outcomes = [];
 const connections = 600;
 const httpAgent = new https.Agent({ keepAlive: true, maxSockets: connections, maxFreeSockets: connections });
@@ -197,7 +198,7 @@ async function scenario(size) {
   await Promise.all(Array.from({ length: 16 }, async () => {
     while (next < size) {
       const i = next++;
-      const player = await rpc('join', { p_name: `Load ${i + 1}`, p_team: teams[i % 7], p_join_token: randomBytes(32).toString('hex') }, { kind: 'registration' });
+      const player = await rpc('join', { p_name: `Load ${i + 1}`, p_team: teams[i % teams.length], p_join_token: randomBytes(32).toString('hex') }, { kind: 'registration' });
       assert(player?.id, 'Isolated registration failed.'); players[i] = player;
     }
   }));

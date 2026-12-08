@@ -26,7 +26,7 @@ const action = (p_action, p_payload = {}, error = null) => rpc('quiz_admin_actio
 const playerArgs = p => ({ p_player_id: p.id, p_player_token: p.token });
 const me = (p, error = null) => rpc('quiz_me', playerArgs(p), error);
 const answer = (p, q, value, error = null, expectedRevision = 0) => rpc('quiz_answer', { ...playerArgs(p), p_question_id: q, p_value: value, p_expected_revision: expectedRevision }, error);
-async function join(i, team = TEAMS[i % 7]) {
+async function join(i, team = TEAMS[i % TEAMS.length]) {
   return rpc('quiz_join', { p_name: prefix + i, p_team: team, p_join_token: randomBytes(32).toString('hex') });
 }
 try {
@@ -46,12 +46,12 @@ try {
   cases.push('anonymous writes and private reads blocked; password required');
 
   const players = [];
-  for (let i = 0; i < 8; i++) { players.push(await join(i)); touched = true; }
+  for (let i = 0; i < TEAMS.length + 1; i++) { players.push(await join(i)); touched = true; }
   const joinToken = randomBytes(32).toString('hex');
   const registration = { p_name: prefix + 'retry', p_team: TEAMS[0], p_join_token: joinToken };
   const retry = await rpc('quiz_join', registration); players.push(retry);
   assert.equal((await rpc('quiz_join', registration)).id, retry.id);
-  assert.equal((await state()).playerCount, 9);
+  assert.equal((await state()).playerCount, TEAMS.length + 2);
   await me({ ...players[0], token: 'forged' }, 401);
   assert.equal((await me(players[0])).id, players[0].id);
   cases.push('registration retries deduplicate; player tokens and reconnect verified');
@@ -77,7 +77,7 @@ try {
   const estimate = config.questions[1];
   const values = [0, 0, -1, 1, -2, 2, -3].map(d => estimate.correctAnswer + d);
   await Promise.all(values.map((value, i) => answer(players[i], estimate.id, value)));
-  await answer(players[7], estimate.id, 'not a number', 400);
+  await answer(players[TEAMS.length], estimate.id, 'not a number', 400);
   await action('lock'); await action('reveal');
   const results = (await state()).estimateResults;
   assert.deepEqual(results.map(r => r.rank), [1, 1, 3, 3, 5, 5, 7]);
@@ -108,9 +108,9 @@ try {
   await action('ranking');
   await action('tiebreaker', {}, 409);
   // Owned QA session: make Polarix's three-player average equal Procurement's 5.
-  await query("update quiz_private.players set points=4 where id='" + players[7].id + "'::uuid;");
+  await query("update quiz_private.players set points=4 where id='" + players[TEAMS.length].id + "'::uuid;");
   await action('tiebreaker');
-  assert.deepEqual(new Set((await admin()).finalists), new Set([players[0].id, players[7].id, retry.id, players[1].id]));
+  assert.deepEqual(new Set((await admin()).finalists), new Set([players[0].id, players[TEAMS.length].id, retry.id, players[1].id]));
   const final = config.questions[12];
   await answer(players[2], final.id, final.correctAnswer, 403);
   await answer(players[0], final.id, final.correctAnswer - 2);

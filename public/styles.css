@@ -209,7 +209,7 @@ strong { font-weight: 650; }
   .view-presentation .lobby-teams { min-height: 0; }
   .view-presentation .lobby-teams .panel-heading { padding: clamp(16px, 2.5dvh, 28px) 26px clamp(12px, 1.8dvh, 20px); }
   .view-presentation .lobby-teams h2 { font-size: clamp(21px, 2.8dvh, 30px); }
-  .view-presentation .lobby-teams .team-list { display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); min-height: 0; padding: 0 26px 8px; }
+  .view-presentation .lobby-teams .team-list { display: grid; grid-template-rows: repeat(var(--team-count, 8), minmax(0, 1fr)); min-height: 0; padding: 0 26px 8px; }
   .view-presentation .lobby-teams .team-row { padding-block: 0; }
   .view-presentation .lobby-teams .team-name > strong { font-size: clamp(13px, min(1.1vw, 2.2dvh), 20px); }
   .view-presentation .lobby-teams .team-score > strong { font-size: clamp(22px, 3dvh, 31px); }
@@ -235,7 +235,7 @@ strong { font-weight: 650; }
   .view-presentation #app:has(.team-ranking) .team-ranking .panel-heading h2 { font-size: clamp(30px, 4.2dvh, 46px); }
   .view-presentation #app:has(.team-ranking) .team-ranking .gold-icon { width: clamp(30px, 4dvh, 44px); height: clamp(30px, 4dvh, 44px); }
   .view-presentation #app:has(.team-ranking) .ranking-labels { flex-shrink: 0; color: var(--muted); font-size: clamp(12px, 1.5dvh, 16px); padding-bottom: 12px; }
-  .view-presentation #app:has(.team-ranking) .team-list { display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); min-height: 0; padding-bottom: 8px; }
+  .view-presentation #app:has(.team-ranking) .team-list { display: grid; grid-template-rows: repeat(var(--team-count, 8), minmax(0, 1fr)); min-height: 0; padding-bottom: 8px; }
   .view-presentation #app:has(.team-ranking) .team-row { padding-block: 0; grid-template-columns: clamp(32px, 3vw, 52px) minmax(0, 1fr) auto; gap: clamp(10px, 1.3vw, 22px); }
   .view-presentation #app:has(.team-ranking) .team-row .rank-number { font-size: clamp(24px, 3.5dvh, 38px); color: var(--accent); font-weight: 700; }
   .view-presentation #app:has(.team-ranking) .leading-row .rank-number { color: #ffc547; }
@@ -823,6 +823,7 @@ h1, h2, h3 { letter-spacing: -.025em; }
 .team-4 { background: #df9699; }
 .team-5 { background: #73bfcc; }
 .team-6 { background: #c7c17d; }
+.team-7 { background: #9fc983; }
 .avatar { color: var(--navy); font-weight: 700; }
 .welcome-panel { background: #02052e70; border-color: #ffc54740; }
 .welcome-heading h1, .welcome-heading h1 em { color: white; }

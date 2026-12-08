@@ -1,10 +1,10 @@
 {
   "result": "PASS",
-  "testedAt": "2026-12-07T22:24:24.156Z",
+  "testedAt": "2026-12-08T21:25:00.513Z",
   "backend": "Supabase Data API; isolated clone of installed functions and uploaded questions",
   "cases": [
     "Host password, protected operations and logout",
-    "Seven teams, duplicate names, idempotent registration, reconnect and team correction",
+    "Eight teams, duplicate names, idempotent registration, reconnect and team correction",
     "Uploaded bank imports atomically and preserves participants",
     "Per-question time, closed registration, answer revisions and hidden solutions",
     "Estimates: distance, equal-distance ties, skipped ranks, fifth-place ties and corrections",

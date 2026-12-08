@@ -9,7 +9,7 @@ test('Reconnect restores identity; forged tokens and invalid teams are rejected'
   const { quiz, identity, player } = fixture();
   assert.equal(quiz.me(player).name, 'Ada');
   assert.throws(() => quiz.authenticate(identity.id, 'forged'), /expired/);
-  assert.throws(() => quiz.join('Ben', 'Other'), /seven teams/);
+  assert.throws(() => quiz.join('Ben', 'Other'), /valid team/);
   quiz.control('next');
   assert.throws(() => quiz.join('Late', TEAMS[0]), /closed/);
   assert.equal(quiz.authenticate(identity.id, identity.token).id, identity.id);
@@ -70,7 +70,7 @@ test('Tiebreaker includes every member of the tied leading teams and preserves r
 });
 test('Registrations exceed 300 without a player cap; saved state reconnects and reset invalidates IDs', () => {
   const { quiz, identity } = fixture();
-  for (let i = 1; i < 600; i++) quiz.join(`Player ${i}`, TEAMS[i % 7]);
+  for (let i = 1; i < 600; i++) quiz.join(`Player ${i}`, TEAMS[i % TEAMS.length]);
   assert.equal(quiz.snapshot().playerCount, 600);
   assert.equal(quiz.adminSnapshot().teams.reduce((sum, team) => sum + team.count, 0), 600);
   const restored = new Quiz(config, structuredClone(quiz.state));

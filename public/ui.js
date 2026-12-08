@@ -1,5 +1,6 @@
 import { QUIZ_NAME, QUIZ_SUBTITLE, QUIZ_TITLE } from './quiz-title.js';
-export const TEAMS = ['Polarix', 'OPS-Procurement', 'OPS-Production', 'OPS-Supply Chain', 'OPS-Services', 'OPS-Operations Efficiency', 'OPS-IE&P'];
+import { TEAMS } from './teams.js';
+export { TEAMS };
 export const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const number = value => new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(value || 0);
 export const teamIndex = name => TEAMS.indexOf(name);
@@ -44,7 +45,7 @@ export function progress(state) {
   return `<div class="answer-progress"><div><span>${icon('users')} Answers received</span><strong><span data-answer-count>${state.answerCount}</span> <span class="muted">/ ${state.eligibleCount}</span></strong></div><div class="progress-track"><span style="width:${percent}%"></span></div></div>`;
 }
 export function teamRows(teams, { lobby = false, splitScores = false, showCounts = false } = {}) {
-  const rows = lobby ? TEAMS.map(name => teams.find(t => t.name === name)) : teams;
+  const rows = lobby ? TEAMS.map(name => teams.find(t => t.name === name) || { name, count: 0, total: 0, average: 0 }) : teams;
   const max = Math.max(1, ...teams.map(t => lobby ? t.count : t.average));
   return rows.map(team => `<div class="team-row ${!lobby && team.rank === 1 && team.average > 0 ? 'leading-row' : ''}"><span class="rank-number">${lobby ? `<span class="team-dot team-${teamIndex(team.name)}"></span>` : String(team.rank).padStart(2, '0')}</span><div class="team-name"><strong>${escape(teamLabel(team.name))}</strong>${showCounts && !lobby && !splitScores ? `<div class="team-details"><small class="team-participants"><strong>${number(team.count)}</strong> ${team.count === 1 ? 'player' : 'players'}</small><div class="mini-bar"><span class="team-${teamIndex(team.name)}" style="width:${team.average / max * 100}%"></span></div></div>` : `<div class="mini-bar"><span class="team-${teamIndex(team.name)}" style="width:${(lobby ? team.count : team.average) / max * 100}%"></span></div>`}</div>${splitScores && !lobby ? `${showCounts ? `<div class="team-score team-player-count"><strong>${number(team.count)}</strong></div>` : ''}<div class="team-score team-total"><strong>${number(team.total)}</strong></div><div class="team-score team-average"><strong>${number(team.average)}</strong></div>` : `<div class="team-score"><strong>${number(lobby ? team.count : team.average)}</strong><small>${lobby ? 'players' : `Avg. points · ${number(team.total)} total`}</small></div>`}</div>`).join('');
 }

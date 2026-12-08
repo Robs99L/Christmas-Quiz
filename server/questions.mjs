@@ -1,9 +1,6 @@
 import { readFile } from 'node:fs/promises';
 
-export const TEAMS = Object.freeze([
-  'Polarix', 'OPS-Procurement', 'OPS-Production', 'OPS-Supply Chain',
-  'OPS-Services', 'OPS-Operations Efficiency', 'OPS-IE&P',
-]);
+export { TEAMS } from '../public/teams.js';
 
 export function validateQuestions(config) {
   if (!config || typeof config.title !== 'string' || !Array.isArray(config.questions)) throw new Error('questions.json: title and questions are required.');

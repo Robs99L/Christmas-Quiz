@@ -13,7 +13,7 @@ test('Changing team preserves identity and registration count, updates standings
   const quiz = new Quiz(structuredClone(config));
   const identity = quiz.join('Ada', TEAMS[0]);
   const player = quiz.authenticate(identity.id, identity.token);
-  assert.throws(() => quiz.changeTeam(player, 'Other'), /seven teams/);
+  assert.throws(() => quiz.changeTeam(player, 'Other'), /valid team/);
   const me = quiz.changeTeam(player, TEAMS[5]);
   assert.equal(me.id, identity.id); assert.equal(me.team, TEAMS[5]);
   assert.equal(quiz.snapshot().playerCount, 1);

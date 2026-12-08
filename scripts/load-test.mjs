@@ -30,7 +30,7 @@ async function batch(items, size, task) {
 try {
   const login = await post('/api/admin/login', { password: 'load-test' });
   const cookie = login.response.headers.get('set-cookie').split(';')[0];
-  const identities = await batch(Array.from({ length: 300 }, (_, i) => i), 25, i => post('/api/join', { name: `Player ${i + 1}`, team: TEAMS[i % 7] }).then(r => r.value));
+  const identities = await batch(Array.from({ length: 300 }, (_, i) => i), 25, i => post('/api/join', { name: `Player ${i + 1}`, team: TEAMS[i % TEAMS.length] }).then(r => r.value));
   await batch(identities, 25, async () => {
     const controller = new AbortController(); controllers.push(controller);
     const response = await fetch(`${base}/api/events`, { signal: controller.signal });
