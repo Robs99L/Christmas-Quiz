@@ -19,10 +19,12 @@ export function presentationView({ state, connected }) {
   } else {
     const q = state.question;
     const longOptions = q.type === 'multiple-choice' && (q.options.some(option => option.length > 100) || q.options.reduce((sum, option) => sum + option.length, 0) > 400);
+    const revealed = state.phase === 'reveal';
+    const options = q.type === 'multiple-choice' ? `<div class="stage-options ${revealed ? 'stage-options--revealed' : ''}"${longOptions ? ' tabindex="0" role="region" aria-label="Answer options"' : ''}>${q.options.map((option, i) => `<div class="stage-option ${revealed ? i === q.correctAnswer ? 'stage-option--correct' : 'stage-option--dimmed' : ''}"><span class="option-letter">${String.fromCharCode(65 + i)}</span><strong>${escape(option)}</strong>${revealed && i === q.correctAnswer ? `${icon('check')}<span class="visually-hidden">Correct answer</span>` : ''}</div>`).join('')}</div>` : '';
     const answers = state.phase === 'reveal'
-      ? `${solution(state)}${['number', 'tiebreaker'].includes(q.type) ? estimateTable(state) : `<div class="reveal-summary">${icon('users')} ${state.correctCount} correct answers · ${state.answerCount} answers in total</div>`}`
+      ? `${options}${solution(state)}${['number', 'tiebreaker'].includes(q.type) ? estimateTable(state) : `<div class="reveal-summary">${icon('users')} ${state.correctCount} correct answers · ${state.answerCount} answers in total</div>`}`
       : q.type === 'multiple-choice'
-        ? `<div class="stage-options">${q.options.map((option, i) => `<div class="stage-option"><span class="option-letter">${String.fromCharCode(65 + i)}</span><strong>${escape(option)}</strong></div>`).join('')}</div>`
+        ? options
         : `<div class="stage-input-hint">${icon(q.type === 'text' ? 'spark' : 'trophy')}<div><strong>${q.type === 'text' ? 'A word? A short phrase? You’ve got this.' : 'How good is your instinct?'}</strong><p>${q.type === 'text' ? 'Enter your answer on your phone.' : `Enter your estimate ${q.unit ? `in ${escape(q.unit)} ` : ''}on your phone.`}</p></div></div>`;
     body = `<div class="presentation-question-layout${longOptions ? ' presentation-question-layout--long-options' : ''}">
       <section class="panel question-stage">

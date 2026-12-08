@@ -1,6 +1,6 @@
 # Merry Quizmas – OPS-PXP Advent Calendar Quiz
 
-A live team quiz for the Christmas party: players at `/`, presentation at `/presentation`, and a password-protected control room at `/admin`. The design uses the logo and festive colour palette from the neighbouring RB Auction Tool. The Auction Tool has not been changed.
+A live team quiz for the Christmas party: players at `/`, presentation at `/presentation`, and a password-protected control room at `/admin`. The design follows the two Xmas screenshot references: a night-blue canvas, golden lights and accents, white typography, an outlined 2026 and golden answer highlights. All three views share the theme and retain the Roland Berger logo.
 
 ## Getting started
 
