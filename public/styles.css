@@ -499,6 +499,15 @@ th:not(:first-child), td:not(:first-child) { text-align: right; font-variant-num
 .question-plan-list { padding: 0 26px 16px; }
 .plan-row { display: flex; align-items: center; gap: 12px; padding: 15px 0; border-bottom: 1px solid var(--line); }
 .plan-row:last-child { border-bottom: 0; }
+.plan-edit { flex-shrink: 0; padding-inline: 9px; }
+.question-editor { padding: 20px; margin: 8px 0 20px; border: 1px solid var(--accent); border-radius: 10px; background: #ffc54708; }
+.question-editor-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.question-editor-heading h3 { margin: 0; font-size: 17px; }
+.question-editor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.question-editor-field { min-width: 0; margin-bottom: 16px; }
+.question-editor textarea { resize: vertical; }
+.question-editor .muted { font-size: 12px; line-height: 1.5; }
+.question-editor .form-error { margin-bottom: 16px; }
 .question-duration-form { flex: 0 0 130px; min-width: 0; }
 .question-duration-form label { display: block; margin-bottom: 6px; font-size: 10px; color: var(--muted); }
 .question-duration-form label span { font-weight: 400; }
@@ -512,6 +521,9 @@ th:not(:first-child), td:not(:first-child) { text-align: right; font-variant-num
 .team-change-form details[open] summary { margin-bottom: 18px; }
 .team-change-form .button { width: 100%; }
 @media (max-width: 560px) {
+  .question-editor-grid { grid-template-columns: 1fr; gap: 0; }
+  .question-editor { padding: 16px; }
+  .plan-edit { margin-left: 35px; }
   .question-plan .plan-row { flex-wrap: wrap; }
   .question-plan .plan-row > div { flex-basis: calc(100% - 50px); }
   .question-duration-form { margin-left: 35px; flex-basis: calc(100% - 35px); display: flex; align-items: center; justify-content: space-between; gap: 10px; }

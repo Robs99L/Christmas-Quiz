@@ -50,6 +50,7 @@ export class SupabaseTransport {
   adminState() { return this.rpc('quiz_admin_state', this.adminArgs(), true); }
   exportResults() { return this.rpc('quiz_admin_export', this.adminArgs(), true); }
   importQuestions(config) { return this.rpc('quiz_admin_import_questions', { ...this.adminArgs(), p_config: config }); }
+  updateQuestion(questionId, question, expectedQuestion) { return this.rpc('quiz_admin_update_question', { ...this.adminArgs(), p_question_id: questionId, p_question: question, p_expected_question: expectedQuestion }); }
   async login(password) {
     const result = await this.rpc('quiz_admin_login', { p_password: password });
     this.adminToken = result.token;

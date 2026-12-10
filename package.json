@@ -19,6 +19,7 @@
     "test:supabase:browser": "node --use-system-ca scripts/browser-supabase-check.mjs",
     "test:supabase:load": "node --use-system-ca scripts/supabase-load-isolated.mjs",
     "test:supabase:import": "node --use-system-ca scripts/supabase-import-isolated.mjs",
+    "test:supabase:questions": "node --use-system-ca scripts/supabase-question-edit-isolated.mjs",
     "test:supabase:functional": "node --use-system-ca scripts/supabase-functional-isolated.mjs",
     "test:supabase:concurrency": "node --use-system-ca scripts/supabase-concurrency-isolated.mjs",
     "test:supabase:browser:isolated": "node --use-system-ca scripts/browser-functional-isolated.mjs"

@@ -130,6 +130,13 @@ export async function createQuizServer({ config, password, dataDir = null, secur
         if (persistenceError) throw new QuizError('The answer time could not be saved. Please try again.', 503);
         json(res, snapshot); return;
       }
+      if (req.method === 'POST' && url.pathname === '/api/admin/question') {
+        requireAdmin(req); const input = await body(req);
+        const snapshot = quiz.updateQuestion(input.questionId, input.question, input.expectedQuestion);
+        await persist();
+        if (persistenceError) throw new QuizError('The question could not be saved. Please try again.', 503);
+        json(res, snapshot); return;
+      }
       if (req.method === 'POST' && url.pathname === '/api/admin/login') {
         throttle(loginAttempts, req.socket.remoteAddress, 10, 600_000);
         const input = await body(req);

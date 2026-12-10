@@ -48,6 +48,7 @@ export class LocalTransport {
   adminState() { return this.request('/api/admin/state'); }
   exportResults() { return this.request('/api/admin/export'); }
   importQuestions(config) { return this.request('/api/admin/import-questions', { method: 'POST', data: { config } }); }
+  updateQuestion(questionId, question, expectedQuestion) { return this.request('/api/admin/question', { method: 'POST', data: { questionId, question, expectedQuestion } }); }
   login(password) { return this.request('/api/admin/login', { method: 'POST', data: { password } }); }
   logout() { return this.request('/api/admin/logout', { method: 'POST', data: {} }); }
   action(action, payload = {}) { return this.request('/api/admin/action', { method: 'POST', data: { action, payload } }); }

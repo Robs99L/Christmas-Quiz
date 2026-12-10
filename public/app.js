@@ -3,6 +3,7 @@ import { playerView } from './player.js';
 import { presentationView } from './presentation.js';
 import { adminView } from './admin.js';
 import { TEAMS } from './ui.js';
+import { editableQuestion, questionFromForm } from './question-editor.js';
 
 const mode = location.pathname.replace(/\/$/, '') === '/presentation' ? 'presentation' : location.pathname.replace(/\/$/, '') === '/admin' ? 'admin' : 'player';
 document.body.classList.add(`view-${mode}`);
@@ -10,6 +11,7 @@ const app = document.querySelector('#app'), api = await createTransport();
 const storageKey = 'rb.christmas-quiz.player.v1';
 let state, me = null, admin = null, adminChecked = false, connected = false, identity = null;
 let questionUpload = null, questionUploadRequest = 0;
+let questionEditor = null;
 let reconnecting = false, busy = false, exporting = false, offset = 0, meRequest = 0, adminRefreshing = false, adminDirty = false, lastRenderKey = '', toastTimer;
 // Keep the native picker connected while live updates replace the admin view.
 const questionFileInput = mode === 'admin' ? document.createElement('input') : null;
@@ -69,7 +71,7 @@ function render({ resetAnswer = false, force = false } = {}) {
   }
   lastRenderKey = renderKey;
   const saved = captureForm();
-  const context = { state, me, admin, connected, identity, reconnecting, adminChecked, exporting, questionUpload };
+  const context = { state, me, admin, connected, identity, reconnecting, adminChecked, exporting, questionUpload, questionEditor };
   app.innerHTML = mode === 'presentation' ? presentationView(context) : mode === 'admin' ? adminView(context) : playerView(context);
   if (questionFileInput) questionFileInput.disabled = busy || !connected || !admin || admin.phase !== 'lobby' || admin.questionNumber !== 0 || questionUpload?.status === 'saving';
   restoreForm(saved, resetAnswer);
@@ -216,11 +218,33 @@ app.addEventListener('submit', async event => {
     const changed = await perform(async () => { admin = await api.setDuration(form.dataset.questionId, durationSeconds); state = admin; }, 'Answer time saved.');
     // Saved values must replace the previously persisted input draft.
     if (changed) { const field = app.querySelector(`#duration-${form.dataset.questionId}`); if (field) field.value = String(durationSeconds); }
+  } else if (form.id === 'question-editor-form') {
+    if (!questionEditor) return;
+    const editor = questionEditor;
+    let question;
+    try { question = questionFromForm(data, editor.original); }
+    catch (error) { editor.error = error.message; formError('question-edit-error', error); return; }
+    await perform(async () => {
+      editor.status = 'saving'; editor.error = ''; render({ force: true });
+      try {
+        admin = await api.updateQuestion(editor.original.id, question, editor.original);
+        state = admin;
+        app.querySelectorAll(`#duration-${editor.original.id}`).forEach(input => input.removeAttribute('data-persist'));
+        questionEditor = null;
+      } catch (error) { editor.status = 'editing'; editor.error = error.message; throw error; }
+    }, 'Question saved.', 'question-edit-error');
   } else if (form.id === 'reset-form') {
     const confirmed = String(data.get('confirm'));
     if (confirmed !== 'RESET') { toast('Please type RESET in the confirmation field.', true); return; }
-    await perform(async () => { admin = await api.action('reset', { confirm: confirmed }); state = admin; lastRenderKey = ''; }, 'A new quiz session is ready.');
+    await perform(async () => { admin = await api.action('reset', { confirm: confirmed }); state = admin; questionEditor = null; lastRenderKey = ''; }, 'A new quiz session is ready.');
     const confirm = document.getElementById('reset-confirm'); if (confirm) confirm.value = '';
+  }
+});
+app.addEventListener('change', event => {
+  if (event.target.matches('[data-question-type]') && questionEditor) {
+    questionEditor.type = event.target.value;
+    questionEditor.error = '';
+    render({ force: true });
   }
 });
 app.addEventListener('click', async event => {
@@ -232,6 +256,17 @@ app.addEventListener('click', async event => {
   else if (action === 'review') await perform(async () => { admin = await api.action('review', { questionId: state.question.id, playerId: button.dataset.player, correct: JSON.parse(button.dataset.correct) }); }, 'Answer score updated.');
   else if (action === 'start-tiebreaker') {
     await perform(async () => { admin = await api.action('tiebreaker'); state = admin; }, 'The tiebreaker is live.');
+  } else if (action === 'edit-question') {
+    const index = admin.questions.findIndex(question => question.id === button.dataset.questionId);
+    if (index < admin.questionNumber || index < 0 || admin.questions[index].revealed) return;
+    const original = editableQuestion(admin.questions[index]);
+    // Opening an editor starts with the latest saved values, including on reopen.
+    app.querySelectorAll('#question-editor-form [data-persist]').forEach(input => input.removeAttribute('data-persist'));
+    questionEditor = { original, index, type: original.type, status: 'editing' };
+    render({ force: true });
+    document.getElementById('question-editor-form')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  } else if (action === 'cancel-question-edit') {
+    questionEditor = null; render({ force: true });
   } else if (action === 'choose-question-file') {
     document.getElementById('question-file').click();
   } else if (action === 'cancel-question-import') {
@@ -244,6 +279,7 @@ app.addEventListener('click', async event => {
         admin = await api.importQuestions(questionUpload.config);
         state = admin; lastRenderKey = '';
         app.querySelectorAll('[data-duration-form] [data-persist]').forEach(input => input.removeAttribute('data-persist'));
+        questionEditor = null;
         questionUpload = { filename: questionUpload.filename, status: 'saved' };
       } catch (error) { questionUpload.status = 'ready'; questionUpload.importError = error.message; throw error; }
     }, 'Questions imported. The quiz is ready to start.', 'question-import-error');
@@ -255,7 +291,7 @@ app.addEventListener('click', async event => {
         await downloadResults(data);
       } finally { exporting = false; }
     }, 'Excel export downloaded.');
-  } else if (action === 'logout') await perform(async () => { await api.logout(); admin = null; questionUploadRequest++; questionUpload = null; }, 'You’re signed out.');
+  } else if (action === 'logout') await perform(async () => { await api.logout(); admin = null; questionUploadRequest++; questionUpload = null; questionEditor = null; }, 'You’re signed out.');
   else if (action === 'fullscreen') {
     try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }
     catch { toast('Fullscreen is not available in this browser.', true); }

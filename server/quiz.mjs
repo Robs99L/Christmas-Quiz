@@ -1,7 +1,8 @@
 import { randomUUID, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { TEAMS, publicQuestion } from './questions.mjs';
 import { createRanking, scoreQuestion } from './scoring.mjs';
-import { validateQuestionBank } from '../public/question-validation.js';
+import { validateQuestionBank, validateQuestion } from '../public/question-validation.js';
 import { teamFinalists } from '../public/team-finalists.js';
 
 export class QuizError extends Error {
@@ -68,6 +69,20 @@ export class Quiz {
     if (index <= this.state.currentIndex || this.state.revealed.includes(questionId)) throw new QuizError('The answer time can only be changed before that question starts.', 409);
     if (!Number.isInteger(durationSeconds) || durationSeconds < 5 || durationSeconds > 600) throw new QuizError('Enter a whole answer time from 5 to 600 seconds.');
     this.config = { ...this.config, questions: this.config.questions.map((q, i) => i === index ? { ...q, durationSeconds } : q) };
+    this.state.questionSource = 'admin';
+    this.changed();
+    return this.adminSnapshot();
+  }
+  updateQuestion(questionId, question, expectedQuestion) {
+    const index = this.config.questions.findIndex(q => q.id === questionId);
+    if (index < 0) throw new QuizError('Please select a valid question.');
+    if (index <= this.state.currentIndex || this.state.revealed.includes(questionId) || this.state.answers[questionId]?.length) throw new QuizError('A question can only be edited before it starts.', 409);
+    const current = this.config.questions[index];
+    if (!isDeepStrictEqual(current, expectedQuestion)) throw new QuizError('This question changed while you were editing. Cancel and reopen it to load the latest version.', 409);
+    if (!question || question.id !== questionId || !['multiple-choice', 'number', 'tiebreaker'].includes(question.type) || (index === 12) !== (question.type === 'tiebreaker')) throw new QuizError('Use Multiple choice or Estimate for questions 1–12 and Tiebreaker for question 13.');
+    let validated;
+    try { validated = validateQuestion(question, index); } catch (error) { throw new QuizError(error.message); }
+    this.config = { ...this.config, questions: this.config.questions.map((q, i) => i === index ? validated : q) };
     this.state.questionSource = 'admin';
     this.changed();
     return this.adminSnapshot();
