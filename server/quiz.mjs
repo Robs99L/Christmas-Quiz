@@ -43,15 +43,22 @@ export class Quiz {
     name = typeof name === 'string' ? name.trim().replace(/\s+/g, ' ') : '';
     if (!name || name.length > 40 || /[\u0000-\u001f\u007f]/u.test(name)) throw new QuizError('Please enter a name with 1 to 40 characters.');
     if (!TEAMS.includes(team)) throw new QuizError('Please select a valid team.');
-    if (this.state.phase !== 'lobby') throw new QuizError('Registration is closed. Registered players can still reconnect.', 409);
+    const matches = this.state.players.filter(p => p.team === team && p.name.trim().replace(/\s+/g, ' ').toLowerCase() === name.toLowerCase());
+    if (matches.length > 1) throw new QuizError('More than one registration matches this name and team. Please use your original browser or ask the host.', 409);
     const token = randomBytes(32).toString('base64url');
+    if (matches.length === 1) {
+      const existing = matches[0];
+      (existing.accessTokenHashes ||= []).push(tokenHash(token));
+      this.changed();
+      return { id: existing.id, token, sessionId: this.state.sessionId };
+    }
     const player = { id: randomUUID(), name, team, tokenHash: tokenHash(token), joinedAt: this.now() };
     this.state.players.push(player); this.changed();
     return { id: player.id, token, sessionId: this.state.sessionId };
   }
   authenticate(id, token) {
     const player = this.state.players.find(p => p.id === id);
-    if (!player || typeof token !== 'string' || !timingSafeEqual(Buffer.from(player.tokenHash, 'hex'), Buffer.from(tokenHash(token), 'hex'))) throw new QuizError('Your player registration has expired. Please join again.', 401);
+    if (!player || typeof token !== 'string' || ![player.tokenHash, ...(player.accessTokenHashes || [])].some(hash => timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(tokenHash(token), 'hex')))) throw new QuizError('Your player registration has expired. Please join again.', 401);
     return player;
   }
   changeTeam(player, team) {

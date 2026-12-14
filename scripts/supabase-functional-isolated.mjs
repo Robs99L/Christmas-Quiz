@@ -25,7 +25,7 @@ try {
   await c.rpc('admin_state',{p_admin_token:login.token},401);
   passed('Host password, protected operations and logout');
   await c.rpc('join',{p_name:'Invalid team',p_team:'invalid',p_join_token:randomBytes(32).toString('hex')},400);
-  for(let i=0;i<teams.length+2;i++) players.push(await c.rpc('join',{p_name:i===teams.length?'Functional player 0':`Functional player ${i}`,p_team:teams[i%teams.length],p_join_token:randomBytes(32).toString('hex')}));
+  for(let i=0;i<teams.length+2;i++) players.push(await c.rpc('join',{p_name:`Functional player ${i}`,p_team:teams[i%teams.length],p_join_token:randomBytes(32).toString('hex')}));
   assert.notEqual(players[0].id,players[teams.length].id);
   const retry=await c.rpc('join',{p_name:'Functional player 0',p_team:teams[0],p_join_token:players[0].token});
   assert.equal(retry.id,players[0].id);assert.equal((await c.rpc('state')).playerCount,teams.length+2);
@@ -40,7 +40,10 @@ try {
   assert.equal((await me(players[0])).team,'Sustainability');
   assert.equal((await c.rpc('state')).teams.find(team=>team.name==='Sustainability').count,2);
   await c.rpc('change_team',{...playerArgs(players[0]),p_team:teams[0]});
-  passed('Eight teams, duplicate names, idempotent registration, reconnect and team correction');
+  const recovered=await c.rpc('join',{p_name:'  FUNCTIONAL   PLAYER 0  ',p_team:teams[0],p_join_token:randomBytes(32).toString('hex')});
+  assert.equal(recovered.id,players[0].id);assert.equal((await c.rpc('state')).playerCount,teams.length+2);
+  assert.equal((await me(players[0])).id,players[0].id);assert.equal((await me(recovered)).id,players[0].id);
+  passed('Eight teams, idempotent registration, same-name recovery, reconnect and team correction');
   const imported=await c.rpc('admin_import_questions',{...adminArgs(),p_config:c.config});
   assert.equal(imported.questions.length,13);assert.equal(imported.playerCount,teams.length+2);
   passed('Uploaded bank imports atomically and preserves participants');
@@ -59,7 +62,8 @@ try {
     if(index===0){
       assert(Math.abs((started.deadline-started.serverTime)/1000-300)<3);
       await c.rpc('admin_set_duration',{...adminArgs(),p_question_id:q.id,p_duration_seconds:10},409);
-      await c.rpc('join',{p_name:'Late join',p_team:teams[0],p_join_token:randomBytes(32).toString('hex')},409);
+      const late=await c.rpc('join',{p_name:'Late join',p_team:teams[teams.length-1],p_join_token:randomBytes(32).toString('hex')});
+      assert.equal((await me(late)).points,0);assert.equal((await me(late)).eligible,true);
       await c.rpc('change_team',{...playerArgs(players[0]),p_team:teams[2]},409);
       await c.rpc('admin_import_questions',{...adminArgs(),p_config:c.config},409);
       await answer(players[0],q,'invalid',0,400);
@@ -79,7 +83,7 @@ try {
       await answer(players[1],q,q.correctAnswer);
       await answer(players[2],q,incorrect);
       for(const p of players.slice(3,teams.length))await answer(p,q,q.correctAnswer);
-      passed('Per-question time, closed registration, answer revisions and hidden solutions');
+      passed('Per-question time, late registration, answer revisions and hidden solutions');
     }else if(q.type==='multiple-choice'){
       await answer(players[0],q,q.correctAnswer);await answer(players[1],q,q.correctAnswer);
     }else if(q.type==='number'){
@@ -124,7 +128,7 @@ try {
   assert.deepEqual(finalRanking.players.map(p=>[p.id,p.points]),preFinal.players.map(p=>[p.id,p.points]));
   passed('Tiebreaker includes every leading-team member, excludes others and preserves regular points');
   const exported=await c.rpc('admin_export',adminArgs());
-  assert.equal(exported.players.length,teams.length+2);assert.equal(exported.questions.length,13);
+  assert.equal(exported.players.length,teams.length+3);assert.equal(exported.questions.length,13);
   assert.equal(exported.teams.length,teams.length);
   assert.equal(exported.teams.find(team=>team.name==='Sustainability').total,3);
   assert(exported.answers.every(a=>Number.isFinite(a.submittedAt)&&a.questionId&&a.playerId&&Number.isFinite(a.points)));

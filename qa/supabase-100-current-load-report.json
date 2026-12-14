@@ -1,0 +1,112 @@
+{
+  "testedAt": "2026-12-14T20:57:27.973Z",
+  "project": "nnndfatuvmramzueexof",
+  "computeReportedByUser": null,
+  "isolation": "temporary schema and cloned current RPCs on the same project",
+  "candidateMigration": null,
+  "testDeadlineSeconds": 600,
+  "transport": {
+    "keepAlive": true,
+    "maxConnections": 600,
+    "playerPollDelayMs": [
+      1350,
+      1650
+    ]
+  },
+  "scenarios": [
+    {
+      "players": 100,
+      "registrationMs": 999,
+      "waves": [
+        {
+          "name": "first-answer",
+          "elapsedMs": 692,
+          "requests": 100,
+          "failures": 0,
+          "p50Ms": 596,
+          "p95Ms": 633,
+          "p99Ms": 641,
+          "maxMs": 644,
+          "accepted": 100
+        },
+        {
+          "name": "corrected-answer",
+          "elapsedMs": 422,
+          "requests": 100,
+          "failures": 0,
+          "p50Ms": 352,
+          "p95Ms": 408,
+          "p99Ms": 413,
+          "maxMs": 414,
+          "accepted": 100
+        },
+        {
+          "name": "estimate-answer",
+          "elapsedMs": 281,
+          "requests": 100,
+          "failures": 0,
+          "p50Ms": 250,
+          "p95Ms": 261,
+          "p99Ms": 263,
+          "maxMs": 275,
+          "accepted": 100
+        }
+      ],
+      "functionallyPassed": true,
+      "interactiveTargetsMet": true,
+      "roundPropagation": {
+        "requests": 100,
+        "failures": 0,
+        "p50Ms": 1140,
+        "p95Ms": 1561,
+        "p99Ms": 1712,
+        "maxMs": 1779,
+        "allPlayersSawRound": true
+      },
+      "screenAnswerCountsUpdated": true,
+      "registration": {
+        "requests": 100,
+        "failures": 0,
+        "p50Ms": 113,
+        "p95Ms": 303,
+        "p99Ms": 369,
+        "maxMs": 398
+      },
+      "revealMs": 127,
+      "allLatestAnswersScoredCorrectly": true,
+      "allPlayersSawReveal": true,
+      "polling": {
+        "requests": 1203,
+        "failures": 0,
+        "p50Ms": 105,
+        "p95Ms": 154,
+        "p99Ms": 272,
+        "maxMs": 567
+      },
+      "errors": []
+    }
+  ],
+  "limitations": [
+    "One test machine and public IP; event mobile networks are not simulated.",
+    "Short load test, not an endurance test or an unlimited-capacity guarantee."
+  ],
+  "realtime": {
+    "connectedScreens": 2,
+    "eventsReceived": [
+      30,
+      30
+    ]
+  },
+  "temporaryObjectsRemoved": true,
+  "productionQuizUnchanged": true,
+  "result": "PASS",
+  "requestErrors": [],
+  "interactiveTargets": {
+    "questionVisibleP95Ms": 3000,
+    "answerP95Ms": 5000,
+    "answerWaveMs": 10000,
+    "pollingP95Ms": 2000
+  },
+  "computeSizeVerified": false,
+  "computeNote": "Earlier tests reported Nano. The current compute add-on and Realtime configuration could not be read because the available Management API token lacks infra_add_ons_read and realtime_config_read permissions."
+}
