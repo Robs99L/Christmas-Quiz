@@ -1,11 +1,12 @@
 import { createTransport } from './transport.js';
 import { playerView } from './player.js';
-import { presentationView } from './presentation.js';
+import { presentationView, updatePresentationPages } from './presentation.js';
 import { adminView } from './admin.js';
 import { TEAMS } from './ui.js';
 import { editableQuestion, questionFromForm } from './question-editor.js';
 
 const mode = location.pathname.replace(/\/$/, '') === '/presentation' ? 'presentation' : location.pathname.replace(/\/$/, '') === '/admin' ? 'admin' : 'player';
+const narrowPresentation = mode === 'presentation' ? window.matchMedia('(max-width: 600px)') : null;
 document.body.classList.add(`view-${mode}`);
 const app = document.querySelector('#app'), api = await createTransport();
 const storageKey = 'rb.christmas-quiz.player.v1';
@@ -62,6 +63,11 @@ function restoreForm(saved, resetAnswer = false) {
     if (saved.selection !== null) try { active.setSelectionRange(saved.selection, saved.end); } catch { /* URL inputs do not support selection ranges. */ }
   }
 }
+function durationFields(questionId) {
+  return [...app.querySelectorAll('[data-duration-form]')]
+    .filter(form => form.dataset.questionId === questionId)
+    .flatMap(form => [...form.querySelectorAll('[name="durationSeconds"]')]);
+}
 function render({ resetAnswer = false, force = false } = {}) {
   if (!state) return;
   const renderKey = `${state.sessionId}:${state.phase}:${state.question?.id || ''}:${me?.id || ''}:${connected}:${reconnecting}`;
@@ -71,7 +77,7 @@ function render({ resetAnswer = false, force = false } = {}) {
   }
   lastRenderKey = renderKey;
   const saved = captureForm();
-  const context = { state, me, admin, connected, identity, reconnecting, adminChecked, exporting, questionUpload, questionEditor };
+  const context = { state, me, admin, connected, identity, reconnecting, adminChecked, exporting, questionUpload, questionEditor, playerPageSize: narrowPresentation?.matches ? 3 : 5 };
   app.innerHTML = mode === 'presentation' ? presentationView(context) : mode === 'admin' ? adminView(context) : playerView(context);
   if (questionFileInput) questionFileInput.disabled = busy || !connected || !admin || admin.phase !== 'lobby' || admin.questionNumber !== 0 || questionUpload?.status === 'saving';
   restoreForm(saved, resetAnswer);
@@ -79,6 +85,7 @@ function render({ resetAnswer = false, force = false } = {}) {
   updateTimers();
 }
 function updateTimers() {
+  if (mode === 'presentation') updatePresentationPages(app);
   for (const element of app.querySelectorAll('[data-timer]')) {
     const running = element.dataset.running === 'true';
     const remaining = running ? Math.max(0, Math.ceil((Number(element.dataset.deadline) - (Date.now() + offset)) / 1000)) : 0;
@@ -92,6 +99,7 @@ function updateTimers() {
   }
 }
 setInterval(updateTimers, 200);
+narrowPresentation?.addEventListener('change', () => render({ force: true }));
 
 async function refreshMe() {
   if (!identity || mode !== 'player') return;
@@ -217,7 +225,7 @@ app.addEventListener('submit', async event => {
     if (!Number.isInteger(durationSeconds) || durationSeconds < 5 || durationSeconds > 600) { toast('Enter a whole answer time from 5 to 600 seconds.', true); return; }
     const changed = await perform(async () => { admin = await api.setDuration(form.dataset.questionId, durationSeconds); state = admin; }, 'Answer time saved.');
     // Saved values must replace the previously persisted input draft.
-    if (changed) { const field = app.querySelector(`#duration-${form.dataset.questionId}`); if (field) field.value = String(durationSeconds); }
+    if (changed) durationFields(form.dataset.questionId).forEach(field => { field.value = String(durationSeconds); });
   } else if (form.id === 'question-editor-form') {
     if (!questionEditor) return;
     const editor = questionEditor;
@@ -229,7 +237,7 @@ app.addEventListener('submit', async event => {
       try {
         admin = await api.updateQuestion(editor.original.id, question, editor.original);
         state = admin;
-        app.querySelectorAll(`#duration-${editor.original.id}`).forEach(input => input.removeAttribute('data-persist'));
+        durationFields(editor.original.id).forEach(input => input.removeAttribute('data-persist'));
         questionEditor = null;
       } catch (error) { editor.status = 'editing'; editor.error = error.message; throw error; }
     }, 'Question saved.', 'question-edit-error');
@@ -256,7 +264,16 @@ app.addEventListener('click', async event => {
   else if (action === 'presentation-ranking') await perform(async () => { admin = await api.action('presentation-ranking', { view: button.dataset.ranking }); state = admin; }, 'Presentation ranking updated.');
   else if (action === 'review') await perform(async () => { admin = await api.action('review', { questionId: state.question.id, playerId: button.dataset.player, correct: JSON.parse(button.dataset.correct) }); }, 'Answer score updated.');
   else if (action === 'start-tiebreaker') {
-    await perform(async () => { admin = await api.action('tiebreaker'); state = admin; }, 'The tiebreaker is live.');
+    const form = button.closest('.final-panel')?.querySelector('[data-duration-form]');
+    if (form && !form.reportValidity()) return;
+    const durationSeconds = form ? Number(new FormData(form).get('durationSeconds')) : null;
+    await perform(async () => {
+      if (form && durationSeconds !== admin.questions.find(question => question.id === form.dataset.questionId)?.durationSeconds) {
+        admin = await api.setDuration(form.dataset.questionId, durationSeconds); state = admin;
+        durationFields(form.dataset.questionId).forEach(field => { field.value = String(durationSeconds); });
+      }
+      admin = await api.action('tiebreaker'); state = admin;
+    }, 'The tiebreaker is live.');
   } else if (action === 'edit-question') {
     const index = admin.questions.findIndex(question => question.id === button.dataset.questionId);
     if (index < admin.questionNumber || index < 0 || admin.questions[index].revealed) return;

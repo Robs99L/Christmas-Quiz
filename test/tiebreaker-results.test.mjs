@@ -55,10 +55,16 @@ test('Final results stay private until reveal, persist after restore, and preser
     const snapshot = {...state,phase};
     for (const html of [presentationView({state:snapshot,connected:true}),playerView({state:snapshot,me,connected:true}),adminView({state:snapshot,admin:{...quiz.adminSnapshot(),phase},connected:true})]) {
       assert(html.indexOf('Tiebreaker team standings') < html.indexOf('Tiebreaker top players'));
-      assert(html.indexOf('Tiebreaker top players') < html.indexOf('Final standings after 12 questions'));
       assert.match(html,/Finalist 11/);
-      assert.match(html,/Final team standings/);
-      assert.match(html,/Final player standings/);
+      if (html.includes('tiebreaker-results--presentation')) {
+        assert(!html.includes('tiebreaker-regular-results'));
+        assert.match(html,/Page 1 of 3/);
+        assert.match(html,/data-tiebreaker-page="2" hidden/);
+      } else {
+        assert(html.indexOf('Tiebreaker top players') < html.indexOf('Final standings after 12 questions'));
+        assert.match(html,/Final team standings/);
+        assert.match(html,/Final player standings/);
+      }
       assert(!html.includes('Final rank 1:'));
       assert.match(html,/Shared overall quiz winners/);
       assert(html.indexOf('Shared overall quiz winners') < html.indexOf('Tiebreaker team standings'));
@@ -74,6 +80,31 @@ test('No final answers produce no winner and explain the empty individual result
   assert.match(html,/No estimates were submitted/);
   assert(!html.includes('leading-row'));
   assert(!html.includes('overall-winner-name'));
+});
+
+test('Presentation shows only qualified teams, including a finalist team without answers', () => {
+  const quiz = new Quiz(structuredClone(config));
+  TEAMS.slice(0, 3).forEach((team, index) => quiz.join(`Member ${index}`, team));
+  const scoringRound = quiz.config.questions.findIndex(question => question.type === 'multiple-choice');
+  for (let i = 0; i < 12; i++) {
+    quiz.control('next');
+    if (i === scoringRound) quiz.state.players.slice(0, 2).forEach(player => quiz.submit(player, quiz.question.id, quiz.question.correctAnswer));
+    quiz.control('lock'); quiz.control('reveal');
+  }
+  quiz.control('ranking'); quiz.control('tiebreaker');
+  quiz.submit(quiz.state.players[0], quiz.question.id, quiz.question.correctAnswer);
+  quiz.control('lock'); quiz.control('reveal');
+  const state = quiz.snapshot();
+  assert.deepEqual(state.tiebreakerResults.teams.map(team => team.name), TEAMS.slice(0, 2));
+  // A general team row must never enter the final view or become its winner.
+  state.tiebreakerResults.teams.push({ name: TEAMS[2], count: 1, answerCount: 1, rank: 1, total: 999 });
+  const html = presentationView({ state, connected: true });
+  assert.equal((html.match(/class="team-row tiebreaker-team-row /g) || []).length, 2);
+  assert.match(html, /Procurement/);
+  assert.match(html, /No answer/);
+  assert(!html.includes('Production'));
+  assert(!html.includes('999'));
+  assert.match(html, /--tiebreaker-team-count:2;/);
 });
 
 test('Question twelve shows the final regular team and player rankings before the final', () => {

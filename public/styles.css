@@ -545,6 +545,10 @@ th:not(:first-child), td:not(:first-child) { text-align: right; font-variant-num
 .final-panel > p, .final-panel > .button, .final-panel > .finalist-actions, .final-panel > .table-scroll { margin-inline: 26px; }
 .final-panel > p { font-size: 12px; }
 .final-panel > .button { width: calc(100% - 52px); margin-top: 16px; }
+.final-panel > .question-duration-form { display: block; margin: 16px 26px 0; }
+.final-panel .question-duration-form label { font-size: 12px; margin-bottom: 8px; }
+.final-panel .question-duration-form .field { width: 100px; min-height: 42px; }
+.final-panel .question-duration-form .button { min-height: 42px; }
 .finalist-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
 .finalist-actions .text-button { font-size: 10px; }
 .finalist-list { max-height: 260px; overflow-y: auto; margin: 0 26px; border: 1px solid var(--line); border-radius: 7px; padding: 4px 12px; }
@@ -889,21 +893,6 @@ h1, h2, h3 { letter-spacing: -.025em; }
 .presentation-ranking-controls .panel-note { margin: 0; padding-block: 0 14px; }
 .presentation-ranking-buttons { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 26px 20px; }
 
-@media (min-width: 801px) {
-  .view-presentation #app:has(.tiebreaker-results) { height: auto; min-height: 100dvh; }
-  .view-presentation #app:has(.tiebreaker-results) .presentation-layout { display: block; }
-  .view-presentation #app:has(.tiebreaker-results) .tiebreaker-team-row { grid-template-columns: minmax(3rem, max-content) minmax(0, 1fr) minmax(84px, .25fr); gap: 12px; }
-  .view-presentation #app:has(.tiebreaker-results) .tiebreaker-team-row .rank-number { font-size: 26px; }
-  .view-presentation #app:has(.tiebreaker-results) .tiebreaker-team-row .team-name > strong { font-size: 19px; }
-  .view-presentation #app:has(.tiebreaker-results) .tiebreaker-team-row .team-score > strong { font-size: 30px; }
-  .view-presentation .tiebreaker-team-list { max-height: 36dvh; overflow: auto; }
-  .view-presentation .tiebreaker-player-list { max-height: 26dvh; overflow: auto; }
-  .view-presentation .tiebreaker-regular-results .team-list { display: block; }
-  .view-presentation .tiebreaker-regular-results .team-row { padding-block: 8px; }
-  .view-presentation .tiebreaker-regular-results .team-name > strong { font-size: 17px; }
-  .view-presentation .tiebreaker-regular-results .team-score > strong { font-size: 24px; }
-  .view-presentation .tiebreaker-regular-results .player-row { padding-block: 12px; }
-}
 @media (max-width: 800px) {
   .tiebreaker-team-panel .panel-heading, .tiebreaker-player-panel .panel-heading { padding-inline: 16px; }
   .tiebreaker-labels { margin-inline: 16px; font-size: 10px; }
@@ -918,6 +907,77 @@ h1, h2, h3 { letter-spacing: -.025em; }
   .tiebreaker-player-list .player-name > strong { font-size: 14px; }
   .tiebreaker-player-list .player-points { font-size: 22px; }
   .tiebreaker-regular-results { padding-inline: 12px; }
+}
+
+/* The final big-screen results fit in one frame: teams left, players right. */
+html:has(.view-presentation .tiebreaker-results--presentation),
+.view-presentation:has(.tiebreaker-results--presentation) { height: 100dvh; overflow: hidden; }
+.view-presentation #app:has(.tiebreaker-results--presentation) { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.view-presentation #app:has(.tiebreaker-results--presentation) .presentation-layout { display: flex; min-height: 0; margin-block: 0; padding-block: clamp(10px, 2dvh, 22px); }
+.view-presentation .tiebreaker-results--presentation { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: clamp(12px, 1.6vw, 26px); }
+.view-presentation .tiebreaker-results--presentation .tiebreaker-title { grid-column: 1 / -1; min-width: 0; }
+.view-presentation .tiebreaker-results--presentation .tiebreaker-title h1 { font-size: clamp(24px, min(3vw, 4.5dvh), 46px); margin-block: 4px; }
+.view-presentation .tiebreaker-results--presentation .overall-winner-note { font-size: clamp(12px, 1.6dvh, 17px); margin-bottom: 4px; }
+.view-presentation .tiebreaker-results--presentation .tiebreaker-title > p:last-child { font-size: clamp(10px, 1.3dvh, 14px); line-height: 1.45; }
+.view-presentation .tiebreaker-results--presentation .panel { display: flex; flex-direction: column; min-height: 0; }
+.view-presentation .tiebreaker-results--presentation .panel-heading { flex-shrink: 0; padding: clamp(12px, 2dvh, 24px) clamp(14px, 1.5vw, 26px) clamp(10px, 1.4dvh, 16px); gap: 10px; }
+.view-presentation .tiebreaker-results--presentation .panel-heading h2 { font-size: clamp(18px, min(2vw, 3dvh), 32px); }
+.view-presentation .tiebreaker-results--presentation .panel-heading .eyebrow { font-size: clamp(9px, 1.1dvh, 12px); }
+.view-presentation .tiebreaker-results--presentation .tiebreaker-labels { flex-shrink: 0; margin-inline: clamp(14px, 1.5vw, 26px); padding-bottom: 8px; font-size: clamp(10px, 1.2dvh, 13px); }
+.view-presentation .tiebreaker-results--presentation .tiebreaker-team-list { flex: 1; display: grid; grid-template-rows: repeat(var(--tiebreaker-team-count), minmax(0, 1fr)); min-height: 0; max-height: none; padding: 0 clamp(14px, 1.5vw, 26px) 6px; overflow: visible; }
+.view-presentation .tiebreaker-results--presentation .tiebreaker-team-row,
+.view-presentation .tiebreaker-results--presentation .tiebreaker-labels { grid-template-columns: minmax(2rem, max-content) minmax(0, 1fr) clamp(62px, 6vw, 112px); gap: clamp(8px, 1vw, 16px); }
+.view-presentation .tiebreaker-results--presentation .tiebreaker-team-row { min-height: 0; padding-block: 0; }
+.view-presentation .tiebreaker-results--presentation .tiebreaker-team-row .rank-number { font-size: clamp(20px, 3dvh, 34px); color: var(--accent); }
+.view-presentation .tiebreaker-results--presentation .team-name > strong { font-size: clamp(14px, min(1.55vw, 2.6dvh), 28px); line-height: 1.2; }
+.view-presentation .tiebreaker-results--presentation .team-name > small { font-size: clamp(9px, 1.15dvh, 13px); margin-top: 2px; line-height: 1.25; }
+.view-presentation .tiebreaker-results--presentation .team-score { padding: 3px 6px; }
+.view-presentation .tiebreaker-results--presentation .team-score > strong { font-size: clamp(23px, 3.5dvh, 38px); }
+.view-presentation .tiebreaker-results--presentation .panel-note { flex-shrink: 0; font-size: clamp(9px, 1.1dvh, 12px); line-height: 1.4; padding: 8px clamp(14px, 1.5vw, 26px); }
+.view-presentation .tiebreaker-results--presentation .tiebreaker-player-list { display: flex; flex: 1; min-height: 0; max-height: none; padding-bottom: 8px; overflow: visible; }
+.view-presentation .tiebreaker-results--presentation .tiebreaker-player-page { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-rows: repeat(var(--tiebreaker-player-page-size, 5), minmax(0, 1fr)); }
+.view-presentation .tiebreaker-results--presentation .player-row { min-height: 0; padding-block: 0; margin-inline: clamp(14px, 1.5vw, 26px); gap: clamp(8px, 1vw, 14px); }
+.view-presentation .tiebreaker-results--presentation .player-row .rank-number { min-width: 2rem; font-size: clamp(20px, 2.8dvh, 30px); }
+.view-presentation .tiebreaker-results--presentation .player-name > strong { font-size: clamp(15px, min(1.5vw, 2.6dvh), 26px); line-height: 1.2; overflow-wrap: anywhere; }
+.view-presentation .tiebreaker-results--presentation .player-name > small { font-size: clamp(10px, 1.3dvh, 14px); line-height: 1.45; }
+.view-presentation .tiebreaker-results--presentation .tiebreaker-player-estimate { color: var(--ink); font-size: clamp(16px, min(1.5vw, 2.3dvh), 25px); font-weight: 700; line-height: 1.15; }
+.view-presentation .tiebreaker-results--presentation .player-points { font-size: clamp(24px, 3.5dvh, 38px); }
+@media (max-width: 800px) {
+  .view-presentation #app:has(.tiebreaker-results--presentation) .site-header { flex-wrap: nowrap; padding: 42px 16px 10px; min-height: 0; gap: 10px; }
+  .view-presentation #app:has(.tiebreaker-results--presentation) .brand { gap: 10px; }
+  .view-presentation #app:has(.tiebreaker-results--presentation) .logo-frame { width: 90px; height: 38px; }
+  .view-presentation #app:has(.tiebreaker-results--presentation) .brand-divider { height: 32px; }
+  .view-presentation #app:has(.tiebreaker-results--presentation) .brand-event { font-size: 19px; }
+  .view-presentation #app:has(.tiebreaker-results--presentation) .brand-event small { font-size: 8px; letter-spacing: 0; margin-top: 4px; }
+  .view-presentation #app:has(.tiebreaker-results--presentation) .header-actions { flex: 0; gap: 6px; }
+  .view-presentation #app:has(.tiebreaker-results--presentation) .presentation-join { margin-right: 0; }
+  .view-presentation #app:has(.tiebreaker-results--presentation) .presentation-join-code { width: 52px; height: 52px; padding: 4px; }
+  .view-presentation #app:has(.tiebreaker-results--presentation) .connection { font-size: 0; padding: 8px; gap: 0; }
+  .view-presentation #app:has(.tiebreaker-results--presentation) .button-icon { width: 30px; min-height: 30px; padding: 4px; }
+  .view-presentation #app:has(.tiebreaker-results--presentation) .presentation-layout { width: calc(100% - 24px); }
+  .view-presentation .tiebreaker-results--presentation { gap: 10px; }
+  .view-presentation .tiebreaker-results--presentation .panel { border-radius: 12px; }
+  .view-presentation .tiebreaker-results--presentation .panel-heading { padding: 12px 8px 10px; }
+  .view-presentation .tiebreaker-results--presentation .panel-heading h2 { font-size: 15px; }
+  .view-presentation .tiebreaker-results--presentation .panel-heading .eyebrow,
+  .view-presentation .tiebreaker-results--presentation .panel-heading > .badge,
+  .view-presentation .tiebreaker-results--presentation .panel-heading > .gold-icon { display: none; }
+  .view-presentation .tiebreaker-results--presentation .tiebreaker-team-list { padding-inline: 8px; }
+  .view-presentation .tiebreaker-results--presentation .tiebreaker-labels { margin-inline: 8px; font-size: 9px; }
+  .view-presentation .tiebreaker-results--presentation .tiebreaker-team-row,
+  .view-presentation .tiebreaker-results--presentation .tiebreaker-labels { grid-template-columns: minmax(20px, max-content) minmax(0, 1fr) 38px; gap: 5px; }
+  .view-presentation .tiebreaker-results--presentation .tiebreaker-team-row .rank-number { font-size: 16px; }
+  .view-presentation .tiebreaker-results--presentation .team-name > strong { font-size: 11px; }
+  .view-presentation .tiebreaker-results--presentation .team-name > small { font-size: 9px; }
+  .view-presentation .tiebreaker-results--presentation .team-score { padding-inline: 2px; }
+  .view-presentation .tiebreaker-results--presentation .team-score > strong { font-size: 20px; }
+  .view-presentation .tiebreaker-results--presentation .panel-note { padding-inline: 8px; }
+  .view-presentation .tiebreaker-results--presentation .player-row { margin-inline: 8px; gap: 5px; }
+  .view-presentation .tiebreaker-results--presentation .player-row .rank-number { min-width: 20px; font-size: 16px; }
+  .view-presentation .tiebreaker-results--presentation .player-name > strong { font-size: 12px; }
+  .view-presentation .tiebreaker-results--presentation .player-name > small { font-size: 9px; line-height: 1.3; }
+  .view-presentation .tiebreaker-results--presentation .tiebreaker-player-estimate { font-size: 14px; }
+  .view-presentation .tiebreaker-results--presentation .player-points { font-size: 20px; }
 }
 .question-stage { position: relative; isolation: isolate; background: linear-gradient(135deg, #26315be6, #131a3ce8); border-color: #b2bde34a; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 18px 48px #00000030, inset 0 1px 0 #ffffff0a; }
 .question-stage::before { content: '?'; position: absolute; top: 76px; right: 18px; z-index: -1; color: #ffc54708; font-family: Arial, sans-serif; font-size: clamp(150px, 17vw, 250px); font-weight: 700; line-height: 1; pointer-events: none; }

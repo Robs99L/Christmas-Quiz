@@ -1,10 +1,14 @@
 {
   "result": "PASS",
   "cases": [
+    "The host selects tiebreaker time directly; both fields synchronize and persist after reload.",
+    "Invalid time prevents starting; Start tiebreaker automatically saves the selected time and uses it for the server deadline.",
     "Real admin clicks switch both open presentation windows.",
     "Presentation and admin reloads retain the shared selection.",
     "Frozen regular standings exclude later registrations.",
-    "All quiz state except the display selection stays unchanged."
+    "All quiz state except the display selection stays unchanged.",
+    "Tiebreaker teams are left of players with both lists visible and no scrolling.",
+    "Automatic pages show all 100 tied players, including long names, without changing quiz results."
   ],
   "results": [
     {
@@ -20,10 +24,15 @@
       "width": 1920,
       "height": 1080,
       "view": "tiebreaker",
-      "teamCount": 8,
-      "minRankGap": 30.875,
+      "teamCount": 2,
+      "minRankGap": 16,
       "horizontalOverflow": false,
-      "regularPlayerCount": null
+      "regularPlayerCount": null,
+      "teamsLeft": true,
+      "aligned": true,
+      "inViewport": true,
+      "verticalOverflow": false,
+      "overflow": []
     },
     {
       "width": 1440,
@@ -38,10 +47,15 @@
       "width": 1440,
       "height": 900,
       "view": "tiebreaker",
-      "teamCount": 8,
-      "minRankGap": 30.875,
+      "teamCount": 2,
+      "minRankGap": 16.140625,
       "horizontalOverflow": false,
-      "regularPlayerCount": null
+      "regularPlayerCount": null,
+      "teamsLeft": true,
+      "aligned": true,
+      "inViewport": true,
+      "verticalOverflow": false,
+      "overflow": []
     },
     {
       "width": 1366,
@@ -56,10 +70,15 @@
       "width": 1366,
       "height": 768,
       "view": "tiebreaker",
-      "teamCount": 8,
-      "minRankGap": 30.875,
+      "teamCount": 2,
+      "minRankGap": 19.84375,
       "horizontalOverflow": false,
-      "regularPlayerCount": null
+      "regularPlayerCount": null,
+      "teamsLeft": true,
+      "aligned": true,
+      "inViewport": true,
+      "verticalOverflow": false,
+      "overflow": []
     },
     {
       "width": 1024,
@@ -74,10 +93,15 @@
       "width": 1024,
       "height": 768,
       "view": "tiebreaker",
-      "teamCount": 8,
-      "minRankGap": 30.875,
+      "teamCount": 2,
+      "minRankGap": 16.421875,
       "horizontalOverflow": false,
-      "regularPlayerCount": null
+      "regularPlayerCount": null,
+      "teamsLeft": true,
+      "aligned": true,
+      "inViewport": true,
+      "verticalOverflow": false,
+      "overflow": []
     },
     {
       "width": 800,
@@ -92,10 +116,15 @@
       "width": 800,
       "height": 900,
       "view": "tiebreaker",
-      "teamCount": 8,
-      "minRankGap": 13.59375,
+      "teamCount": 2,
+      "minRankGap": 7.078125,
       "horizontalOverflow": false,
-      "regularPlayerCount": null
+      "regularPlayerCount": null,
+      "teamsLeft": true,
+      "aligned": true,
+      "inViewport": true,
+      "verticalOverflow": false,
+      "overflow": []
     },
     {
       "width": 390,
@@ -110,10 +139,41 @@
       "width": 390,
       "height": 844,
       "view": "tiebreaker",
-      "teamCount": 8,
-      "minRankGap": 13.59375,
+      "teamCount": 2,
+      "minRankGap": 7.078125,
       "horizontalOverflow": false,
-      "regularPlayerCount": null
+      "regularPlayerCount": null,
+      "teamsLeft": true,
+      "aligned": true,
+      "inViewport": true,
+      "verticalOverflow": false,
+      "overflow": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "view": "tiebreaker-100-tied",
+      "pageCount": 20,
+      "playerCount": 100,
+      "uniquePlayers": 100,
+      "clipped": [],
+      "wrapsToFirst": true,
+      "teamsLeft": true,
+      "inViewport": true,
+      "verticalOverflow": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "view": "tiebreaker-100-tied",
+      "pageCount": 34,
+      "playerCount": 100,
+      "uniquePlayers": 100,
+      "clipped": [],
+      "wrapsToFirst": true,
+      "teamsLeft": true,
+      "inViewport": true,
+      "verticalOverflow": false
     }
   ],
   "browserErrors": []

@@ -2,6 +2,22 @@ import { QUIZ_NAME, QUIZ_SUBTITLE } from './quiz-title.js';
 import { hasTiebreakerResults, tiebreakerResultsView, regularRankingState } from './tiebreaker-results-view.js';
 import { TEAMS, escape, header, footer, festiveArt, icon, number, teamRows, questionMeta, timer, solution, teamRankingPanel, playerRankingPanel, estimateTable, phaseLabel } from './ui.js';
 
+let pagingKey, pagingStartedAt;
+export function updatePresentationPages(root, now = Date.now()) {
+  const list = root.querySelector('[data-tiebreaker-pages]');
+  if (!list) { pagingKey = null; return; }
+  if (pagingKey !== list.dataset.tiebreakerPages) {
+    pagingKey = list.dataset.tiebreakerPages;
+    pagingStartedAt = now;
+  }
+  const pages = [...list.querySelectorAll('[data-tiebreaker-page]')];
+  if (pages.length < 2) return;
+  const current = Math.floor(Math.max(0, now - pagingStartedAt) / 10000) % pages.length;
+  pages.forEach((page, index) => { page.hidden = index !== current; });
+  const label = root.querySelector('[data-tiebreaker-page-label]');
+  if (label) label.textContent = `Page ${current + 1} of ${pages.length}`;
+}
+
 function presentationQr(alt) {
   return `<img class="qr-image" src="/assets/quiz-qr-code.jpg?v=8fb31740f6ad" alt="${escape(alt)}">`;
 }
@@ -11,10 +27,10 @@ function presentationJoin() {
   return `<a class="presentation-join" href="/" target="_blank" rel="noopener" aria-label="Open player view to join or reconnect"><span class="presentation-join-code">${code}</span><span class="presentation-join-label"><strong>Join the quiz</strong><small>Scan to reconnect</small></span></a>`;
 }
 
-export function presentationView({ state, connected }) {
+export function presentationView({ state, connected, playerPageSize = 5 }) {
   let body;
   if (hasTiebreakerResults(state) && state.presentationRanking !== 'regular') {
-    body = tiebreakerResultsView(state, { presentation: true });
+    body = tiebreakerResultsView(state, { presentation: true, playerPageSize });
   } else if (state.phase === 'lobby') {
     body = `<div class="presentation-lobby"><section class="panel welcome-panel"><div class="welcome-heading"><span class="eyebrow">Welcome to the quiz</span><h1>${escape(QUIZ_NAME)}<br><em>${escape(QUIZ_SUBTITLE)}</em></h1><p>Grab your phone. Pick a team. Earn points together.</p></div><div class="welcome-join"><div class="qr-frame">${presentationQr('QR code to join the quiz')}</div></div><div class="welcome-decoration">${festiveArt()}</div></section><section class="panel lobby-teams"><div class="panel-heading"><div><span class="eyebrow">The teams are gathering</span><h2>Who’s ready to play?</h2></div><span class="live-badge"><span class="status-dot"></span>Live</span></div><div class="team-list">${teamRows(state.teams, { lobby: true })}</div><div class="panel-note">Registration is open. Everyone starts together.</div></section></div>`;
   } else if (state.phase === 'ranking' || hasTiebreakerResults(state)) {

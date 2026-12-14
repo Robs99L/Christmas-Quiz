@@ -6,12 +6,10 @@ import { TEAMS } from '../public/teams.js';
 process.env.QUIZ_BACKEND='local';
 const app=await createQuizServer({password:'Presentation-Ranking-Browser-QA',broadcastMs:5});
 for(let i=0;i<10;i++)app.quiz.join(`Presentation participant ${i}`,TEAMS[i%8]);
-for(let i=0;i<12;i++){app.quiz.control('next');app.quiz.control('lock');app.quiz.control('reveal');}
-app.quiz.control('ranking');app.quiz.control('tiebreaker');
-app.quiz.state.players.forEach((p,i)=>app.quiz.submit(p,app.quiz.question.id,app.quiz.question.correctAnswer+i));
-app.quiz.join('Late participant',TEAMS[0]);
-app.quiz.control('lock');app.quiz.control('reveal');app.quiz.control('ranking');
-const before=structuredClone(app.quiz.state);
+const scoringRound=app.quiz.config.questions.findIndex(question=>question.type==='multiple-choice');
+for(let i=0;i<12;i++){app.quiz.control('next');if(i===scoringRound)app.quiz.state.players.filter(player=>TEAMS.slice(0,2).includes(player.team)).forEach(player=>app.quiz.submit(player,app.quiz.question.id,app.quiz.question.correctAnswer));app.quiz.control('lock');app.quiz.control('reveal');}
+app.quiz.control('ranking');
+let before;
 await new Promise(r=>app.server.listen(0,'127.0.0.1',r));
 const base=`http://127.0.0.1:${app.server.address().port}`;
 const version=await fetch(process.env.QUIZ_BROWSER_DEBUG_URL||'http://localhost:9226/json/version').then(r=>r.json());
@@ -28,6 +26,33 @@ try{
   ({browserContextId}=await send(null,'Target.createBrowserContext'));
   const admin=await open('/admin');await wait(admin,'!!document.querySelector("#login-form")');
   await evaluate(admin,'document.querySelector("#admin-password").value="Presentation-Ranking-Browser-QA";document.querySelector("#login-form").requestSubmit();true');
+  await wait(admin,'!!document.querySelector("[data-action=start-tiebreaker]:not(:disabled)")');
+  const finalQuestionId=app.quiz.config.questions[12].id;
+  assert.equal(await evaluate(admin,`document.querySelectorAll('#tiebreaker-duration-${finalQuestionId}').length`),1);
+  await send(admin,'Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+  assert.equal(await evaluate(admin,'document.documentElement.scrollWidth>innerWidth+1'),false);
+  await evaluate(admin,`document.querySelector('#tiebreaker-duration-${finalQuestionId}').value='75';true`);
+  await click(admin,'.final-panel [data-duration-form] button');
+  await wait(admin,`document.querySelector('#duration-${finalQuestionId}').value==='75'&&document.querySelector('#tiebreaker-duration-${finalQuestionId}').value==='75'`);
+  assert.equal(app.quiz.config.questions[12].durationSeconds,75);
+  await send(admin,'Page.reload',{ignoreCache:true});
+  await wait(admin,`document.querySelector('#tiebreaker-duration-${finalQuestionId}')?.value==='75'`);
+  const timeClip=await evaluate(admin,`(()=>{const panel=document.querySelector('.final-panel');panel.scrollIntoView({block:'center'});const r=panel.getBoundingClientRect();return{x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height,scale:1};})()`);
+  const timeShot=await send(admin,'Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:timeClip});await writeFile('qa/screenshots/admin-tiebreaker-time-mobile.png',Buffer.from(timeShot.data,'base64'));
+  const beforeInvalid=structuredClone(app.quiz.state);
+  await evaluate(admin,`document.querySelector('#tiebreaker-duration-${finalQuestionId}').value='4';true`);
+  await click(admin,'[data-action=start-tiebreaker]');assert.deepEqual(app.quiz.state,beforeInvalid);
+  await evaluate(admin,`document.querySelector('#tiebreaker-duration-${finalQuestionId}').value='90';true`);
+  const startBefore=Date.now();await click(admin,'[data-action=start-tiebreaker]');
+  await wait(admin,'!document.querySelector(".final-panel [data-duration-form]")');
+  assert.equal(app.quiz.state.phase,'question');assert.equal(app.quiz.question.type,'tiebreaker');assert.equal(app.quiz.question.durationSeconds,90);
+  assert(app.quiz.state.deadline>=startBefore+90000&&app.quiz.state.deadline<=Date.now()+90000);
+  assert.equal(await evaluate(admin,'document.querySelector("[data-timer]").dataset.duration'),'90');
+  assert.equal(await evaluate(admin,'document.querySelector(".final-panel").textContent.includes("Answer time: 90 seconds.")'),true);
+  app.quiz.state.players.filter(player=>app.quiz.state.finalists.includes(player.id)).forEach((p,i)=>app.quiz.submit(p,app.quiz.question.id,app.quiz.question.correctAnswer+i));
+  app.quiz.join('Late participant',TEAMS[0]);app.quiz.control('lock');app.quiz.control('reveal');app.quiz.control('ranking');
+  before=structuredClone(app.quiz.state);
+  await send(admin,'Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await wait(admin,'!!document.querySelector("[data-ranking=tiebreaker][aria-pressed=true]:not(:disabled)")');
   const screens=await Promise.all([open('/presentation'),open('/presentation')]);
   for(const screen of screens)await wait(screen,'!!document.querySelector(".overall-winner-name")');
@@ -43,8 +68,15 @@ try{
       for(const screen of screens)await wait(screen,view==='regular'?'!!document.querySelector(".presentation-section-title h1") && document.querySelector(".presentation-section-title h1").textContent === "Final regular quiz ranking"':'!!document.querySelector(".overall-winner-name")');
       await wait(admin,`!!document.querySelector('[data-ranking=${view}][aria-pressed=true]:not(:disabled)')`);
       const metrics=await evaluate(screens[0],`(()=>{const panel=document.querySelector(${JSON.stringify(view==='regular'?'.team-ranking':'.tiebreaker-team-panel')});function rects(el){const r=document.createRange();r.selectNodeContents(el);return[...r.getClientRects()];}const gaps=[...panel.querySelectorAll('.team-row')].map(row=>{const a=rects(row.querySelector('.rank-number')),b=rects(row.querySelector('.team-name strong'));return Math.min(...b.map(r=>r.left))-Math.max(...a.map(r=>r.right));});return{teamCount:panel.querySelectorAll('.team-row').length,minRankGap:Math.min(...gaps),horizontalOverflow:document.documentElement.scrollWidth>innerWidth+1,regularPlayerCount:document.querySelector('.presentation-section-title .light-badge')?.textContent||null};})()`);
-      results.push({width,height,view,...metrics});assert.equal(metrics.teamCount,8);assert(metrics.minRankGap>=4);assert(!metrics.horizontalOverflow);if(view==='regular')assert(metrics.regularPlayerCount.startsWith('10 players'));
-      if(width===1440){const shot=await send(screens[0],'Page.captureScreenshot',{format:'png',captureBeyondViewport:true});await writeFile(`qa/screenshots/presentation-ranking-${view}.png`,Buffer.from(shot.data,'base64'));}
+      results.push({width,height,view,...metrics});assert.equal(metrics.teamCount,view==='regular'?8:2);assert(metrics.minRankGap>=4);assert(!metrics.horizontalOverflow);if(view==='regular')assert(metrics.regularPlayerCount.startsWith('10 players'));
+      if(view==='tiebreaker'){
+        assert.deepEqual(await evaluate(screens[0],`[...document.querySelectorAll('.tiebreaker-team-row .team-name strong')].map(el=>el.textContent)`),['Polarix','Procurement']);
+        const layout=await evaluate(screens[0],`(()=>{const team=document.querySelector('.tiebreaker-team-panel'),player=document.querySelector('.tiebreaker-player-panel'),a=team.getBoundingClientRect(),b=player.getBoundingClientRect();const overflow=[team,player,...document.querySelectorAll('.tiebreaker-team-list,.tiebreaker-player-list,.tiebreaker-player-page:not([hidden])')].filter(el=>el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2).map(el=>el.className);return{teamsLeft:a.right<=b.left,aligned:Math.abs(a.top-b.top)<1,inViewport:Math.max(a.bottom,b.bottom)<=innerHeight,verticalOverflow:document.documentElement.scrollHeight>innerHeight+1,overflow};})()`);
+        Object.assign(results.at(-1),layout);assert(layout.teamsLeft);assert(layout.aligned);assert(layout.inViewport);assert(!layout.verticalOverflow);assert.deepEqual(layout.overflow,[],JSON.stringify({width,height,...layout}));
+        await evaluate(screens[0],'scrollTo(0,100);document.querySelector(".tiebreaker-team-list").scrollTop=100;true');
+        assert.equal(await evaluate(screens[0],'scrollY+document.querySelector(".tiebreaker-team-list").scrollTop'),0);
+      }
+      if(width===1440||(width===390&&view==='tiebreaker')){const shot=await send(screens[0],'Page.captureScreenshot',{format:'png',captureBeyondViewport:true});await writeFile(`qa/screenshots/presentation-ranking-${view}${width===390?'-mobile':''}.png`,Buffer.from(shot.data,'base64'));}
       assert.deepEqual(app.quiz.state,{...before,presentationRanking:view});
     }
   }
@@ -52,7 +84,22 @@ try{
   await click(admin,'[data-ranking=regular]');await wait(admin,'!!document.querySelector("[data-ranking=regular][aria-pressed=true]:not(:disabled)")');
   assert.equal(await evaluate(admin,'document.documentElement.scrollWidth>innerWidth+1'),false);
   const shot=await send(admin,'Page.captureScreenshot',{format:'png',captureBeyondViewport:true});await writeFile('qa/screenshots/presentation-ranking-admin-mobile.png',Buffer.from(shot.data,'base64'));
+  app.quiz.control('reset',{confirm:'RESET'});
+  for(let i=0;i<100;i++)app.quiz.join(`Participant ${String(i).padStart(2,'0')} with a very long name`,TEAMS[i%8]);
+  for(let i=0;i<12;i++){app.quiz.control('next');app.quiz.control('lock');app.quiz.control('reveal');}
+  app.quiz.control('ranking');app.quiz.control('tiebreaker');
+  app.quiz.state.players.forEach(player=>app.quiz.submit(player,app.quiz.question.id,app.quiz.question.correctAnswer));
+  app.quiz.control('lock');app.quiz.control('reveal');app.quiz.control('ranking');
+  const tiedState=structuredClone(app.quiz.state);
+  for(const[width,height]of [[1366,768],[390,844]]){
+    await send(screens[0],'Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+    await send(screens[0],'Page.reload',{ignoreCache:true});await wait(screens[0],`document.querySelectorAll('[data-tiebreaker-page]').length===${width<600?34:20}`);
+    const tiedPages=await evaluate(screens[0],`(async()=>{const{updatePresentationPages}=await import('/presentation.js');const list=document.querySelector('[data-tiebreaker-pages]'),key=list.dataset.tiebreakerPages;list.dataset.tiebreakerPages='qa-${width}';const now=Date.now(),names=[],clipped=[],pages=[...list.querySelectorAll('[data-tiebreaker-page]')];for(let i=0;i<pages.length;i++){updatePresentationPages(document.querySelector('#app'),now+i*10000);const visible=list.querySelectorAll('[data-tiebreaker-page]:not([hidden])');if(visible.length!==1)throw Error('Expected one visible page');for(const row of visible[0].querySelectorAll('.player-row')){names.push(row.querySelector('.player-name strong').textContent);const r=row.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(row.querySelector('.player-name'));if([...range.getClientRects()].some(t=>t.top<r.top-1||t.bottom>r.bottom+1))clipped.push(names.at(-1));}if(list.scrollHeight>list.clientHeight+2)clipped.push('list');}updatePresentationPages(document.querySelector('#app'),now+pages.length*10000);const wrapsToFirst=!pages[0].hidden;list.dataset.tiebreakerPages=key;updatePresentationPages(document.querySelector('#app'),Date.now());const a=document.querySelector('.tiebreaker-team-panel').getBoundingClientRect(),b=document.querySelector('.tiebreaker-player-panel').getBoundingClientRect();return{pageCount:pages.length,playerCount:names.length,uniquePlayers:new Set(names).size,clipped,wrapsToFirst,teamsLeft:a.right<=b.left,inViewport:Math.max(a.bottom,b.bottom)<=innerHeight,verticalOverflow:document.documentElement.scrollHeight>innerHeight+1};})()`);
+    results.push({width,height,view:'tiebreaker-100-tied',...tiedPages});
+    assert.equal(tiedPages.playerCount,100);assert.equal(tiedPages.uniquePlayers,100);assert(tiedPages.wrapsToFirst);assert(tiedPages.teamsLeft);assert(tiedPages.inViewport);assert(!tiedPages.verticalOverflow);assert.deepEqual(tiedPages.clipped,[],JSON.stringify({width,height,...tiedPages}));
+    assert.deepEqual(app.quiz.state,tiedState);
+  }
   assert.equal(errors.length,0);
-  const report={result:'PASS',cases:['Real admin clicks switch both open presentation windows.','Presentation and admin reloads retain the shared selection.','Frozen regular standings exclude later registrations.','All quiz state except the display selection stays unchanged.'],results,browserErrors:errors};
+  const report={result:'PASS',cases:['The host selects tiebreaker time directly; both fields synchronize and persist after reload.','Invalid time prevents starting; Start tiebreaker automatically saves the selected time and uses it for the server deadline.','Real admin clicks switch both open presentation windows.','Presentation and admin reloads retain the shared selection.','Frozen regular standings exclude later registrations.','All quiz state except the display selection stays unchanged.','Tiebreaker teams are left of players with both lists visible and no scrolling.','Automatic pages show all 100 tied players, including long names, without changing quiz results.'],results,browserErrors:errors};
   await writeFile('qa/browser-presentation-ranking-report.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({result:report.result,cases:report.cases,layoutScenarios:results.length,browserErrors:errors},null,2));
 }finally{if(browserContextId)await send(null,'Target.disposeBrowserContext',{browserContextId}).catch(()=>{});ws.close();app.server.closeAllConnections();await app.close();}
