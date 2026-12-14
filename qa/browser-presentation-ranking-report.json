@@ -1,0 +1,120 @@
+{
+  "result": "PASS",
+  "cases": [
+    "Real admin clicks switch both open presentation windows.",
+    "Presentation and admin reloads retain the shared selection.",
+    "Frozen regular standings exclude later registrations.",
+    "All quiz state except the display selection stays unchanged."
+  ],
+  "results": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "view": "regular",
+      "teamCount": 8,
+      "minRankGap": 23.65625,
+      "horizontalOverflow": false,
+      "regularPlayerCount": "10 players · 8 teams"
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "view": "tiebreaker",
+      "teamCount": 8,
+      "minRankGap": 30.875,
+      "horizontalOverflow": false,
+      "regularPlayerCount": null
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "view": "regular",
+      "teamCount": 8,
+      "minRankGap": 27.09375,
+      "horizontalOverflow": false,
+      "regularPlayerCount": "10 players · 8 teams"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "view": "tiebreaker",
+      "teamCount": 8,
+      "minRankGap": 30.875,
+      "horizontalOverflow": false,
+      "regularPlayerCount": null
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "view": "regular",
+      "teamCount": 8,
+      "minRankGap": 31.546875,
+      "horizontalOverflow": false,
+      "regularPlayerCount": "10 players · 8 teams"
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "view": "tiebreaker",
+      "teamCount": 8,
+      "minRankGap": 30.875,
+      "horizontalOverflow": false,
+      "regularPlayerCount": null
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "view": "regular",
+      "teamCount": 8,
+      "minRankGap": 28.125,
+      "horizontalOverflow": false,
+      "regularPlayerCount": "10 players · 8 teams"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "view": "tiebreaker",
+      "teamCount": 8,
+      "minRankGap": 30.875,
+      "horizontalOverflow": false,
+      "regularPlayerCount": null
+    },
+    {
+      "width": 800,
+      "height": 900,
+      "view": "regular",
+      "teamCount": 8,
+      "minRankGap": 10.3125,
+      "horizontalOverflow": false,
+      "regularPlayerCount": "10 players · 8 teams"
+    },
+    {
+      "width": 800,
+      "height": 900,
+      "view": "tiebreaker",
+      "teamCount": 8,
+      "minRankGap": 13.59375,
+      "horizontalOverflow": false,
+      "regularPlayerCount": null
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "view": "regular",
+      "teamCount": 8,
+      "minRankGap": 10.3125,
+      "horizontalOverflow": false,
+      "regularPlayerCount": "10 players · 8 teams"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "view": "tiebreaker",
+      "teamCount": 8,
+      "minRankGap": 13.59375,
+      "horizontalOverflow": false,
+      "regularPlayerCount": null
+    }
+  ],
+  "browserErrors": []
+}

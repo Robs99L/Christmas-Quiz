@@ -253,6 +253,7 @@ app.addEventListener('click', async event => {
   const action = button.dataset.action;
   if (action === 'answer-choice') await submitAnswer(Number(button.dataset.value));
   else if (action === 'control') await perform(async () => { admin = await api.action(button.dataset.control); state = admin; }, 'Presentation and players are up to date.');
+  else if (action === 'presentation-ranking') await perform(async () => { admin = await api.action('presentation-ranking', { view: button.dataset.ranking }); state = admin; }, 'Presentation ranking updated.');
   else if (action === 'review') await perform(async () => { admin = await api.action('review', { questionId: state.question.id, playerId: button.dataset.player, correct: JSON.parse(button.dataset.correct) }); }, 'Answer score updated.');
   else if (action === 'start-tiebreaker') {
     await perform(async () => { admin = await api.action('tiebreaker'); state = admin; }, 'The tiebreaker is live.');

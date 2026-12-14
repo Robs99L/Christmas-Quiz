@@ -10,7 +10,7 @@ export class QuizError extends Error {
 }
 
 const tokenHash = token => createHash('sha256').update(token).digest('hex');
-const freshState = (questionSource = 'json') => ({ sessionId: randomUUID(), phase: 'lobby', currentIndex: -1, deadline: null, players: [], answers: {}, revealed: [], finalists: [], qrDataUrl: null, playerUrl: '', questionSource });
+const freshState = (questionSource = 'json') => ({ sessionId: randomUUID(), phase: 'lobby', currentIndex: -1, deadline: null, players: [], answers: {}, revealed: [], finalists: [], presentationRanking: 'tiebreaker', regularRankings: null, qrDataUrl: null, playerUrl: '', questionSource });
 
 export class Quiz {
   constructor(config, saved, onChange = () => {}, now = Date.now) {
@@ -125,6 +125,8 @@ export class Quiz {
     this.state.phase = 'question';
     this.state.deadline = this.now() + this.question.durationSeconds * 1000;
     this.state.finalists = finalists;
+    this.state.presentationRanking = 'tiebreaker';
+    if (index !== 12) this.state.regularRankings = null;
     this.changed();
   }
   importQuestions(config) {
@@ -160,7 +162,12 @@ export class Quiz {
       if (currentIndex !== 11 || !this.state.revealed.includes(this.question.id) || !['reveal', 'ranking'].includes(phase)) throw new QuizError('The tiebreaker is available after revealing question 12.', 409);
       const finalists = teamFinalists(this.ranking).players.map(player => player.id);
       if (!finalists.length) throw new QuizError('The tiebreaker requires at least two teams sharing first place.', 409);
+      this.state.regularRankings = structuredClone({ teams: this.ranking.teams, topPlayers: this.ranking.players.slice(0, 10), playerCount: this.state.players.length });
       this.start(12, finalists); return;
+    } else if (action === 'presentation-ranking') {
+      if (this.question?.type !== 'tiebreaker' || !this.state.revealed.includes(this.question.id) || !['reveal', 'ranking'].includes(phase)) throw new QuizError('Presentation rankings can be switched after revealing the tiebreaker.', 409);
+      if (!['regular', 'tiebreaker'].includes(payload.view)) throw new QuizError('Choose the regular quiz ranking or the tiebreaker ranking.');
+      this.state.presentationRanking = payload.view;
     } else if (action === 'review') {
       const q = this.config.questions.find(q => q.id === payload.questionId);
       if (q?.type !== 'text' || !['locked', 'reveal', 'ranking'].includes(phase)) throw new QuizError('Text answers can be reviewed after submissions are locked.', 409);
@@ -196,6 +203,7 @@ export class Quiz {
       playerCount: this.state.players.length, answerCount: q ? (this.state.answers[q.id] || []).length : 0,
       eligibleCount: q?.type === 'tiebreaker' ? this.state.finalists.length : this.state.players.length,
       teams: this.ranking.teams, topPlayers: this.ranking.players.slice(0, 10),
+      presentationRanking: this.state.presentationRanking || 'tiebreaker', regularRankings: this.state.regularRankings || null,
       correctCount: revealed ? results.filter(r => r.correct || r.points > 0).length : null,
       estimateResults: revealed && ['number', 'tiebreaker'].includes(q.type)
         ? results.slice(0, 10).map(r => ({ ...r, name: this.state.players.find(p => p.id === r.playerId)?.name, team: this.state.players.find(p => p.id === r.playerId)?.team, submittedAt: undefined })) : [],

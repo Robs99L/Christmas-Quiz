@@ -1,0 +1,11 @@
+{
+  "result": "PASS",
+  "testedAt": "2026-12-14T21:46:12.043Z",
+  "cases": [
+    "Only authenticated hosts can switch the two rankings after reveal; all screens and reloads read the shared selection.",
+    "The regular ranking freezes before the tiebreaker and excludes later registrations; final scores, questions, answers and deadlines remain unchanged.",
+    "Reset clears the frozen ranking and restores the default tiebreaker view."
+  ],
+  "productionQuizUnchanged": true,
+  "temporaryObjectsRemoved": true
+}

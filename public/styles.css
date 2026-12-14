@@ -861,7 +861,7 @@ h1, h2, h3 { letter-spacing: -.025em; }
 .tiebreaker-team-panel, .tiebreaker-player-panel { min-width: 0; }
 .tiebreaker-team-panel .panel-heading, .tiebreaker-player-panel .panel-heading { padding-block: 16px 12px; }
 .tiebreaker-team-panel .panel-heading h2, .tiebreaker-player-panel .panel-heading h2 { font-size: clamp(20px, 2vw, 28px); }
-.tiebreaker-team-row, .tiebreaker-labels { display: grid; grid-template-columns: minmax(3rem, max-content) minmax(0, 1fr) minmax(84px, .25fr) minmax(84px, .25fr); gap: 12px; }
+.tiebreaker-team-row, .tiebreaker-labels { display: grid; grid-template-columns: minmax(3rem, max-content) minmax(0, 1fr) minmax(84px, .25fr); gap: 12px; }
 .tiebreaker-labels { margin-inline: 26px; padding-bottom: 10px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 700; }
 .tiebreaker-labels > span:first-child { grid-column: span 2; }
 .tiebreaker-labels > span:not(:first-child) { text-align: center; }
@@ -873,7 +873,7 @@ h1, h2, h3 { letter-spacing: -.025em; }
 .tiebreaker-team-row .team-score { min-width: 0; padding: 6px; text-align: center; border-radius: 8px; overflow-wrap: anywhere; }
 .tiebreaker-team-row .team-score > strong { font-size: 30px; }
 .tiebreaker-total { color: var(--accent); background: #ffc54718; box-shadow: inset 0 0 0 1px #ffc54740; }
-.tiebreaker-team-panel .team-average { background: #ffffff06; }
+
 .tiebreaker-team-panel .panel-note { margin: 0; padding-block: 12px; font-size: 11px; }
 .tiebreaker-player-list { padding-bottom: 8px; }
 .tiebreaker-player-list .player-row { padding-block: 10px; }
@@ -885,11 +885,14 @@ h1, h2, h3 { letter-spacing: -.025em; }
 .tiebreaker-regular-results .presentation-rankings { align-items: start; }
 .tiebreaker-results-pending .panel-note { margin: 0; }
 .admin-layout > .tiebreaker-results { margin-bottom: 28px; }
+.presentation-ranking-controls { margin-bottom: 20px; }
+.presentation-ranking-controls .panel-note { margin: 0; padding-block: 0 14px; }
+.presentation-ranking-buttons { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 26px 20px; }
 
 @media (min-width: 801px) {
   .view-presentation #app:has(.tiebreaker-results) { height: auto; min-height: 100dvh; }
   .view-presentation #app:has(.tiebreaker-results) .presentation-layout { display: block; }
-  .view-presentation #app:has(.tiebreaker-results) .tiebreaker-team-row { grid-template-columns: minmax(3rem, max-content) minmax(0, 1fr) minmax(84px, .25fr) minmax(84px, .25fr); gap: 12px; }
+  .view-presentation #app:has(.tiebreaker-results) .tiebreaker-team-row { grid-template-columns: minmax(3rem, max-content) minmax(0, 1fr) minmax(84px, .25fr); gap: 12px; }
   .view-presentation #app:has(.tiebreaker-results) .tiebreaker-team-row .rank-number { font-size: 26px; }
   .view-presentation #app:has(.tiebreaker-results) .tiebreaker-team-row .team-name > strong { font-size: 19px; }
   .view-presentation #app:has(.tiebreaker-results) .tiebreaker-team-row .team-score > strong { font-size: 30px; }
@@ -905,7 +908,7 @@ h1, h2, h3 { letter-spacing: -.025em; }
   .tiebreaker-team-panel .panel-heading, .tiebreaker-player-panel .panel-heading { padding-inline: 16px; }
   .tiebreaker-labels { margin-inline: 16px; font-size: 10px; }
   .tiebreaker-team-list { padding-inline: 16px; }
-  .tiebreaker-team-row, .tiebreaker-labels { grid-template-columns: 28px minmax(0, 1fr) 54px 54px; gap: 8px; }
+  .tiebreaker-team-row, .tiebreaker-labels { grid-template-columns: 28px minmax(0, 1fr) 54px; gap: 8px; }
   .tiebreaker-team-row .rank-number { font-size: 20px; }
   .tiebreaker-team-row .team-name > strong { font-size: 14px; }
   .tiebreaker-team-row .team-score > strong { font-size: 23px; }
