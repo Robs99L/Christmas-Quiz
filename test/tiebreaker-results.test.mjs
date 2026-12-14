@@ -1,0 +1,108 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createTiebreakerRanking, rankEstimates } from '../server/scoring.mjs';
+import { Quiz } from '../server/quiz.mjs';
+import { loadQuestions, TEAMS } from '../server/questions.mjs';
+import { presentationView } from '../public/presentation.js';
+import { playerView } from '../public/player.js';
+import { adminView } from '../public/admin.js';
+
+const config = await loadQuestions('questions.json');
+function startFinal(quiz) {
+  for (let i = 0; i < 12; i++) { quiz.control('next'); quiz.control('lock'); quiz.control('reveal'); }
+  quiz.control('ranking'); quiz.control('tiebreaker');
+}
+
+test('Team final ranks use total round points, while averages include missing team answers', () => {
+  const finalists = [
+    ...Array.from({length: 5}, (_,i) => ({id:`a${i}`,name:`A ${i}`,team:TEAMS[0]})),
+    {id:'b',name:'B',team:TEAMS[1]}, {id:'c',name:'C',team:TEAMS[2]},
+  ];
+  const rows = rankEstimates([{playerId:'b',value:100},{playerId:'a0',value:101},{playerId:'a1',value:102}],100);
+  const results = createTiebreakerRanking(finalists, rows, TEAMS);
+  assert.deepEqual(results.teams.map(t=>[t.name,t.total,t.average,t.rank,t.answerCount,t.count]), [
+    [TEAMS[0],7,1.4,1,2,5], [TEAMS[1],5,5,2,1,1], [TEAMS[2],0,0,null,0,1],
+  ]);
+  assert.equal(results.players[0].name,'B');
+});
+
+test('Every tied answer contributes to the team result beyond the ten-person preview', () => {
+  const finalists = Array.from({length: 24},(_,i)=>({id:`p${i}`,name:`Player ${i}`,team:TEAMS[i%2]}));
+  const results = createTiebreakerRanking(finalists,rankEstimates(finalists.map(p=>({playerId:p.id,value:100})),100),TEAMS);
+  assert.equal(results.players.length,24);
+  assert.deepEqual(results.teams.map(t=>[t.total,t.average,t.rank]),[[60,5,1],[60,5,1]]);
+});
+
+test('Final results stay private until reveal, persist after restore, and preserve regular standings', () => {
+  const quiz = new Quiz(structuredClone(config));
+  for (let i=0;i<12;i++) quiz.join(`Finalist ${i}`,TEAMS[i%2]);
+  quiz.join('No answer team',TEAMS[2]);
+  startFinal(quiz);
+  const before = structuredClone(quiz.ranking);
+  const target = quiz.question.correctAnswer;
+  for (const p of quiz.state.players.slice(0,12)) quiz.submit(p,quiz.question.id,target);
+  assert.equal(quiz.snapshot().tiebreakerResults,null);
+  quiz.control('lock'); assert.equal(quiz.snapshot().tiebreakerResults,null);
+  quiz.control('reveal'); quiz.control('ranking');
+  const state = quiz.snapshot();
+  assert.equal(state.estimateResults.length,10);
+  assert.equal(state.tiebreakerResults.players.length,12);
+  assert.deepEqual(state.tiebreakerResults.teams.map(t=>[t.total,t.average,t.rank]),[[30,5,1],[30,5,1],[0,0,null]]);
+  assert.deepEqual(quiz.ranking,before);
+  assert.deepEqual(new Quiz(quiz.config,structuredClone(quiz.state)).snapshot().tiebreakerResults,state.tiebreakerResults);
+  const me = quiz.me(quiz.state.players[0]);
+  for (const phase of ['reveal','ranking']) {
+    const snapshot = {...state,phase};
+    for (const html of [presentationView({state:snapshot,connected:true}),playerView({state:snapshot,me,connected:true}),adminView({state:snapshot,admin:{...quiz.adminSnapshot(),phase},connected:true})]) {
+      assert(html.indexOf('Tiebreaker team standings') < html.indexOf('Tiebreaker top players'));
+      assert(html.indexOf('Tiebreaker top players') < html.indexOf('Final standings after 12 questions'));
+      assert.match(html,/Finalist 11/);
+      assert.match(html,/Final team standings/);
+      assert.match(html,/Final player standings/);
+      assert(!html.includes('Final rank 1:'));
+      assert.match(html,/Shared overall quiz winners/);
+      assert(html.indexOf('Shared overall quiz winners') < html.indexOf('Tiebreaker team standings'));
+    }
+  }
+});
+
+test('No final answers produce no winner and explain the empty individual result', () => {
+  const quiz = new Quiz(structuredClone(config)); quiz.join('A',TEAMS[0]); quiz.join('B',TEAMS[1]);
+  startFinal(quiz); quiz.control('lock'); quiz.control('reveal');
+  assert(quiz.snapshot().tiebreakerResults.teams.every(t=>t.rank===null && t.total===0));
+  const html = presentationView({state:quiz.snapshot(),connected:true});
+  assert.match(html,/No estimates were submitted/);
+  assert(!html.includes('leading-row'));
+  assert(!html.includes('overall-winner-name'));
+});
+
+test('Question twelve shows the final regular team and player rankings before the final', () => {
+  const quiz = new Quiz(structuredClone(config)); quiz.join('A',TEAMS[0]); quiz.join('B',TEAMS[1]);
+  for(let i=0;i<12;i++){quiz.control('next');quiz.control('lock');quiz.control('reveal');}
+  quiz.control('ranking');
+  for(const html of [presentationView({state:quiz.snapshot(),connected:true}),playerView({state:quiz.snapshot(),me:quiz.me(quiz.state.players[0]),connected:true})]) {
+    assert.match(html,/Final team standings/); assert.match(html,/Final player standings/);
+    assert(!html.includes('Tiebreaker team standings'));
+    assert(!html.includes('overall-winner-name'));
+  }
+});
+
+test('The team with the most final points is the overall quiz winner, ahead of the nearest individual', () => {
+  const quiz = new Quiz(structuredClone(config));
+  for (let i = 0; i < 5; i++) quiz.join(`Team member ${i}`, TEAMS[0]);
+  quiz.join('Closest individual', TEAMS[1]);
+  startFinal(quiz);
+  for (const [index, difference] of [[5, 0], [0, 1], [1, 2]]) {
+    quiz.submit(quiz.state.players[index], quiz.question.id, quiz.question.correctAnswer + difference);
+  }
+  quiz.control('lock'); quiz.control('reveal'); quiz.control('ranking');
+  const state = quiz.snapshot(), me = quiz.me(quiz.state.players[5]);
+  assert.equal(state.tiebreakerResults.teams[0].name, TEAMS[0]);
+  assert.equal(state.tiebreakerResults.players[0].name, 'Closest individual');
+  for (const html of [presentationView({state,connected:true}),playerView({state,me,connected:true}),adminView({state,admin:quiz.adminSnapshot(),connected:true})]) {
+    assert.match(html, /Overall quiz winner<\/span><h1 class="overall-winner-name">Polarix<\/h1>/);
+    assert.match(html, /Wins the quiz with 7 tiebreaker points/);
+    assert(html.indexOf('Overall quiz winner') < html.indexOf('Tiebreaker team standings'));
+    assert(html.indexOf('Overall quiz winner') < html.indexOf('Closest individual</strong>'));
+  }
+});

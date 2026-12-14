@@ -1,0 +1,11 @@
+{
+  "result": "PASS",
+  "testedAt": "2026-12-14T21:28:54.329Z",
+  "cases": [
+    "Total final points determine the team rank; averages include missing answers; individual nearest estimate can belong to a different team.",
+    "Results stay private before reveal, and regular team and player standings stay unchanged.",
+    "All 24 tied answers contribute beyond the ten-person preview; shared team and player ranks match the local backend."
+  ],
+  "productionQuizUnchanged": true,
+  "temporaryObjectsRemoved": true
+}

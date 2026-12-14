@@ -1,0 +1,1476 @@
+{
+  "before": {
+    "rows": [
+      {
+        "name": "Polarix",
+        "rankGap": 3.734375,
+        "rankWidth": 36,
+        "nameWidth": 241.234375
+      },
+      {
+        "name": "Procurement",
+        "rankGap": 3.734375,
+        "rankWidth": 36,
+        "nameWidth": 241.234375
+      },
+      {
+        "name": "Production",
+        "rankGap": 3.734375,
+        "rankWidth": 36,
+        "nameWidth": 241.234375
+      },
+      {
+        "name": "Supply Chain",
+        "rankGap": 3.734375,
+        "rankWidth": 36,
+        "nameWidth": 241.234375
+      },
+      {
+        "name": "Services",
+        "rankGap": 3.734375,
+        "rankWidth": 36,
+        "nameWidth": 241.234375
+      },
+      {
+        "name": "Operations Efficiency",
+        "rankGap": 3.734375,
+        "rankWidth": 36,
+        "nameWidth": 241.234375
+      },
+      {
+        "name": "IE&P",
+        "rankGap": 3.734375,
+        "rankWidth": 36,
+        "nameWidth": 241.234375
+      },
+      {
+        "name": "Sustainability",
+        "rankGap": 3.734375,
+        "rankWidth": 36,
+        "nameWidth": 241.234375
+      }
+    ],
+    "labelOverlap": false,
+    "horizontalOverflow": false,
+    "verticalOverflow": false
+  },
+  "results": [
+    {
+      "width": 1440,
+      "height": 1080,
+      "phase": "question",
+      "long": false,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 15.734375,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 15.734375,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Production",
+          "rankGap": 15.734375,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 15.734375,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Services",
+          "rankGap": 15.734375,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 15.734375,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 15.734375,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 15.734375,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "width": 1440,
+      "height": 1080,
+      "phase": "reveal",
+      "long": false,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 15.734375,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 15.734375,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Production",
+          "rankGap": 15.734375,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 15.734375,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Services",
+          "rankGap": 15.734375,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 15.734375,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 15.734375,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 15.734375,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "width": 1440,
+      "height": 1080,
+      "phase": "ranking",
+      "long": false,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 20.046875,
+          "rankWidth": 48,
+          "nameWidth": 391.625
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 20.046875,
+          "rankWidth": 48,
+          "nameWidth": 391.625
+        },
+        {
+          "name": "Production",
+          "rankGap": 20.046875,
+          "rankWidth": 48,
+          "nameWidth": 391.625
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 20.046875,
+          "rankWidth": 48,
+          "nameWidth": 391.625
+        },
+        {
+          "name": "Services",
+          "rankGap": 20.046875,
+          "rankWidth": 48,
+          "nameWidth": 391.625
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 20.046875,
+          "rankWidth": 48,
+          "nameWidth": 391.625
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 20.046875,
+          "rankWidth": 48,
+          "nameWidth": 391.625
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 20.046875,
+          "rankWidth": 48,
+          "nameWidth": 391.625
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "width": 1440,
+      "height": 1080,
+      "phase": "question",
+      "long": true,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 10.65625,
+          "rankWidth": 48,
+          "nameWidth": 156.875
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 10.65625,
+          "rankWidth": 48,
+          "nameWidth": 156.875
+        },
+        {
+          "name": "Production",
+          "rankGap": 10.65625,
+          "rankWidth": 48,
+          "nameWidth": 156.875
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 10.65625,
+          "rankWidth": 48,
+          "nameWidth": 156.875
+        },
+        {
+          "name": "Services",
+          "rankGap": 10.65625,
+          "rankWidth": 48,
+          "nameWidth": 156.875
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 10.65625,
+          "rankWidth": 48,
+          "nameWidth": 156.875
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 10.65625,
+          "rankWidth": 48,
+          "nameWidth": 156.875
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 10.65625,
+          "rankWidth": 48,
+          "nameWidth": 156.875
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "phase": "question",
+      "long": false,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 27.4375,
+          "rankWidth": 48,
+          "nameWidth": 212.265625
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 27.4375,
+          "rankWidth": 48,
+          "nameWidth": 212.265625
+        },
+        {
+          "name": "Production",
+          "rankGap": 27.4375,
+          "rankWidth": 48,
+          "nameWidth": 212.265625
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 27.4375,
+          "rankWidth": 48,
+          "nameWidth": 212.265625
+        },
+        {
+          "name": "Services",
+          "rankGap": 27.4375,
+          "rankWidth": 48,
+          "nameWidth": 212.265625
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 27.4375,
+          "rankWidth": 48,
+          "nameWidth": 212.265625
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 27.4375,
+          "rankWidth": 48,
+          "nameWidth": 212.265625
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 27.4375,
+          "rankWidth": 48,
+          "nameWidth": 212.265625
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "phase": "reveal",
+      "long": false,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 27.4375,
+          "rankWidth": 48,
+          "nameWidth": 212.265625
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 27.4375,
+          "rankWidth": 48,
+          "nameWidth": 212.265625
+        },
+        {
+          "name": "Production",
+          "rankGap": 27.4375,
+          "rankWidth": 48,
+          "nameWidth": 212.265625
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 27.4375,
+          "rankWidth": 48,
+          "nameWidth": 212.265625
+        },
+        {
+          "name": "Services",
+          "rankGap": 27.4375,
+          "rankWidth": 48,
+          "nameWidth": 212.265625
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 27.4375,
+          "rankWidth": 48,
+          "nameWidth": 212.265625
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 27.4375,
+          "rankWidth": 48,
+          "nameWidth": 212.265625
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 27.4375,
+          "rankWidth": 48,
+          "nameWidth": 212.265625
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "phase": "ranking",
+      "long": false,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 31.546875,
+          "rankWidth": 48,
+          "nameWidth": 366.25
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 31.546875,
+          "rankWidth": 48,
+          "nameWidth": 366.25
+        },
+        {
+          "name": "Production",
+          "rankGap": 31.546875,
+          "rankWidth": 48,
+          "nameWidth": 366.25
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 31.546875,
+          "rankWidth": 48,
+          "nameWidth": 366.25
+        },
+        {
+          "name": "Services",
+          "rankGap": 31.546875,
+          "rankWidth": 48,
+          "nameWidth": 366.25
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 31.546875,
+          "rankWidth": 48,
+          "nameWidth": 366.25
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 31.546875,
+          "rankWidth": 48,
+          "nameWidth": 366.25
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 31.546875,
+          "rankWidth": 48,
+          "nameWidth": 366.25
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "phase": "question",
+      "long": true,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 22.890625,
+          "rankWidth": 48,
+          "nameWidth": 140.46875
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 22.890625,
+          "rankWidth": 48,
+          "nameWidth": 140.46875
+        },
+        {
+          "name": "Production",
+          "rankGap": 22.890625,
+          "rankWidth": 48,
+          "nameWidth": 140.46875
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 22.890625,
+          "rankWidth": 48,
+          "nameWidth": 140.46875
+        },
+        {
+          "name": "Services",
+          "rankGap": 22.890625,
+          "rankWidth": 48,
+          "nameWidth": 140.46875
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 22.890625,
+          "rankWidth": 48,
+          "nameWidth": 140.46875
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 22.890625,
+          "rankWidth": 48,
+          "nameWidth": 140.46875
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 22.890625,
+          "rankWidth": 48,
+          "nameWidth": 140.46875
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "phase": "question",
+      "long": false,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 22.78125,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 22.78125,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Production",
+          "rankGap": 22.78125,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 22.78125,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Services",
+          "rankGap": 22.78125,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 22.78125,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 22.78125,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 22.78125,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "phase": "reveal",
+      "long": false,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 22.78125,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 22.78125,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Production",
+          "rankGap": 22.78125,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 22.78125,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Services",
+          "rankGap": 22.78125,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 22.78125,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 22.78125,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 22.78125,
+          "rankWidth": 48,
+          "nameWidth": 229.234375
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "phase": "ranking",
+      "long": false,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 27.09375,
+          "rankWidth": 48,
+          "nameWidth": 391.625
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 27.09375,
+          "rankWidth": 48,
+          "nameWidth": 391.625
+        },
+        {
+          "name": "Production",
+          "rankGap": 27.09375,
+          "rankWidth": 48,
+          "nameWidth": 391.625
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 27.09375,
+          "rankWidth": 48,
+          "nameWidth": 391.625
+        },
+        {
+          "name": "Services",
+          "rankGap": 27.09375,
+          "rankWidth": 48,
+          "nameWidth": 391.625
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 27.09375,
+          "rankWidth": 48,
+          "nameWidth": 391.625
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 27.09375,
+          "rankWidth": 48,
+          "nameWidth": 391.625
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 27.09375,
+          "rankWidth": 48,
+          "nameWidth": 391.625
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "phase": "question",
+      "long": true,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 17.703125,
+          "rankWidth": 48,
+          "nameWidth": 156.875
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 17.703125,
+          "rankWidth": 48,
+          "nameWidth": 156.875
+        },
+        {
+          "name": "Production",
+          "rankGap": 17.703125,
+          "rankWidth": 48,
+          "nameWidth": 156.875
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 17.703125,
+          "rankWidth": 48,
+          "nameWidth": 156.875
+        },
+        {
+          "name": "Services",
+          "rankGap": 17.703125,
+          "rankWidth": 48,
+          "nameWidth": 156.875
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 17.703125,
+          "rankWidth": 48,
+          "nameWidth": 156.875
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 17.703125,
+          "rankWidth": 48,
+          "nameWidth": 156.875
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 17.703125,
+          "rankWidth": 48,
+          "nameWidth": 156.875
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "phase": "question",
+      "long": false,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 25.046875,
+          "rankWidth": 48,
+          "nameWidth": 120.375
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 25.046875,
+          "rankWidth": 48,
+          "nameWidth": 120.375
+        },
+        {
+          "name": "Production",
+          "rankGap": 25.046875,
+          "rankWidth": 48,
+          "nameWidth": 120.375
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 25.046875,
+          "rankWidth": 48,
+          "nameWidth": 120.375
+        },
+        {
+          "name": "Services",
+          "rankGap": 25.046875,
+          "rankWidth": 48,
+          "nameWidth": 120.375
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 25.046875,
+          "rankWidth": 48,
+          "nameWidth": 120.375
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 25.046875,
+          "rankWidth": 48,
+          "nameWidth": 120.375
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 25.046875,
+          "rankWidth": 48,
+          "nameWidth": 120.375
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "phase": "reveal",
+      "long": false,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 25.046875,
+          "rankWidth": 48,
+          "nameWidth": 120.375
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 25.046875,
+          "rankWidth": 48,
+          "nameWidth": 120.375
+        },
+        {
+          "name": "Production",
+          "rankGap": 25.046875,
+          "rankWidth": 48,
+          "nameWidth": 120.375
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 25.046875,
+          "rankWidth": 48,
+          "nameWidth": 120.375
+        },
+        {
+          "name": "Services",
+          "rankGap": 25.046875,
+          "rankWidth": 48,
+          "nameWidth": 120.375
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 25.046875,
+          "rankWidth": 48,
+          "nameWidth": 120.375
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 25.046875,
+          "rankWidth": 48,
+          "nameWidth": 120.375
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 25.046875,
+          "rankWidth": 48,
+          "nameWidth": 120.375
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "phase": "ranking",
+      "long": false,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 28.125,
+          "rankWidth": 48,
+          "nameWidth": 220.28125
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 28.125,
+          "rankWidth": 48,
+          "nameWidth": 220.28125
+        },
+        {
+          "name": "Production",
+          "rankGap": 28.125,
+          "rankWidth": 48,
+          "nameWidth": 220.28125
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 28.125,
+          "rankWidth": 48,
+          "nameWidth": 220.28125
+        },
+        {
+          "name": "Services",
+          "rankGap": 28.125,
+          "rankWidth": 48,
+          "nameWidth": 220.28125
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 28.125,
+          "rankWidth": 48,
+          "nameWidth": 220.28125
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 28.125,
+          "rankWidth": 48,
+          "nameWidth": 220.28125
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 28.125,
+          "rankWidth": 48,
+          "nameWidth": 220.28125
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "phase": "question",
+      "long": true,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 22.890625,
+          "rankWidth": 48,
+          "nameWidth": 58.140625
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 22.890625,
+          "rankWidth": 48,
+          "nameWidth": 58.140625
+        },
+        {
+          "name": "Production",
+          "rankGap": 22.890625,
+          "rankWidth": 48,
+          "nameWidth": 58.140625
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 22.890625,
+          "rankWidth": 48,
+          "nameWidth": 58.140625
+        },
+        {
+          "name": "Services",
+          "rankGap": 22.890625,
+          "rankWidth": 48,
+          "nameWidth": 58.140625
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 22.890625,
+          "rankWidth": 48,
+          "nameWidth": 58.140625
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 22.890625,
+          "rankWidth": 48,
+          "nameWidth": 58.140625
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 22.890625,
+          "rankWidth": 48,
+          "nameWidth": 58.140625
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "phase": "question",
+      "long": false,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 17.65625,
+          "rankWidth": 48,
+          "nameWidth": 350
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 17.65625,
+          "rankWidth": 48,
+          "nameWidth": 350
+        },
+        {
+          "name": "Production",
+          "rankGap": 17.65625,
+          "rankWidth": 48,
+          "nameWidth": 350
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 17.65625,
+          "rankWidth": 48,
+          "nameWidth": 350
+        },
+        {
+          "name": "Services",
+          "rankGap": 17.65625,
+          "rankWidth": 48,
+          "nameWidth": 350
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 17.65625,
+          "rankWidth": 48,
+          "nameWidth": 350
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 17.65625,
+          "rankWidth": 48,
+          "nameWidth": 350
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 17.65625,
+          "rankWidth": 48,
+          "nameWidth": 350
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "phase": "reveal",
+      "long": false,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 17.65625,
+          "rankWidth": 48,
+          "nameWidth": 350
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 17.65625,
+          "rankWidth": 48,
+          "nameWidth": 350
+        },
+        {
+          "name": "Production",
+          "rankGap": 17.65625,
+          "rankWidth": 48,
+          "nameWidth": 350
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 17.65625,
+          "rankWidth": 48,
+          "nameWidth": 350
+        },
+        {
+          "name": "Services",
+          "rankGap": 17.65625,
+          "rankWidth": 48,
+          "nameWidth": 350
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 17.65625,
+          "rankWidth": 48,
+          "nameWidth": 350
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 17.65625,
+          "rankWidth": 48,
+          "nameWidth": 350
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 17.65625,
+          "rankWidth": 48,
+          "nameWidth": 350
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "phase": "ranking",
+      "long": false,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 23.65625,
+          "rankWidth": 48,
+          "nameWidth": 573.0625
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 23.65625,
+          "rankWidth": 48,
+          "nameWidth": 573.0625
+        },
+        {
+          "name": "Production",
+          "rankGap": 23.65625,
+          "rankWidth": 48,
+          "nameWidth": 573.0625
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 23.65625,
+          "rankWidth": 48,
+          "nameWidth": 573.0625
+        },
+        {
+          "name": "Services",
+          "rankGap": 23.65625,
+          "rankWidth": 48,
+          "nameWidth": 573.0625
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 23.65625,
+          "rankWidth": 48,
+          "nameWidth": 573.0625
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 23.65625,
+          "rankWidth": 48,
+          "nameWidth": 573.0625
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 23.65625,
+          "rankWidth": 48,
+          "nameWidth": 573.0625
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "phase": "question",
+      "long": true,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 10.65625,
+          "rankWidth": 48,
+          "nameWidth": 264.5625
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 10.65625,
+          "rankWidth": 48,
+          "nameWidth": 264.5625
+        },
+        {
+          "name": "Production",
+          "rankGap": 10.65625,
+          "rankWidth": 48,
+          "nameWidth": 264.5625
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 10.65625,
+          "rankWidth": 48,
+          "nameWidth": 264.5625
+        },
+        {
+          "name": "Services",
+          "rankGap": 10.65625,
+          "rankWidth": 48,
+          "nameWidth": 264.5625
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 10.65625,
+          "rankWidth": 48,
+          "nameWidth": 264.5625
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 10.65625,
+          "rankWidth": 48,
+          "nameWidth": 264.5625
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 10.65625,
+          "rankWidth": 48,
+          "nameWidth": 264.5625
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    {
+      "width": 800,
+      "height": 900,
+      "phase": "question",
+      "long": false,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Production",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Services",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": true
+    },
+    {
+      "width": 800,
+      "height": 900,
+      "phase": "reveal",
+      "long": false,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Production",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Services",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": true
+    },
+    {
+      "width": 800,
+      "height": 900,
+      "phase": "ranking",
+      "long": false,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Production",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Services",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": true
+    },
+    {
+      "width": 800,
+      "height": 900,
+      "phase": "question",
+      "long": true,
+      "rows": [
+        {
+          "name": "Polarix",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Procurement",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Production",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Supply Chain",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Services",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Operations Efficiency",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "IE&P",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        },
+        {
+          "name": "Sustainability",
+          "rankGap": 10.3125,
+          "rankWidth": 20,
+          "nameWidth": 491
+        }
+      ],
+      "labelOverlap": false,
+      "horizontalOverflow": false,
+      "verticalOverflow": true
+    }
+  ],
+  "passed": true
+}

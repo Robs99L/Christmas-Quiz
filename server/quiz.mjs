@@ -1,7 +1,7 @@
 import { randomUUID, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { TEAMS, publicQuestion } from './questions.mjs';
-import { createRanking, scoreQuestion } from './scoring.mjs';
+import { createRanking, createTiebreakerRanking, scoreQuestion } from './scoring.mjs';
 import { validateQuestionBank, validateQuestion } from '../public/question-validation.js';
 import { teamFinalists } from '../public/team-finalists.js';
 
@@ -199,6 +199,8 @@ export class Quiz {
       correctCount: revealed ? results.filter(r => r.correct || r.points > 0).length : null,
       estimateResults: revealed && ['number', 'tiebreaker'].includes(q.type)
         ? results.slice(0, 10).map(r => ({ ...r, name: this.state.players.find(p => p.id === r.playerId)?.name, team: this.state.players.find(p => p.id === r.playerId)?.team, submittedAt: undefined })) : [],
+      tiebreakerResults: revealed && q.type === 'tiebreaker'
+        ? createTiebreakerRanking(this.state.players.filter(player => this.state.finalists.includes(player.id)), results, TEAMS) : null,
       qrUrl: this.state.qrDataUrl ? `/api/qr?v=${createHash('sha256').update(this.state.qrDataUrl).digest('hex').slice(0, 12)}` : null, playerUrl: this.state.playerUrl,
     };
   }
