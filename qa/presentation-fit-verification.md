@@ -3,7 +3,9 @@
 Verified on 2026-12-15 with a dedicated headless Edge browser and an isolated
 local quiz server. No production questions, players or quiz state were changed.
 
-- 458 browser scenarios passed, with no browser exceptions.
+- 458 layout scenarios and 78 real live-broadcast scenarios passed, with no
+  browser exceptions. The layout checks also inspect estimate table cells,
+  categories, input hints and phase labels, and reject hidden questions or options.
 - The 66 tests, JavaScript syntax check and frontend build passed.
   All 23 presentation ranking browser scenarios passed for both lists of ten people,
   including the ten closest final guesses when 100 players share a rank.
@@ -28,6 +30,14 @@ local quiz server. No production questions, players or quiz state were changed.
   retained, and the tallest pages determine the stable question text size.
 - Three additional resize checks passed through the frontend's actual resize
   listener, without calling the fitting helper from the test after resizing.
+- Two complete quiz runs through the real backend and frontend passed at
+  1366×768 and 1024×600. Every question was checked when open, locked and
+  revealed; the thirteenth reveal checked the final results. The tests use the
+  application's live updates and automatic fitting, without manually rendering
+  or fitting those views. All prompt and option strings match the source bank,
+  and text bounds, hidden content, panel bounds and attempted scrolling passed.
+  Screenshots of every revealed question from both runs are available under
+  `qa/screenshots/presentation-live-<question>-<width>x<height>.png`.
 - Extremely dense imported text requires smaller type, especially on narrow
   screens; no prompt or answer option is truncated or hidden behind scrolling.
 

@@ -5,6 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { createQuizServer } from '../server/index.mjs';
 import { Quiz } from '../server/quiz.mjs';
 import { loadQuestions, TEAMS } from '../server/questions.mjs';
+import { phaseLabel } from '../public/ui.js';
 
 process.env.QUIZ_BACKEND = 'local';
 const version = await fetch(`${process.env.QUIZ_BROWSER_DEBUG_URL || 'http://localhost:9226'}/json/version`).then(r => r.json());
@@ -110,10 +111,10 @@ try {
         const clipped = [];
         const inspectText = () => {
           if (!stage) return;
-          for (const el of root.querySelectorAll('.question-stage > h1,.stage-option > strong,.question-stage .solution p,.question-stage .solution h2,.team-ranking .team-name > strong,.team-ranking .team-score > strong')) {
+          for (const el of root.querySelectorAll('.question-stage > h1,.stage-option > strong,.question-stage .solution p,.question-stage .solution h2,.question-category,.stage-input-hint strong,.stage-input-hint p,.stage-bottom,.table-scroll td,.table-scroll th,.team-ranking .team-name > strong,.team-ranking .team-score > strong')) {
             if (!el.getClientRects().length) continue;
             const range = document.createRange(); range.selectNodeContents(el);
-            const bounds = el.closest('.team-row,.stage-option')?.getBoundingClientRect() || stage.getBoundingClientRect();
+            const bounds = el.closest('.team-row,.stage-option,td,th')?.getBoundingClientRect() || stage.getBoundingClientRect();
             if ([...range.getClientRects()].some(r => !inside(r,bounds) || !inside(r,viewport))) clipped.push((el.className || el.tagName)+': '+el.textContent.slice(0,60));
           }
         };
@@ -132,10 +133,11 @@ try {
         const scrolling = [...root.querySelectorAll('.question-stage,.stage-options,.table-scroll')].filter(el => el.scrollHeight > el.clientHeight+1 || el.scrollWidth > el.clientWidth+1).map(el=>el.className);
         const panelsVisible = [...root.querySelectorAll('.panel')].every(el => inside(el.getBoundingClientRect(),viewport));
         const options = [...root.querySelectorAll('.stage-option > strong')].map(el=>el.textContent);
+        const hiddenContent = [...root.querySelectorAll('.question-stage > h1,.stage-option > strong')].filter(el => !el.getClientRects().length || getComputedStyle(el).visibility==='hidden' || getComputedStyle(el).opacity==='0').map(el=>el.textContent);
         const prompt = root.querySelector('.question-stage > h1')?.textContent;
         scrollTo(100,100);
         const moved = scrollX + scrollY;
-        return { prompt, options, explanation, estimateCount, totalPages, clipped, scrolling, panelsVisible, moved, scale: stage ? Number(stage.style.getPropertyValue('--question-scale')) : null,
+        return { prompt, options, explanation, estimateCount, totalPages, clipped, scrolling, panelsVisible, moved, hiddenContent, scale: stage ? Number(stage.style.getPropertyValue('--question-scale')) : null,
           fontSize: root.querySelector('.stage-option > strong') ? parseFloat(getComputedStyle(root.querySelector('.stage-option > strong')).fontSize) : null,
           horizontalOverflow: document.documentElement.scrollWidth > innerWidth+1,
           verticalOverflow: document.documentElement.scrollHeight > innerHeight+1 };
@@ -151,6 +153,7 @@ try {
       if (metrics.explanation !== undefined) assert.equal(metrics.explanation, item.state.question.explanation, `${label}: full explanation`);
       if (metrics.estimateCount) assert.equal(metrics.estimateCount,item.state.estimateResults.length,`${label}: all estimates`);
       assert.deepEqual(metrics.clipped, [], `${label}: clipped text`);
+      assert.deepEqual(metrics.hiddenContent, [], `${label}: hidden question or answer option`);
       assert.deepEqual(metrics.scrolling, [], `${label}: scrollable question region`);
       assert(metrics.panelsVisible, `${label}: panel outside viewport`);
       assert(!metrics.horizontalOverflow && !metrics.verticalOverflow && !metrics.moved, `${label}: page requires scrolling`);
@@ -169,10 +172,58 @@ try {
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }, sessionId);
     await wait(sessionId, '(()=>{const s=document.querySelector(".question-stage");return s&&s.scrollHeight<=s.clientHeight+1})()');
   }
+  // Exercise real backend broadcasts and the application's automatic fit, with
+  // no direct presentation rendering or fitting calls from the test.
+  const liveResults = [];
+  for (const [width,height] of [[1366,768],[1024,600]]) {
+    app.quiz.control('reset',{confirm:'RESET'});
+    for (let i=0;i<16;i++) app.quiz.join(`Live participant ${i+1}`,TEAMS[i%TEAMS.length]);
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},sessionId);
+    await send('Page.reload',{ignoreCache:true},sessionId);
+    await wait(sessionId,'!!document.querySelector(".connection.is-live")');
+    await evaluate(sessionId,'document.fonts.ready');
+    for (let round=0;round<13;round++) {
+      app.quiz.control(round===12?'tiebreaker':'next');
+      for (const phase of ['question','locked','reveal']) {
+        if (phase==='locked') {
+          for (const player of app.quiz.state.players) app.quiz.submit(player,app.quiz.question.id,app.quiz.question.correctAnswer);
+          app.quiz.control('lock');
+        } else if (phase==='reveal') app.quiz.control('reveal');
+        const finalResults=round===12&&phase==='reveal';
+        const prompt=app.quiz.question.prompt;
+        await wait(sessionId,finalResults?'!!document.querySelector(".tiebreaker-results--presentation")':`document.querySelector('.question-stage > h1')?.textContent===${JSON.stringify(prompt)}&&document.querySelector('.stage-bottom')?.textContent.includes(${JSON.stringify(phaseLabel(phase))})`);
+        const metrics=await evaluate(sessionId,`(()=>{
+          const root=document.querySelector('#app'),stage=root.querySelector('.question-stage'),clipped=[],hidden=[];
+          const inside=(r,b)=>r.left>=b.left-1&&r.top>=b.top-1&&r.right<=b.right+1&&r.bottom<=b.bottom+1;
+          const viewport={left:0,top:0,right:innerWidth,bottom:innerHeight};
+          for(const el of root.querySelectorAll('.question-stage > h1,.stage-option > strong,.solution p,.solution h2,.question-category,.stage-input-hint strong,.stage-input-hint p,.stage-bottom,.table-scroll td,.table-scroll th')) {
+            if(!el.getClientRects().length){if(el.matches('.question-stage > h1,.stage-option > strong'))hidden.push(el.textContent);continue;}
+            const range=document.createRange();range.selectNodeContents(el);
+            const bounds=el.closest('.stage-option,td,th')?.getBoundingClientRect()||stage.getBoundingClientRect();
+            if([...range.getClientRects()].some(r=>!inside(r,bounds)||!inside(r,viewport)))clipped.push(el.textContent.slice(0,60));
+          }
+          const scrolling=[...root.querySelectorAll('.question-stage,.stage-options,.table-scroll')].filter(el=>el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1).map(el=>el.className);
+          scrollTo(100,100);
+          return{prompt:stage?.querySelector('h1')?.textContent,options:[...root.querySelectorAll('.stage-option > strong')].map(el=>el.textContent),clipped,hidden,scrolling,panelsVisible:[...root.querySelectorAll('.panel')].every(el=>inside(el.getBoundingClientRect(),viewport)),pageOverflow:document.documentElement.scrollHeight>innerHeight+1||document.documentElement.scrollWidth>innerWidth+1,moved:scrollX+scrollY};
+        })()`);
+        const label=`Live ${app.quiz.question.id}/${phase} at ${width}x${height}`;
+        if(!finalResults){assert.equal(metrics.prompt,prompt,label);assert.deepEqual(metrics.options,app.quiz.question.options||[],label);}
+        assert.deepEqual(metrics.clipped,[],`${label}: clipped text`);
+        assert.deepEqual(metrics.hidden,[],`${label}: hidden text`);
+        assert.deepEqual(metrics.scrolling,[],`${label}: scrollable question region`);
+        assert(metrics.panelsVisible&&!metrics.pageOverflow&&!metrics.moved,`${label}: scrolling or offscreen panels`);
+        liveResults.push({width,height,question:app.quiz.question.id,phase,...metrics});
+        if(phase==='reveal') {
+          const shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},sessionId);
+          await writeFile(`qa/screenshots/presentation-live-${app.quiz.question.id}-${width}x${height}.png`,Buffer.from(shot.data,'base64'));
+        }
+      }
+    }
+  }
   assert.deepEqual(browserErrors, []);
-  const report = { result: 'PASS', cases: results.length, resizeChecks: 3, browserErrors, results };
+  const report = { result: 'PASS', cases: results.length, liveCases: liveResults.length, resizeChecks: 3, browserErrors, results, liveResults };
   await writeFile('qa/presentation-fit-report.json', JSON.stringify(report, null, 2) + '\n');
-  console.log(JSON.stringify({ result: report.result, cases: report.cases, resizeChecks: report.resizeChecks, browserErrors }, null, 2));
+  console.log(JSON.stringify({ result: report.result, cases: report.cases, liveCases: report.liveCases, resizeChecks: report.resizeChecks, browserErrors }, null, 2));
 } finally {
   if (browserContextId) await send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
   ws.close(); app.server.closeAllConnections(); await app.close();
