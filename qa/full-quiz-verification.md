@@ -1,61 +1,79 @@
-# Complete quiz verification — 7 December 2026
+# Funktionsprüfung des gesamten Quiztools – 15. Dezember 2026
 
-**Functional behavior passes. The original 300-player benchmark below predates the answer-processing optimization. It does not measure the updated implementation.**
+Die Prüfung ist auf Wunsch des Nutzers **mit dokumentierter Supabase-Einschränkung
+abgeschlossen**. Die lokalen Prüfungen und der vollständige Browserablauf gegen
+eine isolierte Supabase-Testkopie bestehen. Weitere Supabase-Wiederholungen und
+die Bereinigung unterbrochener Testkopien bleiben offen: Die Verwaltungs-API
+weist den vorhandenen Zugang mit **HTTP 401 – Invalid access token** ab.
 
-The final optimized implementation passed two subsequent 200-player runs with
-all response-time targets met. See `supabase-optimization-assessment.md` for
-measurements, implementation changes and concurrency verification.
-
-The checks used the installed Supabase functions and the uploaded question bank in
-disposable copies. Production questions, participants, answers, host sessions and
-live state were preserved, verified by database fingerprints after cleanup.
-
-| Area | Result |
+| Prüfung dieses Durchlaufs | Ergebnis |
 | --- | --- |
-| Host password, protected operations, player tokens, logout | PASS |
-| Seven teams, duplicate names, registration retries and team corrections | PASS |
-| Original Excel import and persistent Admin running order | PASS |
-| Per-question durations and database-enforced deadlines | PASS |
-| Answer corrections, latest revisions and idempotent retries | PASS |
-| Smartphone offline/reload reconnect with saved identity and answer | PASS |
-| All twelve questions, MC scoring and repeated reveals | PASS |
-| Estimate distances, ties, skipped ranks and fifth-place ties | PASS |
-| Team averages, totals and registered-member denominator | PASS |
-| Every member of tied leading teams qualifies for the separate final | PASS |
-| Other teams excluded; final does not change regular points | PASS |
-| Real Excel download; all five worksheets reopened; missing answers included | PASS |
-| Reset removes identities/answers and preserves questions/durations | PASS |
-| Presentation sizing at 1280×720 and 1920×1080, long options and QR image | PASS |
-| Initial backend outage and automatic recovery | FIXED / PASS |
-| JPEG QR delivery from the local preview server | FIXED / PASS |
-| Existing automated tests | 35 PASS |
-| Syntax validation and production build | PASS |
-| 300-participant concurrent-answer load | FAIL |
+| Automatisierte Tests: Wertung, HTTP-API, Anmeldung, Rejoin, Timer, Bearbeitung, Export und Wiederherstellung | 69 bestanden, 0 Fehler |
+| JavaScript-Syntax und Validierung der Fragenbank | Bestanden |
+| Produktionsbuild der aktuellen Oberfläche | Bestanden |
+| Lokaler Lasttest: 300 Anmeldungen, SSE-Verbindungen und gleichzeitige Antworten | 300/300 gespeichert; alle 300 erhalten Frage und Auflösung |
+| Lokale Last: Antwortwelle / p95 aller Requests | 700 ms / 641 ms; 67 erfolgreiche Verbindungswiederholungen |
+| Präsentation: alle 13 Fragen und Belastungsfälle in acht Fenstergrößen | 458 Layoutprüfungen bestanden |
+| Präsentation über echten Backend-Liveablauf | 78 Prüfungen bestanden, zusätzlich 3 Größenwechsel |
+| Beide Rankingansichten mit neun Teams und zehn Personen | 23 Browserszenarien bestanden |
+| Excel-Dateiauswahl, Abbruch, Fehlerbehandlung, erneute Auswahl und Import | Bestanden |
+| Fragenbearbeitung, erhaltene Entwürfe, Versionskonflikte und Schutz gestarteter Fragen im Browser | Bestanden |
+| Supabase-API: alle zwölf Runden plus Tiebreaker, Authentifizierung, Rejoin, Wertung, Export und Reset | Bestanden |
+| Vollständiger aktueller Browserablauf gegen Supabase mit synthetischen Testdaten | Bestanden, keine Browserausnahmen |
+| Weitere isolierte Migration-, Anmelde-, Team-, Parallel-, Import- und Bearbeitungstests | Wiederholung ausgesetzt; Verwaltungszugang ungültig |
+| Neuer Supabase-Lasttest | Ausgesetzt; Verwaltungszugang ungültig |
 
-Two small defects were corrected: the first-load offline fallback referenced an
-unimported team list, and the local server did not serve JPEG assets. The join
-button now waits for the backend connection while name/team drafts remain editable.
+Die Präsentationsprüfung vergleicht den vollständigen Frage- und Optionstext mit
+der Quelldatei. Sie prüft Textgrenzen, versteckte Inhalte, Karten außerhalb des
+Bildschirms, überlaufende Bereiche und tatsächliche Scrollbewegung. Fenstergrößen:
+1920×1080, 1440×900, 1366×768, 1280×720, 1024×768, 1024×600, 800×900 und 390×844.
+Die schmalen Ansichten prüfen alle Frageframes; Smartphone-Ranglisten verwenden
+eine eigene gestapelte Darstellung. Lange Erklärungen und Schätzlisten wechseln
+automatisch zwischen vollständig geprüften Seiten. Die Fragen und Optionen der
+mitgelieferten Excel-Vorlage stimmen mit der geprüften JSON-Fragenbank überein.
 
-The browser check first exercised the published frontend. The final rerun exercised
-the corrected frontend locally against the real Supabase Data API in a disposable
-backend, including import, offline recovery and an actual Excel download.
+Der vollständige Supabase-Browserlauf prüft Host-Anmeldung, QR-Bild, Excel-Import,
+gespeicherte Reihenfolge und Zeiten, Smartphone-Anmeldung, Teamkorrektur, Sperre
+neuer Anmeldungen nach Quizstart, Antwortänderung, Offline-Rejoin und Neuladen.
+Er spielt alle 13 Runden, wechselt zwischen dem Stand nach zwölf Fragen und dem
+Endstand, prüft wiederholtes Auflösen, lädt Excel tatsächlich herunter und öffnet
+alle fünf Tabellenblätter. Gesamtpunkte, ungerundete Teamdurchschnitte und separate
+Tiebreaker-Punkte stimmen mit dem Backend überein. Reset, natürliches Timerende
+und ein Verbindungsverlust beim ersten Seitenaufruf bestehen.
 
-## Load-test finding
+Ein überprüftes Beispiel zeigt die Durchschnittswertung: Procurement erreicht
+48 Gesamtpunkte bei einem Mitglied und gewinnt mit Durchschnitt 48. Polarix hat
+49 Gesamtpunkte bei zwei Mitgliedern und folgt mit Durchschnitt 24,5. Beide Teams
+zeigen ihre Tiebreaker-Punkte zusätzlich; fehlende Antworten zählen null.
 
-The first simultaneous answer wave acknowledged **299 of 300** requests. One
-request received PostgreSQL error `57014` (statement timeout). The wave took
-**14.286 seconds**, with p95 **13.954 seconds**. There were **109** status-request
-timeouts at the test's 15-second deadline. Both Realtime screens connected, and
-all players initially received the round. Corrections and later load-test rounds
-were skipped after the first failure. The quiz deadline was 600 seconds.
+Die 69 automatisierten Tests umfassen auch alle vorab registrierten Teilnehmer im
+Tiebreaker, geteilte Schätzränge mit übersprungenen Folgeplätzen, mehr als zehn
+punktberechtigte Antworten, verbleibende Gleichstände, leere Teams, fehlende
+Antworten, den eingefrorenen Zwischenstand und Schutz vor doppelter Vergabe.
 
-Before the event, review serialized answer writes and full-state publication,
-consider Micro compute, and rerun the 300-player load test after changes. No
-compute upgrade was made, and an upgrade alone is not a verified fix.
+Die älteren separaten Supabase-Berichte für Anmeldung, Tiebreaker und das neunte
+Team wurden bereits am 15. Dezember bestanden. Ihr Datum bleibt erhalten; sie
+gelten hier nicht als erfolgreich wiederholte Tests. Unterbrochene aktuelle
+Versuche scheiterten zunächst an ECONNRESET. Danach bestätigte eine unabhängige
+einfache Leseanfrage den ungültigen Verwaltungstoken.
 
-These are automated API/browser checks and a short benchmark from one machine.
-Physical phones, event mobile networks and a full-event endurance run were not tested.
+Der Testhelfer übernimmt jetzt nur Tabellenstruktur und RPC-Code. Er verwendet
+die lokale Demo-Fragenbank, künstliche Teilnehmer und ein zufälliges Testpasswort.
+Private Fragen, echte Teilnehmer, Antworten und Host-Zugangsdaten werden nicht als
+Testdaten kopiert. Vor und nach erfolgreich bereinigten Läufen bestätigen
+Datenbank-Prüfsummen unveränderte Produktionsdaten. Es wurde nichts deployt.
 
-Evidence: `supabase-functional-report.json`, `browser-functional-report.json`,
-`supabase-nano-load-report.json`. Private screenshots and downloaded workbooks are
-excluded from Git.
+Die verbleibenden Testkopien wurden wegen des ungültigen Verwaltungszugangs nicht
+vollständig entfernt. Eine spätere Bereinigung und Wiederholung benötigt einen
+gültigen SUPABASE_ACCESS_TOKEN in .env.local. Der Nutzer hat ausdrücklich den
+Abschluss mit dieser Einschränkung gewählt; weitere Supabase-Arbeiten werden
+derzeit nicht ausgeführt. Der lokale Demo-Server auf Port 3000 bleibt erhalten.
+
+Aktuelle Belege: browser-functional-report.json, browser-presentation-ranking-report.json,
+presentation-fit-report.json, load-test-report.json, supabase-functional-report.json
+und full-tool-report.json. Screenshots und heruntergeladene Demo-Workbooks liegen
+unter dem ignorierten Verzeichnis qa/screenshots/.
+
+Automatische Browser- und API-Prüfungen ersetzen keinen Test auf dem tatsächlichen
+Beamer und in den Mobilfunk-/WLAN-Bedingungen der Veranstaltung. Ein neuer
+Supabase-Kapazitätsnachweis bleibt offen.

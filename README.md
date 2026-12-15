@@ -143,23 +143,24 @@ npm.cmd run test:load
 
 Syntax checks, question validation, scoring/API tests and protection against exposing privileged keys in the frontend. The standalone local load test connects 300 SSE clients and submits 300 answers.
 
-For a complete check against the installed Supabase functions and uploaded questions:
+For a complete check against the installed Supabase functions with synthetic test data:
 
 ```powershell
 npm.cmd run test:supabase:functional
 npm.cmd run test:supabase:concurrency
 npm.cmd run test:supabase:registration
 npm.cmd run test:supabase:teams
-npm.cmd run test:supabase:browser:isolated -- path/to/questions.xlsx
+npm.cmd run test:supabase:tiebreaker
+npm.cmd run test:supabase:browser:isolated
 ```
 
-These checks use disposable copies of the database tables and RPC functions. They preserve production questions, players, answers, host sessions and live state, verified by fingerprints after cleanup. The API check covers host authentication, all nine teams, reconnect tokens, team changes, per-question durations, answer revisions, MC and estimate scoring, average team rankings, every round, all-player tiebreaker eligibility, export and reset. Its report is `qa/supabase-functional-report.json`.
+These checks copy database structure and RPC code into disposable schemas, then seed the repository's demo questions, artificial participants and a random test password. They do not copy private questions, players, answers, passwords or host sessions. Production state is checked with database fingerprints before and after cleanup. The API check covers host authentication, all nine teams, reconnect tokens, team changes, per-question durations, answer revisions, MC and estimate scoring, average team rankings, every round, all-player tiebreaker eligibility, export and reset. Its report is `qa/supabase-functional-report.json`. A valid SUPABASE_ACCESS_TOKEN is required to create and remove test schemas.
 
 The registration check applies the latest tiebreaker and registration migrations to a disposable copy. It verifies rejection of new participants after the start, same-name/team recovery, preserved answers and scores, original and recovered browser tokens, registration/start ordering, validation, unchanged team counts and reset reopening the lobby.
 
 The concurrency check holds real answer transactions open to verify independent-player saves, same-player revision conflicts, live counts without snapshot writes, manual lock and reset ordering, and corrections queued past the deadline. Its report is `qa/supabase-concurrency-report.json`. To verify a new migration before installing it in production, set `QUIZ_TEST_MIGRATION` to its relative path under `supabase/migrations/` (or comma-separated paths in application order); the isolated API, concurrency, browser and load checks apply it only to their disposable copies.
 
-The browser check uses the published website and redirects requests within its isolated browser contexts to the disposable Supabase backend. It requires a headless Chromium debugging endpoint on port 9226. It verifies the smartphone flow, offline/reload reconnect, Excel upload, all twelve rounds, long options, presentation sizing, the final, a real Excel download and reopening its five worksheets, reset and natural timer expiry. Its report is `qa/browser-functional-report.json`. Screenshots and private downloaded workbooks are ignored by Git.
+The browser check starts a fresh local server for the current working tree and redirects Supabase requests within its isolated browser contexts to the disposable backend. It imports the supplied demo workbook by default; an optional workbook path can be passed after --. It requires a headless Chromium debugging endpoint on port 9226. It verifies the smartphone flow, closed registration, offline/reload reconnect, Excel upload, all twelve rounds and the additive tiebreaker, presentation sizing, both ranking views, reset and natural timer expiry. It downloads and reopens all five Excel sheets, comparing cumulative team points, exact averages and each player's separate tiebreaker points with the backend. Its report is `qa/browser-functional-report.json`. Screenshots and downloaded workbooks are ignored by Git.
 
 `npm.cmd run test:presentation:browser` checks the local presentation in an isolated browser context using the same debugging endpoint. It verifies all thirteen rounds, complete prompts and options, maximum-length imported text, every explanation and estimate page, and resizing across eight viewport sizes. It also checks projector ranking frames for page overflow. Results are saved in `qa/presentation-fit-report.json`.
 
@@ -177,7 +178,7 @@ For 200 simulated players with a separate report (preserving earlier results):
 npm.cmd run test:supabase:load -- 200 qa/supabase-200-load-report.json
 ```
 
-This copies the current RPCs into temporary isolated tables/functions on the same project, simulates roughly one status check every 1.5 seconds per phone, connects two Realtime screens, and sends simultaneous answers, corrections and estimates. It uses a reusable HTTPS connection pool from one test machine. Temporary objects are removed afterwards, and fingerprints verify that real questions, participants, answers, host sessions and live state stayed unchanged. Results are saved in `qa/supabase-nano-load-report.json`. Response targets in that report are test criteria, not a hosting guarantee; mobile networks and a full-event endurance test are outside this benchmark.
+This copies current RPC code and table structure into a temporary schema on the same project and seeds the repository's demo questions with synthetic players. It simulates roughly one status check every 1.5 seconds per phone, connects two Realtime screens, and sends simultaneous answers, corrections and estimates. It uses a reusable HTTPS connection pool from one test machine. Temporary objects are removed afterwards, and fingerprints verify that real questions, participants, answers, host sessions and live state stayed unchanged. Results are saved in `qa/supabase-nano-load-report.json`. Response targets in that report are test criteria, not a hosting guarantee; mobile networks and a full-event endurance test are outside this benchmark.
 
 `scripts/browser-check.mjs` is the original standalone-local browser check; use it only with `QUIZ_BACKEND=local` and set its test URL and password. It resets that local quiz. Screenshots from both checks are in `qa/screenshots/`.
 

@@ -1,0 +1,82 @@
+{
+  "testedAt": "2026-12-15T21:24:01.689Z",
+  "result": "COMPLETED_WITH_DOCUMENTED_LIMITATION",
+  "unitTests": {
+    "passed": 69,
+    "failed": 0
+  },
+  "syntax": "PASS",
+  "build": "PASS",
+  "localLoad": {
+    "testedAt": "2026-12-15T18:50:09.292Z",
+    "environment": "local Node.js server / loopback",
+    "concurrentLiveConnections": 300,
+    "concurrentAnswerRequests": 300,
+    "connectionRetries": 67,
+    "registeredPlayers": 300,
+    "acceptedAnswers": 300,
+    "realtimeQuestionAndRevealDeliveredTo": 300,
+    "answerBatchMs": 700,
+    "requestP95Ms": 641,
+    "result": "PASS",
+    "limitation": "This validates the local transport, not a future Supabase/Netlify deployment or the event Wi-Fi."
+  },
+  "presentation": {
+    "result": "PASS",
+    "layoutCases": 458,
+    "liveCases": 78,
+    "resizeChecks": 3,
+    "viewportCount": 8,
+    "rankingScenarios": 23,
+    "questionAndTemplateTextMatch": true
+  },
+  "supabaseBrowser": {
+    "result": "PASS",
+    "testedAt": "2026-12-15T18:57:03.015Z",
+    "frontend": "http://127.0.0.1:56123",
+    "backend": "Disposable Supabase copy",
+    "cases": [
+      "Three current views, host login, QR, Excel import and persistent running order",
+      "Mobile registration, team correction and live team counts",
+      "Answer correction, saved-answer reconnect after offline/reload, admin lock and reveal",
+      "All twelve rounds, estimates, long answer options, average ranking and all-player additive tiebreaker",
+      "Admin Excel download: five sheets, all answer rows, cumulative team averages and separate tiebreaker points match the backend",
+      "Admin reset, automatic return to registration and natural timer expiry",
+      "Backend unavailable on first load: offline screen, automatic reconnect and preserved input"
+    ],
+    "productionQuizUnchanged": true,
+    "temporaryObjectsRemoved": true,
+    "noBrowserErrors": true
+  },
+  "supabaseFunctional": {
+    "result": "PASS",
+    "testedAt": "2026-12-15T18:51:32.916Z",
+    "backend": "Supabase Data API; isolated clone of installed functions and uploaded questions",
+    "cases": [
+      "Host password, protected operations and logout",
+      "All configured teams, idempotent registration, same-name recovery, reconnect and team correction",
+      "Uploaded bank imports atomically and preserves participants",
+      "Per-question time, closed registration, existing-player rejoin, answer revisions and hidden solutions",
+      "Estimates: distance, equal-distance ties, skipped ranks, fifth-place ties and corrections",
+      "All twelve rounds, MC scoring, repeat reveal, team totals and averages",
+      "Tiebreaker includes all registered players and adds to cumulative scores",
+      "Consistent export includes identity, team, final answers, points, ranks and timestamps",
+      "Reset preserves bank and durations, revokes identities; database deadline rejects late answers"
+    ],
+    "productionQuizUnchanged": true,
+    "temporaryObjectsRemoved": true
+  },
+  "blocker": "Supabase Management API rejects the configured token with HTTP 401: Invalid access token.",
+  "testFixturePolicy": "Current helper copies structure and RPC code only; repository demo questions, artificial players and random test password.",
+  "productionDeployment": false,
+  "preview": "http://127.0.0.1:3000/presentation",
+  "closedAt": "2026-12-15T21:31:11.903Z",
+  "userAcceptedSupabaseLimitation": true,
+  "deferred": [
+    "Fresh isolated tiebreaker/migration repeat",
+    "Fresh isolated registration, ninth-team, concurrency, question editing, import and presentation-ranking API repeats",
+    "Fresh Supabase load benchmark",
+    "Remove remaining interrupted disposable schemas and verify production fingerprints"
+  ],
+  "remainingTestCopyCleanup": "Deferred: invalid Supabase Management API token; user requested closure with documented limitation."
+}
