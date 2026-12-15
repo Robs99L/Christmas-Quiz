@@ -22,18 +22,20 @@
     "productionQuizUnchanged": true,
     "temporaryObjectsRemoved": true
   },
-  "productionRule": "Legacy rule still requires two teams sharing first place and restricts participants to their members.",
+  "productionRule": "All preregistered players may play the final after question twelve, with shared or unique first place.",
   "productionPreflight": {
     "phase": "lobby",
     "questionNumber": 0,
     "registeredPlayers": 0,
     "savedAnswers": 0
   },
-  "productionUpdated": false,
-  "pendingMigrations": [
+  "productionUpdated": true,
+  "pendingMigrations": [],
+  "initialAttempt": "Functional cases reached cleanup; final read-only production fingerprint request failed with ECONNRESET. No test schemas remained. The successful retry verifies production unchanged.",
+  "appliedMigrations": [
     "supabase/migrations/202612150001_all_player_tiebreaker.sql",
     "supabase/migrations/202612150002_registration_before_start.sql",
     "supabase/migrations/202612150003_pa_group_functions_team.sql"
   ],
-  "initialAttempt": "Functional cases reached cleanup; final read-only production fingerprint request failed with ECONNRESET. No test schemas remained. The successful retry verifies production unchanged."
+  "productionDeploymentReport": "qa/tiebreaker-production-deployment-report.json"
 }

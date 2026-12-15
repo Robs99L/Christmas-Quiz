@@ -961,5 +961,44 @@
     "Tied-score case submits all 24 answers sequentially; parallel writes are tested separately.",
     "Load simulator retries failed state refreshes without prematurely remembering the control revision.",
     "Optional QUIZ_TEST_HTTP_CONNECTIONS controls only the simulator pool; constrained runs explicitly disclose client queueing."
-  ]
+  ],
+  "approvedProductionDeployment": {
+    "date": "2026-12-16",
+    "report": "qa/tiebreaker-production-deployment-report.json",
+    "result": "PASS",
+    "verifiedRules": {
+      "phase": "lobby",
+      "teamCount": 9,
+      "answerCount": 0,
+      "playerCount": 0,
+      "questionNumber": 0,
+      "ninthTeamPresent": true,
+      "allPlayersEligible": true,
+      "cumulativeTeamAverage": true,
+      "additiveEstimatePoints": true,
+      "noFirstPlaceTieRequired": true,
+      "privateScoringNotPublic": true,
+      "rpcPermissionsPreserved": true,
+      "registrationClosesAtStart": true,
+      "allRegisteredPlayersMayStart": true
+    },
+    "publicApi": {
+      "result": "PASS",
+      "httpStatus": 200,
+      "phase": "lobby",
+      "questionNumber": 0,
+      "teamCount": 9,
+      "playerCount": 0,
+      "eligibleCount": 0,
+      "ninthTeamPresent": true
+    },
+    "preservedData": {
+      "sessionAndTimer": true,
+      "questions": true,
+      "playerIdentities": true,
+      "answersAndRevisions": true,
+      "hostSessions": true,
+      "checkedWithinTransaction": true
+    }
+  }
 }

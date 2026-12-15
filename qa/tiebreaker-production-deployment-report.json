@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-16",
+  "startedAt": "2026-12-15T23:28:08.562Z",
+  "project": "nnndfatuvmramzueexof",
+  "userAuthorized": true,
+  "migrations": [
+    "supabase/migrations/202612150001_all_player_tiebreaker.sql",
+    "supabase/migrations/202612150002_registration_before_start.sql",
+    "supabase/migrations/202612150003_pa_group_functions_team.sql"
+  ],
+  "result": "PASS",
+  "migrationSha256": [
+    {
+      "file": "supabase/migrations/202612150001_all_player_tiebreaker.sql",
+      "sha256": "7497125afc9e83287f51288292de9dbf0b0f9d98af84c7c7d9775dc3938308b5"
+    },
+    {
+      "file": "supabase/migrations/202612150002_registration_before_start.sql",
+      "sha256": "19643304c35b80a9ce35ffb9363c434aa25b4414e905b141b0d843a6ba541bc5"
+    },
+    {
+      "file": "supabase/migrations/202612150003_pa_group_functions_team.sql",
+      "sha256": "2920be5195c54f35d01e8530f0127726af6b0e6da5e4433f848ac1723770381f"
+    }
+  ],
+  "before": {
+    "phase": "lobby",
+    "question_number": 0,
+    "players": 0,
+    "answers": 0
+  },
+  "mutationRequestStartedAt": "2026-12-15T23:28:09.130Z",
+  "verification": {
+    "phase": "lobby",
+    "teamCount": 9,
+    "answerCount": 0,
+    "playerCount": 0,
+    "questionNumber": 0,
+    "ninthTeamPresent": true,
+    "allPlayersEligible": true,
+    "cumulativeTeamAverage": true,
+    "additiveEstimatePoints": true,
+    "noFirstPlaceTieRequired": true,
+    "privateScoringNotPublic": true,
+    "rpcPermissionsPreserved": true,
+    "registrationClosesAtStart": true,
+    "allRegisteredPlayersMayStart": true
+  },
+  "productionUpdated": true,
+  "preservedData": {
+    "sessionAndTimer": true,
+    "questions": true,
+    "playerIdentities": true,
+    "answersAndRevisions": true,
+    "hostSessions": true,
+    "checkedWithinTransaction": true
+  },
+  "finishedAt": "2026-12-15T23:28:09.310Z",
+  "publicApiVerification": {
+    "result": "PASS",
+    "httpStatus": 200,
+    "phase": "lobby",
+    "questionNumber": 0,
+    "teamCount": 9,
+    "playerCount": 0,
+    "eligibleCount": 0,
+    "ninthTeamPresent": true
+  }
+}
