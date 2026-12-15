@@ -4,7 +4,7 @@ import { writeFile } from 'node:fs/promises';
 import { createSupabaseTestCopy } from './supabase-test-copy.mjs';
 import { query } from './supabase-management.mjs';
 
-process.env.QUIZ_TEST_MIGRATION='supabase/migrations/202612140004_presentation_rankings.sql';
+process.env.QUIZ_TEST_MIGRATION='supabase/migrations/202612150001_all_player_tiebreaker.sql,supabase/migrations/202612150002_registration_before_start.sql';
 const copy=await createSupabaseTestCopy();
 const action=(name,payload={},status)=>copy.rpc('admin_action',{p_admin_token:copy.token,p_action:name,p_payload:payload},status);
 const select=view=>action('presentation-ranking',{view});
@@ -22,12 +22,12 @@ try{
   const final=await action('tiebreaker');
   assert.deepEqual(final.regularRankings,{teams:regular.teams,topPlayers:regular.topPlayers,playerCount:regular.playerCount});
   await action('presentation-ranking',{view:'regular'},409);
-  await join('Late player',teams[0]);
+  await copy.rpc('join',{p_name:'Late player',p_team:teams[0],p_join_token:randomBytes(32).toString('hex')},409);await join('Ada',teams[0]);
   for(let i=0;i<2;i++)await copy.rpc('answer',{p_player_id:players[i].id,p_player_token:players[i].token,p_question_id:final.question.id,p_value:final.question.correctAnswer+i,p_expected_revision:0});
   await action('lock');await action('presentation-ranking',{view:'regular'},409);await action('reveal');const before=await action('ranking');
   const switched=await select('regular');
   assert.deepEqual(switched.tiebreakerResults,before.tiebreakerResults);assert.deepEqual(switched.players,before.players);
-  assert.deepEqual(switched.regularRankings,final.regularRankings);assert.equal(switched.playerCount,3);assert.equal(switched.regularRankings.playerCount,2);
+  assert.deepEqual(switched.regularRankings,final.regularRankings);assert.equal(switched.playerCount,2);assert.equal(switched.regularRankings.playerCount,2);
   for(const key of ['phase','questionNumber','deadline','answerCount','eligibleCount','teams','finalists','questions','answers'])assert.deepEqual(switched[key],before[key],key);
   const screens=await Promise.all([copy.rpc('state'),copy.rpc('state')]);assert(screens.every(s=>s.presentationRanking==='regular'));
   assert(screens[0].controlRevision>before.controlRevision);
@@ -37,7 +37,7 @@ try{
   assert.equal((await select('tiebreaker')).presentationRanking,'tiebreaker');
   assert.deepEqual((await copy.rpc('state')).tiebreakerResults,before.tiebreakerResults);
   cases.push('Only authenticated hosts can switch the two rankings after reveal; all screens and reloads read the shared selection.');
-  cases.push('The regular ranking freezes before the tiebreaker and excludes later registrations; final scores, questions, answers and deadlines remain unchanged.');
+  cases.push('The regular ranking freezes before the tiebreaker and remains unchanged during rejoining; final scores, questions, answers and deadlines remain unchanged.');
   const reset=await action('reset',{confirm:'RESET'});assert.equal(reset.presentationRanking,'tiebreaker');assert.equal(reset.regularRankings,null);
   cases.push('Reset clears the frozen ranking and restores the default tiebreaker view.');
 }catch(error){failure=error;}finally{await copy.cleanup();}

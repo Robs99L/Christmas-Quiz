@@ -106,21 +106,19 @@ try {
   cases.push('multiple-choice correct and incorrect answers are scored without manual review');
   for (let i = 5; i <= 12; i++) { await action('next'); await action('lock'); await action('reveal'); }
   await action('ranking');
-  await action('tiebreaker', {}, 409);
-  // Owned QA session: make Polarix's three-player average equal Procurement's 5.
-  await query("update quiz_private.players set points=4 where id='" + players[TEAMS.length].id + "'::uuid;");
+  const preFinal = await admin();
   await action('tiebreaker');
-  assert.deepEqual(new Set((await admin()).finalists), new Set([players[0].id, players[TEAMS.length].id, retry.id, players[1].id]));
+  assert.deepEqual(new Set((await admin()).finalists), new Set(preFinal.players.map(player=>player.id)));
   const final = config.questions[12];
-  await answer(players[2], final.id, final.correctAnswer, 403);
+  await answer(players[2], final.id, final.correctAnswer + 3);
   await answer(players[0], final.id, final.correctAnswer - 2);
   await answer(players[1], final.id, final.correctAnswer + 2);
   await action('lock'); await action('reveal'); await action('ranking');
   assert.equal((await me(players[0])).result.rank, 1);
   assert.equal((await me(players[1])).result.rank, 1);
-  assert.equal((await me(players[0])).points, 11);
-  assert.equal((await me(players[1])).points, 5);
-  cases.push('all 12 questions; all tied leading-team members qualify; other teams excluded; tied finalists share rank; regular points unchanged');
+  assert.equal((await me(players[0])).points, preFinal.players.find(player=>player.id===players[0].id).points+5);
+  assert.equal((await me(players[1])).points, preFinal.players.find(player=>player.id===players[1].id).points+5);
+  cases.push('all 12 questions; all registered players qualify; equal estimates share rank; final points add to regular points');
   await action('reset', { confirm: 'RESET' });
   touched = false; ownedSession = (await state()).sessionId;
   await me(players[0], 401);

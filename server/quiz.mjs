@@ -3,7 +3,6 @@ import { isDeepStrictEqual } from 'node:util';
 import { TEAMS, publicQuestion } from './questions.mjs';
 import { createRanking, createTiebreakerRanking, scoreQuestion } from './scoring.mjs';
 import { validateQuestionBank, validateQuestion } from '../public/question-validation.js';
-import { teamFinalists } from '../public/team-finalists.js';
 
 export class QuizError extends Error {
   constructor(message, status = 400) { super(message); this.status = status; }
@@ -18,6 +17,16 @@ export class Quiz {
     this.state = saved || freshState();
     this.onChange = onChange;
     this.now = now;
+    // Recover the twelve-question baseline when restoring older saved finals.
+    if (this.state.currentIndex === 12 && !this.state.regularRankings) {
+      const scores = {};
+      for (const q of this.config.questions.slice(0, 12)) {
+        if (!this.state.revealed.includes(q.id)) continue;
+        for (const row of scoreQuestion(q, this.state.answers[q.id] || [])) scores[row.playerId] = (scores[row.playerId] || 0) + row.points;
+      }
+      const ranking = createRanking(this.state.players, scores, TEAMS);
+      this.state.regularRankings = { teams: ranking.teams, topPlayers: ranking.players.slice(0, 10), playerCount: this.state.players.length };
+    }
     this.recalculate();
   }
   get question() { return this.config.questions[this.state.currentIndex] || null; }
@@ -32,6 +41,7 @@ export class Quiz {
       for (const row of results) this.scores[row.playerId] = (this.scores[row.playerId] || 0) + row.points;
     }
     this.ranking = createRanking(this.state.players, this.scores, TEAMS);
+    if (this.state.currentIndex === 12) this.state.finalists = this.state.players.map(player => player.id);
   }
   expire() {
     if (this.state.phase === 'question' && this.state.deadline <= this.now()) {
@@ -52,6 +62,7 @@ export class Quiz {
       this.changed();
       return { id: existing.id, token, sessionId: this.state.sessionId };
     }
+    if (this.state.phase !== 'lobby' || this.state.currentIndex !== -1) throw new QuizError('New registrations are closed. Only players registered before the quiz started can reconnect with the same full name and team.', 409);
     const player = { id: randomUUID(), name, team, tokenHash: tokenHash(token), joinedAt: this.now() };
     this.state.players.push(player); this.changed();
     return { id: player.id, token, sessionId: this.state.sessionId };
@@ -102,7 +113,6 @@ export class Quiz {
     if (existing && existing.value === value) return { ...existing, revision: existing.revision || 1 };
     const q = this.question;
     if (!q || q.id !== questionId || this.state.phase !== 'question') throw new QuizError('Answers for this question are already locked.', 409);
-    if (q.type === 'tiebreaker' && !this.state.finalists.includes(player.id)) throw new QuizError('This round is for selected finalists only.', 403);
     if (q.type === 'multiple-choice' && (!Number.isInteger(value) || value < 0 || value >= q.options.length)) throw new QuizError('Please choose a valid answer.');
     if (['number', 'tiebreaker'].includes(q.type) && (typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > Number.MAX_SAFE_INTEGER)) throw new QuizError('Please enter a valid number.');
     if (q.type === 'text') {
@@ -160,8 +170,8 @@ export class Quiz {
       this.state.phase = 'ranking';
     } else if (action === 'tiebreaker') {
       if (currentIndex !== 11 || !this.state.revealed.includes(this.question.id) || !['reveal', 'ranking'].includes(phase)) throw new QuizError('The tiebreaker is available after revealing question 12.', 409);
-      const finalists = teamFinalists(this.ranking).players.map(player => player.id);
-      if (!finalists.length) throw new QuizError('The tiebreaker requires at least two teams sharing first place.', 409);
+      const finalists = this.state.players.map(player => player.id);
+      if (!finalists.length) throw new QuizError('The tiebreaker requires at least one registered player.', 409);
       this.state.regularRankings = structuredClone({ teams: this.ranking.teams, topPlayers: this.ranking.players.slice(0, 10), playerCount: this.state.players.length });
       this.start(12, finalists); return;
     } else if (action === 'presentation-ranking') {
@@ -201,14 +211,14 @@ export class Quiz {
       question: publicQuestion(q, revealed), questionNumber: this.state.currentIndex + 1,
       regularQuestionCount: 12, deadline: this.state.deadline, serverTime: this.now(),
       playerCount: this.state.players.length, answerCount: q ? (this.state.answers[q.id] || []).length : 0,
-      eligibleCount: q?.type === 'tiebreaker' ? this.state.finalists.length : this.state.players.length,
+      eligibleCount: this.state.players.length,
       teams: this.ranking.teams, topPlayers: this.ranking.players.slice(0, 10),
       presentationRanking: this.state.presentationRanking || 'tiebreaker', regularRankings: this.state.regularRankings || null,
       correctCount: revealed ? results.filter(r => r.correct || r.points > 0).length : null,
       estimateResults: revealed && ['number', 'tiebreaker'].includes(q.type)
         ? results.slice(0, 10).map(r => ({ ...r, name: this.state.players.find(p => p.id === r.playerId)?.name, team: this.state.players.find(p => p.id === r.playerId)?.team, submittedAt: undefined })) : [],
       tiebreakerResults: revealed && q.type === 'tiebreaker'
-        ? createTiebreakerRanking(this.state.players.filter(player => this.state.finalists.includes(player.id)), results, TEAMS) : null,
+        ? createTiebreakerRanking(this.state.players, results, TEAMS) : null,
       qrUrl: this.state.qrDataUrl ? `/api/qr?v=${createHash('sha256').update(this.state.qrDataUrl).digest('hex').slice(0, 12)}` : null, playerUrl: this.state.playerUrl,
     };
   }
@@ -236,7 +246,7 @@ export class Quiz {
       id: player.id, name: player.name, team: player.team, points: this.scores[player.id] || 0,
       rank: this.ranking.players.find(p => p.id === player.id)?.rank,
       questionId: q?.id || null,
-      eligible: q?.type !== 'tiebreaker' || this.state.finalists.includes(player.id),
+      eligible: true,
       answer: answer ? { value: answer.value, submittedAt: answer.submittedAt, revision: answer.revision || 1 } : null,
       result: q ? this.results[q.id]?.find(r => r.playerId === player.id) || null : null,
     };

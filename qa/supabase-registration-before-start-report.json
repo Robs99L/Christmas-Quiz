@@ -1,0 +1,12 @@
+{
+  "result": "PASS",
+  "testedAt": "2026-12-15T10:15:44.881Z",
+  "cases": [
+    "New registrations and a different team are rejected from question 1 through the final, including open, locked, revealed and ranking phases.",
+    "Normalized name/team recovery and original-token retries preserve IDs, points, saved answers, counts, deadlines and both access tokens.",
+    "Reset invalidates old identities and reopens registration; name and team validation remain enforced.",
+    "Concurrent registration and start serialize on the settings lock; subsequent new participants are rejected."
+  ],
+  "productionQuizUnchanged": true,
+  "temporaryObjectsRemoved": true
+}

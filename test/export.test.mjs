@@ -60,8 +60,8 @@ test('Excel round-trip preserves answer history, manual corrections, ties, ident
   assert.deepEqual(quiz.state, before);
   assert(!/tokenHash|password|adminToken/.test(JSON.stringify(data)));
   assert.equal(data.answers.length, 26);
-  assert.equal(data.players.find(p => p.id === players[0].id).points, 48);
-  assert.equal(data.players.find(p => p.id === players[1].id).points, 20);
+  assert.equal(data.players.find(p => p.id === players[0].id).points, 53);
+  assert.equal(data.players.find(p => p.id === players[1].id).points, 25);
   const workbook = createResultsWorkbook(data, ExcelJS.Workbook);
   const buffer = await workbook.xlsx.writeBuffer();
   const loaded = new ExcelJS.Workbook();
@@ -88,17 +88,18 @@ test('Excel round-trip preserves answer history, manual corrections, ties, ident
     assert.equal(estimate('Points'), 5); assert.equal(estimate('Correct?'), '');
     const final = details(sheet, player.id, 'q13');
     assert.equal(final('Status'), 'Final ranking'); assert.equal(final('Estimate / final rank'), 1);
-    assert.equal(final('Points'), 0);
+    assert.equal(final('Points'), 5);
   }
   assert.equal(details(sheet, players[2].id, 'q01')('Status'), 'No answer');
-  assert.equal(details(sheet, players[2].id, 'q13')('Status'), 'Not eligible');
+  assert.equal(details(sheet, players[2].id, 'q13')('Status'), 'No answer');
   assert.equal(details(sheet, players[0].id, 'q01')('Submitted at (UTC)').toISOString(), new Date(now()).toISOString());
   const teamSheet = loaded.getWorksheet('Teams');
-  assert.equal(cell(teamSheet, teamSheet.getRow(2), 'Average points').value, 34);
-  assert.equal(cell(teamSheet, teamSheet.getRow(2), 'Total points').value, 68);
+  assert.equal(cell(teamSheet, teamSheet.getRow(2), 'Average points').value, 39);
+  assert.equal(cell(teamSheet, teamSheet.getRow(2), 'Total points').value, 78);
   const playerSheet = loaded.getWorksheet('Players');
-  assert.equal(cell(playerSheet, playerSheet.getRow(2), 'Total points').value, 48);
+  assert.equal(cell(playerSheet, playerSheet.getRow(2), 'Total points').value, 53);
   assert.equal(cell(playerSheet, playerSheet.getRow(2), 'Q04 points').value, 5);
+  assert.equal(cell(playerSheet, playerSheet.getRow(2), 'Tiebreaker points').value, 5);
   assert.equal(cell(playerSheet, playerSheet.getRow(4), 'Player').value, '=1+1');
   assert.equal(cell(playerSheet, playerSheet.getRow(4), 'Player').type, ExcelJS.ValueType.String);
   assert.equal(loaded.getWorksheet('Questions').rowCount, 14);

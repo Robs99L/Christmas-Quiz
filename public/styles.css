@@ -865,7 +865,7 @@ h1, h2, h3 { letter-spacing: -.025em; }
 .tiebreaker-team-panel, .tiebreaker-player-panel { min-width: 0; }
 .tiebreaker-team-panel .panel-heading, .tiebreaker-player-panel .panel-heading { padding-block: 16px 12px; }
 .tiebreaker-team-panel .panel-heading h2, .tiebreaker-player-panel .panel-heading h2 { font-size: clamp(20px, 2vw, 28px); }
-.tiebreaker-team-row, .tiebreaker-labels { display: grid; grid-template-columns: minmax(3rem, max-content) minmax(0, 1fr) minmax(84px, .25fr); gap: 12px; }
+.tiebreaker-team-row, .tiebreaker-labels { display: grid; grid-template-columns: minmax(3rem, max-content) minmax(0, 1fr) repeat(2, minmax(84px, .25fr)); gap: 12px; }
 .tiebreaker-labels { margin-inline: 26px; padding-bottom: 10px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 700; }
 .tiebreaker-labels > span:first-child { grid-column: span 2; }
 .tiebreaker-labels > span:not(:first-child) { text-align: center; }
@@ -874,9 +874,9 @@ h1, h2, h3 { letter-spacing: -.025em; }
 .tiebreaker-team-row .rank-number { font-size: 26px; white-space: nowrap; }
 .tiebreaker-team-row .team-name > strong { font-size: 19px; }
 .tiebreaker-team-row .team-name > small { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
-.tiebreaker-team-row .team-score { min-width: 0; padding: 6px; text-align: center; border-radius: 8px; overflow-wrap: anywhere; }
+.tiebreaker-team-row .team-score { white-space: nowrap; min-width: 0; padding: 6px; text-align: center; border-radius: 8px; overflow-wrap: anywhere; }
 .tiebreaker-team-row .team-score > strong { font-size: 30px; }
-.tiebreaker-total { color: var(--accent); background: #ffc54718; box-shadow: inset 0 0 0 1px #ffc54740; }
+.tiebreaker-average { color: var(--accent); background: #ffc54718; box-shadow: inset 0 0 0 1px #ffc54740; }
 
 .tiebreaker-team-panel .panel-note { margin: 0; padding-block: 12px; font-size: 11px; }
 .tiebreaker-player-list { padding-bottom: 8px; }
@@ -897,10 +897,10 @@ h1, h2, h3 { letter-spacing: -.025em; }
   .tiebreaker-team-panel .panel-heading, .tiebreaker-player-panel .panel-heading { padding-inline: 16px; }
   .tiebreaker-labels { margin-inline: 16px; font-size: 10px; }
   .tiebreaker-team-list { padding-inline: 16px; }
-  .tiebreaker-team-row, .tiebreaker-labels { grid-template-columns: 28px minmax(0, 1fr) 54px; gap: 8px; }
+  .tiebreaker-team-row, .tiebreaker-labels { grid-template-columns: 28px minmax(0, 1fr) repeat(2, 52px); gap: 8px; }
   .tiebreaker-team-row .rank-number { font-size: 20px; }
   .tiebreaker-team-row .team-name > strong { font-size: 14px; }
-  .tiebreaker-team-row .team-score > strong { font-size: 23px; }
+  .tiebreaker-team-row .team-score > strong { font-size: 20px; }
   .tiebreaker-team-row .team-name > small { font-size: 10px; }
   .tiebreaker-player-list .player-row { margin-inline: 16px; gap: 8px; }
   .tiebreaker-player-list .rank-number { min-width: 28px; font-size: 20px; }
@@ -931,13 +931,13 @@ html:has(.view-presentation .tiebreaker-results--presentation),
 .view-presentation .tiebreaker-results--presentation .tiebreaker-labels { flex-shrink: 0; margin-inline: clamp(14px, 1.5vw, 26px); padding-bottom: 8px; font-size: clamp(10px, 1.2dvh, 13px); }
 .view-presentation .tiebreaker-results--presentation .tiebreaker-team-list { flex: 1; display: grid; grid-template-rows: repeat(var(--tiebreaker-team-count), minmax(0, 1fr)); min-height: 0; max-height: none; padding: 0 clamp(14px, 1.5vw, 26px) 6px; overflow: visible; }
 .view-presentation .tiebreaker-results--presentation .tiebreaker-team-row,
-.view-presentation .tiebreaker-results--presentation .tiebreaker-labels { grid-template-columns: minmax(2rem, max-content) minmax(0, 1fr) clamp(62px, 6vw, 112px); gap: clamp(8px, 1vw, 16px); }
+.view-presentation .tiebreaker-results--presentation .tiebreaker-labels { grid-template-columns: minmax(2rem, max-content) minmax(0, 1fr) repeat(2, clamp(68px, 6vw, 100px)); gap: clamp(8px, 1vw, 16px); }
 .view-presentation .tiebreaker-results--presentation .tiebreaker-team-row { min-height: 0; padding-block: 0; }
 .view-presentation .tiebreaker-results--presentation .tiebreaker-team-row .rank-number { font-size: clamp(20px, 3dvh, 34px); color: var(--accent); }
 .view-presentation .tiebreaker-results--presentation .team-name > strong { font-size: clamp(14px, min(1.55vw, 2.6dvh), 28px); line-height: 1.2; }
 .view-presentation .tiebreaker-results--presentation .team-name > small { font-size: clamp(9px, 1.15dvh, 13px); margin-top: 2px; line-height: 1.25; }
-.view-presentation .tiebreaker-results--presentation .team-score { padding: 3px 6px; }
-.view-presentation .tiebreaker-results--presentation .team-score > strong { font-size: clamp(23px, 3.5dvh, 38px); }
+.view-presentation .tiebreaker-results--presentation .team-score { padding: 3px; }
+.view-presentation .tiebreaker-results--presentation .team-score > strong { font-size: clamp(18px, min(2.2vw, 3dvh), 30px); }
 .view-presentation .tiebreaker-results--presentation .panel-note { flex-shrink: 0; font-size: clamp(9px, 1.1dvh, 12px); line-height: 1.4; padding: 8px clamp(14px, 1.5vw, 26px); }
 .view-presentation .tiebreaker-results--presentation .tiebreaker-player-list { display: flex; flex: 1; min-height: 0; max-height: none; padding-bottom: 8px; overflow: visible; }
 .view-presentation .tiebreaker-results--presentation .tiebreaker-player-page { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-rows: repeat(var(--tiebreaker-player-page-size, 5), minmax(0, 1fr)); }
@@ -970,7 +970,7 @@ html:has(.view-presentation .tiebreaker-results--presentation),
   .view-presentation .tiebreaker-results--presentation .tiebreaker-team-list { padding-inline: 8px; }
   .view-presentation .tiebreaker-results--presentation .tiebreaker-labels { margin-inline: 8px; font-size: 9px; }
   .view-presentation .tiebreaker-results--presentation .tiebreaker-team-row,
-  .view-presentation .tiebreaker-results--presentation .tiebreaker-labels { grid-template-columns: minmax(20px, max-content) minmax(0, 1fr) 38px; gap: 5px; }
+  .view-presentation .tiebreaker-results--presentation .tiebreaker-labels { grid-template-columns: minmax(20px, max-content) minmax(0, 1fr) repeat(2, 50px); gap: 5px; }
   .view-presentation .tiebreaker-results--presentation .tiebreaker-team-row .rank-number { font-size: 16px; }
   .view-presentation .tiebreaker-results--presentation .team-name > strong { font-size: 11px; }
   .view-presentation .tiebreaker-results--presentation .team-name > small { font-size: 9px; }
@@ -993,6 +993,16 @@ html:has(.view-presentation .tiebreaker-results--presentation),
   .view-presentation .tiebreaker-results--presentation .tiebreaker-correct-answer { padding: 8px 10px; }
   .view-presentation .tiebreaker-results--presentation .tiebreaker-correct-answer > .eyebrow { font-size: 9px; letter-spacing: .1em; }
   .view-presentation .tiebreaker-results--presentation .tiebreaker-correct-answer > strong { font-size: 24px; }
+}
+/* Eight teams need the full width on phones; projector layouts stay in two columns. */
+@media (max-width: 600px) {
+  html:has(.view-presentation .tiebreaker-results--presentation),
+  .view-presentation:has(.tiebreaker-results--presentation) { height: auto; min-height: 100dvh; overflow: auto; }
+  .view-presentation #app:has(.tiebreaker-results--presentation) { height: auto; min-height: 100dvh; }
+  .view-presentation .tiebreaker-results--presentation { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .view-presentation .tiebreaker-results--presentation .tiebreaker-team-list { flex: none; grid-template-rows: none; grid-auto-rows: minmax(60px, auto); }
+  .view-presentation .tiebreaker-results--presentation .tiebreaker-player-list { flex: none; }
+  .view-presentation .tiebreaker-results--presentation .tiebreaker-player-page { grid-template-rows: repeat(var(--tiebreaker-player-page-size, 3), minmax(90px, auto)); }
 }
 .question-stage { position: relative; isolation: isolate; background: linear-gradient(135deg, #26315be6, #131a3ce8); border-color: #b2bde34a; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 18px 48px #00000030, inset 0 1px 0 #ffffff0a; }
 .question-stage::before { content: '?'; position: absolute; top: 76px; right: 18px; z-index: -1; color: #ffc54708; font-family: Arial, sans-serif; font-size: clamp(150px, 17vw, 250px); font-weight: 700; line-height: 1; pointer-events: none; }

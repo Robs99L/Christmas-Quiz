@@ -51,7 +51,6 @@ export function createResultsWorkbook(data, Workbook) {
   const questions = [...data.questions].sort((a, b) => a.position - b.position);
   const regular = questions.filter(q => q.type !== 'tiebreaker');
   const final = questions.find(q => q.type === 'tiebreaker');
-  const finalists = new Set(data.finalists);
   const answers = new Map(data.answers.map(a => [`${a.playerId}:${a.questionId}`, a]));
   const answersByPlayer = new Map(data.players.map(p => [p.id, data.answers.filter(a => a.playerId === p.id)]));
   const scoredIds = new Set(regular.filter(q => q.revealed).map(q => q.id));
@@ -69,8 +68,8 @@ export function createResultsWorkbook(data, Workbook) {
     { item: 'Scores', value: 'Only revealed questions award points. Awaiting reveal means an answer has not yet been scored.' },
     { item: 'Team ranking', value: 'Ranked by average points across all registered team members, including those with no answers. Equal averages share a rank.' },
     { item: 'Estimates', value: 'Ranked by absolute difference. Equal differences share a rank; subsequent positions are skipped. Ranks 1–5 award 5–1 points.' },
-    { item: 'Tiebreaker', value: 'Separate final ranking for selected finalists. Tiebreaker results do not add to regular player or team points.' },
-    { item: 'Missing answers', value: 'Answers contains one row per registered player and question. Not asked, Not eligible and No answer are identified separately.' },
+    { item: 'Tiebreaker', value: 'All registered players can take part. Tiebreaker points add to total player and team points; the final team ranking uses average total points from all 13 questions. Equal averages share a place.' },
+    { item: 'Missing answers', value: 'Answers contains one row per registered player and question. Not asked and No answer are identified separately.' },
     { item: 'Manual review', value: 'Marked correct / Marked incorrect records the host decision. Automatic uses the correct answer and accepted alternatives.' },
     { item: 'Time zone', value: 'All timestamps use UTC.' },
   ]);
@@ -85,7 +84,7 @@ export function createResultsWorkbook(data, Workbook) {
     ['points', 'Total points', 16, '0'], ['submitted', 'Regular answers submitted', 22],
     ['correct', 'Correct MC / text answers', 22], ['estimatePoints', 'Estimate points', 18, '0'],
     ...regular.map(q => [q.id, `Q${String(q.position).padStart(2, '0')} points`, 14, '0']),
-    ['finalist', 'Finalist', 12], ['finalRank', 'Tiebreaker rank', 18],
+    ['finalPoints', 'Tiebreaker points', 18, '0'], ['finalRank', 'Tiebreaker rank', 18],
     ['finalDifference', 'Tiebreaker difference', 22], ['joinedAt', 'Joined at (UTC)', 25, timestampFormat], ['id', 'Player ID', 40],
   ], data.players.map(player => {
     const rows = answersByPlayer.get(player.id);
@@ -96,7 +95,7 @@ export function createResultsWorkbook(data, Workbook) {
       correct: rows.filter(a => scoredIds.has(a.questionId) && a.correct === true).length,
       estimatePoints: rows.filter(a => estimateIds.has(a.questionId)).reduce((total, a) => total + Number(a.points), 0),
       ...Object.fromEntries(regular.map(q => [q.id, q.revealed ? Number(answers.get(`${player.id}:${q.id}`)?.points ?? 0) : null])),
-      finalist: finalists.has(player.id) ? 'Yes' : 'No',
+      finalPoints: final?.revealed ? Number(finalAnswer?.points ?? 0) : null,
       finalRank: final?.revealed ? numeric(finalAnswer?.rank) : null,
       finalDifference: final?.revealed ? numeric(finalAnswer?.difference) : null,
       joinedAt: date(player.joinedAt),
@@ -106,9 +105,8 @@ export function createResultsWorkbook(data, Workbook) {
   const detailRows = data.players.flatMap(player => questions.map(q => {
     const answer = answers.get(`${player.id}:${q.id}`);
     const asked = q.position <= data.questionNumber;
-    const eligible = q.type !== 'tiebreaker' || finalists.has(player.id);
-    const scored = q.revealed && eligible;
-    const status = !asked ? 'Not asked' : !eligible ? 'Not eligible' : !answer ? 'No answer'
+    const scored = q.revealed;
+    const status = !asked ? 'Not asked' : !answer ? 'No answer'
       : !q.revealed ? 'Awaiting reveal' : q.type === 'tiebreaker' ? 'Final ranking'
         : estimate(q) ? 'Estimate ranked' : answer.correct ? 'Correct' : 'Incorrect';
     return {

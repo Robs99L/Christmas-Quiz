@@ -32,14 +32,14 @@ test('Estimate corrections change final distance and points; the database deadli
  const exported=quiz.exportSnapshot();assert.equal(exported.answers.length,2);const final=exported.answers.find(a=>a.playerId===player.id);assert.equal(final.value,44640);assert.equal(final.submittedAt,2000);
 });
 
-test('Tiebreaker corrections preserve eligibility and regular scores, and use the final saved estimate',()=>{
+test('Tiebreaker corrections allow every player and add to total scores, and use the final saved estimate',()=>{
  const {quiz,player}=fixture();quiz.join('Ben',TEAMS[1]);const id=quiz.join('Cleo',TEAMS[2]);const other=quiz.authenticate(id.id,id.token);
  for(let i=0;i<12;i++){quiz.control('next');if(i===0){quiz.submit(player,quiz.question.id,quiz.question.correctAnswer);const ben=quiz.state.players.find(p=>p.name==='Ben');quiz.submit(ben,quiz.question.id,quiz.question.correctAnswer);}quiz.control('lock');quiz.control('reveal');}
  quiz.control('tiebreaker');
  quiz.submit(player,'q13',1,0);quiz.submit(player,'q13',384400,1);
- assert.throws(()=>quiz.submit(other,'q13',384400,0),e=>e.status===403);
+ quiz.submit(other,'q13',384400,0);
  quiz.control('lock');assert.throws(()=>quiz.submit(player,'q13',384399,2),/locked/);
- quiz.control('reveal');assert.equal(quiz.me(player).result.rank,1);assert.equal(quiz.me(player).result.difference,0);assert.equal(quiz.me(player).points,3);
+ quiz.control('reveal');assert.equal(quiz.me(player).result.rank,1);assert.equal(quiz.me(player).result.difference,0);assert.equal(quiz.me(player).points,8);
 });
 
 test('HTTP corrections use the current revision and preserve one answer and its final scored value',async()=>{

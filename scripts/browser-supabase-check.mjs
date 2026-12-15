@@ -123,16 +123,15 @@ try {
   await admin.shot('admin-multiple-choice-reveal');
   for(let i=5;i<=12;i++){await control('next');await control('lock');await control('reveal');}
   await control('ranking');await presentation.wait('!!document.querySelector(".presentation-rankings")');await presentation.shot('supabase-ranking');
-  await admin.wait('!!document.querySelector(".finalist-list")');
-  await admin.evaluate('document.querySelectorAll(".finalist-list input").forEach(i=>{i.checked='+JSON.stringify([identity.id,bob.id])+'.includes(i.value);})');
+  await admin.wait('!!document.querySelector("[data-action=start-tiebreaker]:not(:disabled)")');
   await click(admin,'[data-action="start-tiebreaker"]');
   await mobile.wait('document.querySelector(".badge")?.textContent==="Tiebreaker" && !!document.querySelector("#player-answer")');
   await setField(mobile,'#player-answer','384400');await click(mobile,'#answer-form button');await mobile.wait('!!document.querySelector(".answer-saved")');
   await control('lock');await control('reveal');
-  await mobile.wait('document.querySelector(".personal-result strong")?.textContent==="Final rank 1"');
-  assert.equal(await mobile.evaluate('document.querySelector(".profile-points strong").textContent'),'11');
+  await mobile.wait('document.querySelector(".personal-result strong")?.textContent==="+5 points for you"');
+  assert.equal(await mobile.evaluate('document.querySelector(".profile-points strong").textContent'),'16');
   await control('ranking');
-  await presentation.wait('!!document.querySelector(".final-summary")');await presentation.shot('supabase-final-ranking');
+  await presentation.wait('!!document.querySelector(".tiebreaker-results")');await presentation.shot('supabase-final-ranking');
   assert.deepEqual(errors,[],'Browser exceptions');
   assert.ok(realtimeSessions.size>=2,'Realtime subscription did not succeed for admin and presentation');
   const report={result:'PASS',backend:'Supabase',browser:version.Browser,testedAt:new Date().toISOString(),realtimeSubscriptions:realtimeSessions.size,cases:['three URLs connected to Supabase','mobile registration','presentation live team counts','player polling without per-player WebSockets','offline and reload restore identity and saved answer','multiple-choice and estimate scoring','multiple-choice answers without manual review','all 12 questions and selected-player tiebreaker','shared ranking and final winner','lobby fits 1366x768 and 1440x900','no JavaScript exceptions']};

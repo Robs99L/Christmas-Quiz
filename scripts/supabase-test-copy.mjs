@@ -7,8 +7,9 @@ import { loadEnvironment, projectConfig, query, sqlLiteral } from './supabase-ma
 export async function applyCandidateMigration(schema, prefix) {
   if (!process.env.QUIZ_TEST_MIGRATION) return;
   assert(/^quiz_bench_[a-f0-9]{12}$/.test(schema) && prefix === schema + '_');
-  assert(/^supabase\/migrations\/\d+_[a-z_]+\.sql$/.test(process.env.QUIZ_TEST_MIGRATION), 'Use a workspace migration for isolated QA.');
-  const sql = (await readFile(process.env.QUIZ_TEST_MIGRATION, 'utf8')).replaceAll('quiz_private.', schema + '.').replaceAll('public.quiz_', 'public.' + prefix);
+  const migrations = process.env.QUIZ_TEST_MIGRATION.split(',');
+  assert(migrations.every(path => /^supabase\/migrations\/\d+_[a-z_]+\.sql$/.test(path)), 'Use workspace migrations for isolated QA.');
+  const sql = (await Promise.all(migrations.map(path => readFile(path, 'utf8')))).join('\n').replaceAll('quiz_private.', schema + '.').replaceAll('public.quiz_', 'public.' + prefix);
   await query(`begin;\n${sql}\ncommit;`);
 }
 

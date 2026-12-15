@@ -39,7 +39,7 @@ test('Sustainability preserves team changes and identity, contributes to average
   assert.deepEqual(new Set(quiz.state.finalists), new Set([member.id, waiting.id, rival.id, rivalWaiting.id]));
   quiz.submit(player, quiz.question.id, quiz.question.correctAnswer);
   quiz.control('lock'); quiz.control('reveal');
-  assert.equal(quiz.me(player).points, 3);
+  assert.equal(quiz.me(player).points, 8);
 
   const workbook = createResultsWorkbook(quiz.exportSnapshot(), ExcelJS.Workbook);
   const loaded = new ExcelJS.Workbook();
@@ -48,8 +48,8 @@ test('Sustainability preserves team changes and identity, contributes to average
   const exported = rows.find(row => row[2] === 'Sustainability');
   assert.equal(rows.length, 8);
   assert.equal(exported[3], 2);
-  assert.equal(exported[4], 1.5);
-  assert.equal(exported[5], 3);
+  assert.equal(exported[4], 4);
+  assert.equal(exported[5], 8);
 });
 
 test('HTTP registration and team corrections accept Sustainability and continue rejecting invalid teams', async () => {

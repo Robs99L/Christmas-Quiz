@@ -26,7 +26,7 @@ test('The host switches separate presentation rankings without changing the fina
   quiz.control('presentation-ranking',{view:'regular'});
   assert.deepEqual(quiz.state,{...before,presentationRanking:'regular'});
   const regular = presentationView({state:quiz.snapshot(),connected:true});
-  assert.match(regular,/Final regular quiz ranking/); assert.match(regular,/Final team standings/); assert.match(regular,/Final player standings/);
+  assert.match(regular,/Standings after 12 questions/); assert.match(regular,/Final team standings/); assert.match(regular,/Final player standings/);
   assert(!regular.includes('Tiebreaker team standings'));assert(!regular.includes('Overall quiz winner'));
   assert.match(playerView({state:quiz.snapshot(),me:quiz.me(quiz.state.players[0]),connected:true}),/Overall quiz winner/);
   const restored = new Quiz(quiz.config,structuredClone(quiz.state));
@@ -37,14 +37,14 @@ test('The host switches separate presentation rankings without changing the fina
   assert.deepEqual(quiz.snapshot().tiebreakerResults,results);
 });
 
-test('The regular ranking is frozen before the final and survives late registration and reset', () => {
+test('The regular ranking is frozen before the final and survives rejoining and reset', () => {
   const quiz = new Quiz(structuredClone(config));completeRegular(quiz);
   const before=quiz.snapshot();quiz.control('tiebreaker');
   const expected={teams:before.teams,topPlayers:before.topPlayers,playerCount:before.playerCount};
   assert.deepEqual(quiz.snapshot().regularRankings,expected);
-  quiz.join('Late player',TEAMS[0]);quiz.control('lock');quiz.control('reveal');
+  assert.throws(()=>quiz.join('Late player',TEAMS[0]),e=>e.status===409);quiz.join('Ada',TEAMS[0]);quiz.control('lock');quiz.control('reveal');
   quiz.control('presentation-ranking',{view:'regular'});
-  assert.equal(quiz.snapshot().playerCount,3);assert.deepEqual(quiz.snapshot().regularRankings,expected);
+  assert.equal(quiz.snapshot().playerCount,2);assert.deepEqual(quiz.snapshot().regularRankings,expected);
   assert.match(presentationView({state:quiz.snapshot(),connected:true}),/2 players/);
   quiz.control('reset',{confirm:'RESET'});
   assert.equal(quiz.snapshot().regularRankings,null);assert.equal(quiz.snapshot().presentationRanking,'tiebreaker');

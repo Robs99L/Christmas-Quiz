@@ -53,16 +53,14 @@ test('HTTP API enforces admin/password, private responses, deadlines, persistenc
     assert.equal((await call('/api/me', undefined, playerHeaders)).response.status, 200);
     assert.equal((await call('/api/answer', { questionId: 'q01', value: 1 }, recoveredHeaders)).response.status, 200);
     const late = await call('/api/join', { name: 'Late player', team: 'Polarix' });
-    assert.equal(late.response.status, 201);
-    const lateHeaders = { 'X-Player-Id': late.value.id, 'X-Player-Token': late.value.token };
-    assert.equal((await call('/api/me', undefined, lateHeaders)).value.points, 0);
-    assert.equal((await call('/api/state')).value.playerCount, 2);
-    assert.equal((await call('/api/answer', { questionId: 'q01', value: 0 }, lateHeaders)).response.status, 200);
+    assert.equal(late.response.status, 409);
+    assert.match(late.value.error, /registrations are closed/);
+    assert.equal((await call('/api/state')).value.playerCount, 1);
     await call('/api/admin/action', { action: 'lock' }, { Cookie: cookie });
     const lockedJoin = await call('/api/join', { name: 'Late locked player', team: 'Polarix' });
-    assert.equal(lockedJoin.response.status, 201);
-    const lockedHeaders = { 'X-Player-Id': lockedJoin.value.id, 'X-Player-Token': lockedJoin.value.token };
-    assert.equal((await call('/api/answer', { questionId: 'q01', value: 1 }, lockedHeaders)).response.status, 409);
+    assert.equal(lockedJoin.response.status, 409);
+    const lockedRecovery = await call('/api/join', { name: '<script>ADA</script>', team: 'Polarix' });
+    assert.equal(lockedRecovery.value.id, identity.id);
     assert.equal((await call('/api/answer', { questionId: 'q01', value: 0 }, playerHeaders)).response.status, 409);
     await call('/api/admin/action', { action: 'reveal' }, { Cookie: cookie });
     assert.equal((await call('/api/me', undefined, playerHeaders)).value.points, 3);
@@ -73,8 +71,8 @@ test('HTTP API enforces admin/password, private responses, deadlines, persistenc
     app = await createQuizServer({ password: 'test-password', dataDir: directory }); base = await listen();
     assert.equal((await call('/api/me', undefined, playerHeaders)).value.points, 3);
     assert.equal((await call('/api/admin/state', undefined, { Cookie: cookie })).response.status, 401);
-    assert.equal((await call('/api/me', undefined, lateHeaders)).value.name, 'Late player');
-    assert.equal((await call('/api/me', undefined, lateHeaders)).value.answer.value, 0);
+    assert.equal((await call('/api/join', { name: 'Late after reload', team: 'Polarix' })).response.status, 409);
+    assert.equal((await call('/api/state')).value.playerCount, 1);
     assert.equal((await call('/api/me', undefined, recoveredHeaders)).value.points, 3);
   } finally { if (reader) await reader.cancel(); await app.close(); await rm(directory, { recursive: true, force: true }); }
 });

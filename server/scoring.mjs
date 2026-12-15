@@ -15,8 +15,7 @@ export function rankEstimates(answers, target) {
 }
 
 export function scoreQuestion(question, answers) {
-  if (question.type === 'tiebreaker') return rankEstimates(answers, question.correctAnswer).map(a => ({ ...a, points: 0 }));
-  if (question.type === 'number') return rankEstimates(answers, question.correctAnswer);
+  if (['number', 'tiebreaker'].includes(question.type)) return rankEstimates(answers, question.correctAnswer);
   return answers.map(answer => {
     const correct = question.type === 'multiple-choice'
       ? answer.value === question.correctAnswer
@@ -34,29 +33,32 @@ export function createRanking(players, scores, teams) {
     const members = playerRows.filter(p => p.team === name);
     const total = members.reduce((sum, p) => sum + p.points, 0);
     return { name, count: members.length, total, average: members.length ? total / members.length : 0 };
-  }).sort((a, b) => (b.average - a.average) || teams.indexOf(a.name) - teams.indexOf(b.name));
-  teamRows.forEach((t, i) => { if (i === 0 || t.average !== teamRows[i - 1].average) rank = i + 1; t.rank = rank; });
+  }).sort((a, b) => Number(b.count > 0) - Number(a.count > 0) || (b.average - a.average) || teams.indexOf(a.name) - teams.indexOf(b.name));
+  teamRows.forEach((t, i) => {
+    if (!t.count) { t.rank = null; return; }
+    if (i === 0 || t.average !== teamRows[i - 1].average) rank = i + 1;
+    t.rank = rank;
+  });
   return { players: playerRows, teams: teamRows };
 }
 
-// The final has its own points and team ranking; regular quiz scores stay separate.
-export function createTiebreakerRanking(finalists, results, teams) {
-  const members = new Map(finalists.map(player => [player.id, player]));
+// Round-only detail; the overall ranking includes these points with all other rounds.
+export function createTiebreakerRanking(participants, results, teams) {
+  const members = new Map(participants.map(player => [player.id, player]));
   const players = results.filter(row => members.has(row.playerId)).map(row => ({
     playerId: row.playerId, name: members.get(row.playerId).name, team: members.get(row.playerId).team,
     value: row.value, difference: row.difference, rank: row.rank, points: Math.max(0, 6 - row.rank),
   })).sort((a, b) => a.rank - b.rank || a.playerId.localeCompare(b.playerId));
   const teamRows = teams.flatMap(name => {
-    const count = finalists.filter(player => player.team === name).length;
+    const count = participants.filter(player => player.team === name).length;
     if (!count) return [];
     const answers = players.filter(player => player.team === name);
     const total = answers.reduce((sum, player) => sum + player.points, 0);
     return [{ name, count, answerCount: answers.length, total, average: total / count, rank: null }];
-  }).sort((a, b) => Number(b.answerCount > 0) - Number(a.answerCount > 0) || b.total - a.total || teams.indexOf(a.name) - teams.indexOf(b.name));
+  }).sort((a, b) => b.average - a.average || teams.indexOf(a.name) - teams.indexOf(b.name));
   let rank = 0;
   teamRows.forEach((team, index) => {
-    if (!team.answerCount) return;
-    if (index === 0 || team.total !== teamRows[index - 1].total) rank = index + 1;
+    if (index === 0 || team.average !== teamRows[index - 1].average) rank = index + 1;
     team.rank = rank;
   });
   return { teams: teamRows, players };

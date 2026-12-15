@@ -14,14 +14,23 @@ test('Estimates rank by distance, share ties, skip occupied positions, include r
   assert.deepEqual(results.map(r => r.rank), [1, 1, 3, 3, 5, 5, 7]);
   assert.deepEqual(results.map(r => r.points), [5, 5, 3, 3, 1, 1, 0]);
 });
-test('Tiebreaker ranks estimates but never changes regular points', () => {
-  assert.deepEqual(scoreQuestion({ type: 'tiebreaker', correctAnswer: 100 }, [{ playerId: 'a', value: 100 }, { playerId: 'b', value: 102 }]).map(a => [a.rank, a.points]), [[1, 0], [2, 0]]);
+test('Tiebreaker awards the same estimate points as every number question', () => {
+  assert.deepEqual(scoreQuestion({ type: 'tiebreaker', correctAnswer: 100 }, [{ playerId: 'a', value: 100 }, { playerId: 'b', value: 102 }]).map(a => [a.rank, a.points]), [[1, 5], [2, 4]]);
 });
 test('Team ranking uses all registered members, not only answering members', () => {
   const ranking = createRanking([{ id: 'a', name: 'A', team: TEAMS[0] }, { id: 'b', name: 'B', team: TEAMS[0] }, { id: 'c', name: 'C', team: TEAMS[1] }], { a: 5, c: 3 }, TEAMS);
   assert.equal(ranking.teams[0].name, TEAMS[1]);
   assert.equal(ranking.teams.find(t => t.name === TEAMS[0]).average, 2.5);
   assert.equal(ranking.teams.find(t => t.name === TEAMS[0]).total, 5);
+});
+
+test('Unrounded averages determine ranks; equal averages share places, empty teams have none', () => {
+  const players = [{id:'a',name:'A',team:TEAMS[0]},{id:'b',name:'B',team:TEAMS[1]},{id:'c',name:'C',team:TEAMS[2]}];
+  const ranking = createRanking(players,{a:1.001,b:1,c:1},TEAMS);
+  assert.deepEqual(ranking.teams.slice(0,3).map(t=>t.rank),[1,2,2]);
+  assert(ranking.teams.slice(3).every(t=>t.rank===null));
+  const shared = createRanking(players,{a:5,b:5,c:3},TEAMS);
+  assert.deepEqual(shared.teams.slice(0,3).map(t=>t.rank),[1,1,3]);
 });
 test('Question bank requires 12 questions plus a final; public question conceals solutions', async () => {
   const config = await loadQuestions('questions.json');
