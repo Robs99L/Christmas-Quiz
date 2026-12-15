@@ -4,7 +4,7 @@ import { writeFile } from 'node:fs/promises';
 import { createSupabaseTestCopy } from './supabase-test-copy.mjs';
 import { query } from './supabase-management.mjs';
 
-process.env.QUIZ_TEST_MIGRATION='supabase/migrations/202612150001_all_player_tiebreaker.sql,supabase/migrations/202612150002_registration_before_start.sql';
+process.env.QUIZ_TEST_MIGRATION='supabase/migrations/202612150001_all_player_tiebreaker.sql,supabase/migrations/202612150002_registration_before_start.sql,supabase/migrations/202612150003_pa_group_functions_team.sql';
 const copy=await createSupabaseTestCopy();
 const action=(name,payload={},status)=>copy.rpc('admin_action',{p_admin_token:copy.token,p_action:name,p_payload:payload},status);
 const select=view=>action('presentation-ranking',{view});

@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { createSupabaseTestCopy } from './supabase-test-copy.mjs';
 
-process.env.QUIZ_TEST_MIGRATION = 'supabase/migrations/202612150001_all_player_tiebreaker.sql,supabase/migrations/202612150002_registration_before_start.sql';
+process.env.QUIZ_TEST_MIGRATION = 'supabase/migrations/202612150001_all_player_tiebreaker.sql,supabase/migrations/202612150002_registration_before_start.sql,supabase/migrations/202612150003_pa_group_functions_team.sql';
 const copy = await createSupabaseTestCopy(), cases = [];
 const action = (name,payload={}) => copy.rpc('admin_action',{p_admin_token:copy.token,p_action:name,p_payload:payload});
 const join = (name,team,status,token=randomBytes(32).toString('hex')) => copy.rpc('join',{p_name:name,p_team:team,p_join_token:token},status);

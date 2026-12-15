@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { loadEnvironment, projectConfig, query, sqlLiteral } from './supabase-management.mjs';
+import { applyCandidateMigration } from './supabase-test-copy.mjs';
 
 loadEnvironment();
 const { url, key } = projectConfig();
@@ -53,13 +54,15 @@ try {
     end;
     $clone$;
     insert into ${schema}.settings(id) values(true);
-    insert into ${schema}.questions select id,position,body,false from quiz_private.questions;
+    insert into ${schema}.questions(id,position,body,revealed)
+      select q->>'id',position::integer,q,false from jsonb_array_elements(${sqlLiteral(JSON.stringify(config.questions))}::jsonb) with ordinality as rows(q,position);
     insert into ${schema}.players(name,team,token_hash,points)
       values('Import QA','Polarix',${schema}.hash('isolated-player-token'),9);
     insert into ${schema}.admin_sessions(token_hash,expires_at) values(${schema}.hash(${sqlLiteral(token)}),clock_timestamp()+interval '1 hour');
     insert into public.${prefix}live(id) values(true);
     notify pgrst,'reload schema';
     commit;`);
+  await applyCandidateMigration(schema, prefix);
   // PostgREST reloads its schema asynchronously.
   for (let attempt = 0; ; attempt++) {
     try { await rpc('admin_state', { p_admin_token: token }); break; }

@@ -26,6 +26,7 @@
     "test:supabase:browser:isolated": "node --use-system-ca scripts/browser-functional-isolated.mjs",
     "test:supabase:tiebreaker": "node --use-system-ca scripts/supabase-all-player-tiebreaker-isolated.mjs",
     "test:supabase:registration": "node --use-system-ca scripts/supabase-registration-before-start-isolated.mjs",
+    "test:supabase:teams": "node --use-system-ca scripts/supabase-teams-isolated.mjs",
     "test:supabase:late-join": "node --use-system-ca scripts/supabase-late-join-isolated.mjs"
   },
   "dependencies": {

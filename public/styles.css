@@ -840,6 +840,7 @@ h1, h2, h3 { letter-spacing: -.025em; }
 .team-5 { background: #73bfcc; }
 .team-6 { background: #c7c17d; }
 .team-7 { background: #9fc983; }
+.team-8 { background: #e3b2dd; }
 .avatar { color: var(--navy); font-weight: 700; }
 .welcome-panel { background: #02052e70; border-color: #ffc54740; }
 .welcome-heading h1, .welcome-heading h1 em { color: white; }
@@ -998,7 +999,7 @@ html:has(.view-presentation .tiebreaker-results--presentation),
   .view-presentation .tiebreaker-results--presentation .tiebreaker-correct-answer > .eyebrow { font-size: 9px; letter-spacing: .1em; }
   .view-presentation .tiebreaker-results--presentation .tiebreaker-correct-answer > strong { font-size: 24px; }
 }
-/* Eight teams need the full width on phones; projector layouts stay in two columns. */
+/* Team standings use the full width on phones; projector layouts stay in two columns. */
 @media (max-width: 600px) {
   html:has(.view-presentation .tiebreaker-results--presentation),
   .view-presentation:has(.tiebreaker-results--presentation) { height: auto; min-height: 100dvh; overflow: auto; }
@@ -1155,10 +1156,10 @@ html:has(.view-presentation .presentation-question-layout),
 /* Both presentation rankings show ten people in one projector frame. */
 @media (min-width: 801px) {
   .view-presentation .tiebreaker-results--presentation .tiebreaker-team-list { container-type: size; }
-  .view-presentation .tiebreaker-results--presentation .tiebreaker-total { padding-block: 3px; }
-  .view-presentation .tiebreaker-results--presentation .tiebreaker-total > strong { font-size: clamp(11px, 5cqh, 26px); }
-  .view-presentation .tiebreaker-results--presentation .tiebreaker-average > strong { font-size: clamp(14px, 7cqh, 30px); }
-  .view-presentation .tiebreaker-results--presentation .tiebreaker-round-points { font-size: clamp(8px, 2.7cqh, 12px); }
+  .view-presentation .tiebreaker-results--presentation .tiebreaker-total { padding-block: 1.5px; }
+  .view-presentation .tiebreaker-results--presentation .tiebreaker-total > strong { font-size: clamp(10px, calc(100cqh / var(--tiebreaker-team-count) * .4), 26px); line-height: 1.15; }
+  .view-presentation .tiebreaker-results--presentation .tiebreaker-average > strong { font-size: clamp(14px, calc(100cqh / var(--tiebreaker-team-count) * .56), 30px); }
+  .view-presentation .tiebreaker-results--presentation .tiebreaker-round-points { font-size: clamp(8px, calc(100cqh / var(--tiebreaker-team-count) * .216), 12px); }
   .view-presentation #app:has(.presentation-rankings, .tiebreaker-results--presentation) .site-header { min-height: 0; padding-block: 44px 8px; }
   .view-presentation #app:has(.tiebreaker-results--presentation) .site-header { flex-wrap: nowrap; }
   .view-presentation #app:has(.presentation-rankings, .tiebreaker-results--presentation) .presentation-join-code { width: clamp(56px, 10dvh, 108px); height: clamp(56px, 10dvh, 108px); }
@@ -1200,4 +1201,6 @@ html:has(.view-presentation .presentation-question-layout),
   .view-presentation .tiebreaker-results--presentation .panel-heading h2 { font-size: 17px; }
   .view-presentation .tiebreaker-results--presentation .tiebreaker-labels { padding-bottom: 4px; }
   .view-presentation .tiebreaker-results--presentation .panel-note { padding-block: 4px; }
+  .view-presentation .tiebreaker-results--presentation .team-name > strong { font-size: 12px; line-height: 1.15; }
+  .view-presentation .tiebreaker-results--presentation .team-name > small { font-size: 8px; line-height: 1.2; margin-top: 1px; }
 }

@@ -8,7 +8,7 @@
     "Presentation and admin reloads retain the shared selection.",
     "New registrations are rejected; rejoining preserves the frozen regular standings.",
     "All quiz state except the display selection stays unchanged.",
-    "All eight teams show cumulative total and average points; projector lists fit without scrolling and phones use a stacked layout.",
+    "All nine teams show cumulative total and average points; projector lists fit without scrolling and phones use a stacked layout.",
     "Both rankings include ten people; the final shows tiebreaker guesses while the regular view shows frozen cumulative player points.",
     "Ten long names fit together in the regular projector view; all 100 tied participants retain their tiebreaker results and points.",
     "Every team separately shows its tiebreaker points beneath its cumulative total, including zero points; both scores match the backend after reload and fit their rows, also with 100 tied answers."
@@ -18,16 +18,16 @@
       "width": 1920,
       "height": 1080,
       "view": "regular",
-      "teamCount": 8,
+      "teamCount": 9,
       "minRankGap": 23.65625,
       "horizontalOverflow": false,
-      "regularPlayerCount": "10 players · 8 teams"
+      "regularPlayerCount": "10 players · 9 teams"
     },
     {
       "width": 1920,
       "height": 1080,
       "view": "tiebreaker",
-      "teamCount": 8,
+      "teamCount": 9,
       "minRankGap": 16,
       "horizontalOverflow": false,
       "regularPlayerCount": null,
@@ -45,16 +45,16 @@
       "width": 1440,
       "height": 900,
       "view": "regular",
-      "teamCount": 8,
+      "teamCount": 9,
       "minRankGap": 27.09375,
       "horizontalOverflow": false,
-      "regularPlayerCount": "10 players · 8 teams"
+      "regularPlayerCount": "10 players · 9 teams"
     },
     {
       "width": 1440,
       "height": 900,
       "view": "tiebreaker",
-      "teamCount": 8,
+      "teamCount": 9,
       "minRankGap": 16.140625,
       "horizontalOverflow": false,
       "regularPlayerCount": null,
@@ -72,16 +72,16 @@
       "width": 1366,
       "height": 768,
       "view": "regular",
-      "teamCount": 8,
+      "teamCount": 9,
       "minRankGap": 31.546875,
       "horizontalOverflow": false,
-      "regularPlayerCount": "10 players · 8 teams"
+      "regularPlayerCount": "10 players · 9 teams"
     },
     {
       "width": 1366,
       "height": 768,
       "view": "tiebreaker",
-      "teamCount": 8,
+      "teamCount": 9,
       "minRankGap": 19.84375,
       "horizontalOverflow": false,
       "regularPlayerCount": null,
@@ -99,16 +99,16 @@
       "width": 1024,
       "height": 768,
       "view": "regular",
-      "teamCount": 8,
+      "teamCount": 9,
       "minRankGap": 28.125,
       "horizontalOverflow": false,
-      "regularPlayerCount": "10 players · 8 teams"
+      "regularPlayerCount": "10 players · 9 teams"
     },
     {
       "width": 1024,
       "height": 768,
       "view": "tiebreaker",
-      "teamCount": 8,
+      "teamCount": 9,
       "minRankGap": 16.421875,
       "horizontalOverflow": false,
       "regularPlayerCount": null,
@@ -126,16 +126,16 @@
       "width": 800,
       "height": 900,
       "view": "regular",
-      "teamCount": 8,
+      "teamCount": 9,
       "minRankGap": 10.3125,
       "horizontalOverflow": false,
-      "regularPlayerCount": "10 players · 8 teams"
+      "regularPlayerCount": "10 players · 9 teams"
     },
     {
       "width": 800,
       "height": 900,
       "view": "tiebreaker",
-      "teamCount": 8,
+      "teamCount": 9,
       "minRankGap": 7.078125,
       "horizontalOverflow": false,
       "regularPlayerCount": null,
@@ -153,16 +153,16 @@
       "width": 390,
       "height": 844,
       "view": "regular",
-      "teamCount": 8,
+      "teamCount": 9,
       "minRankGap": 10.3125,
       "horizontalOverflow": false,
-      "regularPlayerCount": "10 players · 8 teams"
+      "regularPlayerCount": "10 players · 9 teams"
     },
     {
       "width": 390,
       "height": 844,
       "view": "tiebreaker",
-      "teamCount": 8,
+      "teamCount": 9,
       "minRankGap": 7.078125,
       "horizontalOverflow": false,
       "regularPlayerCount": null,

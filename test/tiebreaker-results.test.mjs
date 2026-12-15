@@ -108,7 +108,7 @@ test('Presentation shows every team, including missing final answers and empty t
   assert.match(html, /No answer/);
   assert(html.includes('Production'));
   assert(!html.includes('999'));
-  assert.match(html, /--tiebreaker-team-count:8;/);
+  assert(html.includes(`--tiebreaker-team-count:${TEAMS.length};`));
   assert.match(html, /No registered players/);
   assert.match(html, /<span class="rank-number">—<\/span>/);
 });

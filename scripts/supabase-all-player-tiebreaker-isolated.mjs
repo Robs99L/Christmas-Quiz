@@ -9,7 +9,7 @@ import { presentationView } from '../public/presentation.js';
 import { createResultsWorkbook } from '../public/export-workbook.js';
 import ExcelJS from 'exceljs';
 
-process.env.QUIZ_TEST_MIGRATION = 'supabase/migrations/202612150001_all_player_tiebreaker.sql,supabase/migrations/202612150002_registration_before_start.sql';
+process.env.QUIZ_TEST_MIGRATION = 'supabase/migrations/202612150001_all_player_tiebreaker.sql,supabase/migrations/202612150002_registration_before_start.sql,supabase/migrations/202612150003_pa_group_functions_team.sql';
 const copy = await createSupabaseTestCopy(), cases = [];
 const action = (name,payload={},status) => copy.rpc('admin_action',{p_admin_token:copy.token,p_action:name,p_payload:payload},status);
 const join = (name,team,status) => copy.rpc('join',{p_name:name,p_team:team,p_join_token:randomBytes(32).toString('hex')},status);
@@ -102,7 +102,10 @@ try {
   const noAnswers=await action('ranking');assert.equal(noAnswers.teams[0].total,3);assert.equal(noAnswers.teams[0].rank,1);
   assert(noAnswers.teams.filter(t=>!t.count).every(t=>t.rank===null));
   cases.push('A single team may start; absent final answers retain regular points and empty teams cannot win.');
-} catch(error) { failure=error; }
+} catch(error) {
+  failure=error;
+  console.log(JSON.stringify({step:'tiebreaker-check-failed',message:error instanceof assert.AssertionError?error.message:'Test request failed.',code:error.cause?.code||error.code||null,at:error.stack?.split('\n').slice(1,7)}));
+}
 finally { await copy.cleanup(); }
 const report={result:failure?'FAIL':'PASS',testedAt:new Date().toISOString(),cases,productionQuizUnchanged:true,temporaryObjectsRemoved:true};
 await writeFile('qa/supabase-tiebreaker-results-report.json',JSON.stringify(report,null,2)+'\n');

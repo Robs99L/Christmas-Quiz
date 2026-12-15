@@ -1,14 +1,14 @@
 {
   "result": "PASS",
-  "testedAt": "2026-12-07T22:25:26.746Z",
-  "frontend": "http://127.0.0.1:60251",
+  "testedAt": "2026-12-15T18:57:03.015Z",
+  "frontend": "http://127.0.0.1:56123",
   "backend": "Disposable Supabase copy",
   "cases": [
-    "Three published views, host login, QR, Excel import and persistent running order",
+    "Three current views, host login, QR, Excel import and persistent running order",
     "Mobile registration, team correction and live team counts",
     "Answer correction, saved-answer reconnect after offline/reload, admin lock and reveal",
-    "All twelve rounds, estimates, long answer options, average ranking and whole-team tiebreaker",
-    "Admin Excel download and reopening all five worksheets with complete answer rows",
+    "All twelve rounds, estimates, long answer options, average ranking and all-player additive tiebreaker",
+    "Admin Excel download: five sheets, all answer rows, cumulative team averages and separate tiebreaker points match the backend",
     "Admin reset, automatic return to registration and natural timer expiry",
     "Backend unavailable on first load: offline screen, automatic reconnect and preserved input"
   ],

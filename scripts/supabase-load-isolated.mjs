@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 import https from 'node:https';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { createClient } from '@supabase/supabase-js';
 import { loadEnvironment, projectConfig, query, sqlLiteral } from './supabase-management.mjs';
 import { applyCandidateMigration } from './supabase-test-copy.mjs';
@@ -21,6 +21,7 @@ const schema = `quiz_bench_${suffix}`, prefix = `${schema}_`, liveTable = `${pre
 assert(/^quiz_bench_[a-f0-9]{12}$/.test(schema));
 const adminToken = randomBytes(32).toString('hex');
 const teams = TEAMS;
+const fixture = JSON.parse(await readFile('questions.json', 'utf8'));
 const metrics = [], errors = [], observers = [], outcomes = [];
 const connections = 600;
 const httpAgent = new https.Agent({ keepAlive: true, maxSockets: connections, maxFreeSockets: connections });
@@ -123,7 +124,9 @@ async function install() {
     $clone$;
     revoke all on all tables in schema ${schema} from public,anon,authenticated;
     insert into ${schema}.settings(id) values(true);
-    insert into ${schema}.questions select id,position,jsonb_set(body,'{durationSeconds}','600'::jsonb),false from quiz_private.questions;
+    insert into ${schema}.questions(id,position,body,revealed)
+      select q->>'id',position::integer,jsonb_set(q,'{durationSeconds}','600'::jsonb),false
+      from jsonb_array_elements(${sqlLiteral(JSON.stringify(fixture.questions))}::jsonb) with ordinality as rows(q,position);
     insert into ${schema}.admin_sessions(token_hash,expires_at) values(${schema}.hash(${sqlLiteral(adminToken)}),clock_timestamp()+interval '1 hour');
     insert into public.${liveTable}(id) values(true);
     alter table public.${liveTable} enable row level security;

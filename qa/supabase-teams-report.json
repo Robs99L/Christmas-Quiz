@@ -1,0 +1,9 @@
+{
+  "result": "PASS",
+  "teamCount": 9,
+  "cases": [
+    "Migration preserves existing participants, answers, scores, question bank, session and final timer; frozen standings gain only the new empty team and repeat migration is idempotent.",
+    "New team supports registration, team correction, reconnect and all-player tiebreaker; missing answers count in averages, cumulative ranking and export agree, and late signup remains closed."
+  ],
+  "productionStatePreserved": true
+}

@@ -5,7 +5,7 @@ import { writeFile } from 'node:fs/promises';
 import { createSupabaseTestCopy } from './supabase-test-copy.mjs';
 import { query, sqlLiteral } from './supabase-management.mjs';
 
-process.env.QUIZ_TEST_MIGRATION ||= 'supabase/migrations/202612150001_all_player_tiebreaker.sql,supabase/migrations/202612150002_registration_before_start.sql';
+process.env.QUIZ_TEST_MIGRATION ||= 'supabase/migrations/202612150001_all_player_tiebreaker.sql,supabase/migrations/202612150002_registration_before_start.sql,supabase/migrations/202612150003_pa_group_functions_team.sql';
 const c = await createSupabaseTestCopy();
 const cases = [], players = [];
 const teams = TEAMS;
@@ -36,15 +36,15 @@ try {
   await c.rpc('change_team',{...playerArgs(players[0]),p_team:teams[0]});
   const allTeams = (await c.rpc('state')).teams;
   assert.deepEqual(new Set(allTeams.map(team=>team.name)),new Set(teams));
-  assert.equal((await me(players[teams.length-1])).team,'Sustainability');
-  await c.rpc('change_team',{...playerArgs(players[0]),p_team:'Sustainability'});
-  assert.equal((await me(players[0])).team,'Sustainability');
-  assert.equal((await c.rpc('state')).teams.find(team=>team.name==='Sustainability').count,2);
+  assert.equal((await me(players[teams.length-1])).team,teams.at(-1));
+  await c.rpc('change_team',{...playerArgs(players[0]),p_team:teams.at(-1)});
+  assert.equal((await me(players[0])).team,teams.at(-1));
+  assert.equal((await c.rpc('state')).teams.find(team=>team.name===teams.at(-1)).count,2);
   await c.rpc('change_team',{...playerArgs(players[0]),p_team:teams[0]});
   const recovered=await c.rpc('join',{p_name:'  FUNCTIONAL   PLAYER 0  ',p_team:teams[0],p_join_token:randomBytes(32).toString('hex')});
   assert.equal(recovered.id,players[0].id);assert.equal((await c.rpc('state')).playerCount,teams.length+2);
   assert.equal((await me(players[0])).id,players[0].id);assert.equal((await me(recovered)).id,players[0].id);
-  passed('Eight teams, idempotent registration, same-name recovery, reconnect and team correction');
+  passed('All configured teams, idempotent registration, same-name recovery, reconnect and team correction');
   const imported=await c.rpc('admin_import_questions',{...adminArgs(),p_config:c.config});
   assert.equal(imported.questions.length,13);assert.equal(imported.playerCount,teams.length+2);
   passed('Uploaded bank imports atomically and preserves participants');
@@ -63,8 +63,10 @@ try {
     if(index===0){
       assert(Math.abs((started.deadline-started.serverTime)/1000-300)<3);
       await c.rpc('admin_set_duration',{...adminArgs(),p_question_id:q.id,p_duration_seconds:10},409);
-      const late=await c.rpc('join',{p_name:'Late join',p_team:teams[teams.length-1],p_join_token:randomBytes(32).toString('hex')});
-      assert.equal((await me(late)).points,0);assert.equal((await me(late)).eligible,true);
+      await c.rpc('join',{p_name:'Late join',p_team:teams.at(-1),p_join_token:randomBytes(32).toString('hex')},409);
+      const rejoined=await c.rpc('join',{p_name:'Functional player 0',p_team:teams[0],p_join_token:players[0].token});
+      assert.equal(rejoined.id,players[0].id);
+      assert.equal((await c.rpc('state')).playerCount,players.length);
       await c.rpc('change_team',{...playerArgs(players[0]),p_team:teams[2]},409);
       await c.rpc('admin_import_questions',{...adminArgs(),p_config:c.config},409);
       await answer(players[0],q,'invalid',0,400);
@@ -84,7 +86,7 @@ try {
       await answer(players[1],q,q.correctAnswer);
       await answer(players[2],q,incorrect);
       for(const p of players.slice(3,teams.length))await answer(p,q,q.correctAnswer);
-      passed('Per-question time, late registration, answer revisions and hidden solutions');
+      passed('Per-question time, closed registration, existing-player rejoin, answer revisions and hidden solutions');
     }else if(q.type==='multiple-choice'){
       await answer(players[0],q,q.correctAnswer);await answer(players[1],q,q.correctAnswer);
     }else if(q.type==='number'){
@@ -129,9 +131,9 @@ try {
   for(const p of finalRanking.players)assert.equal(p.points,preFinal.players.find(before=>before.id===p.id).points+(finalRanking.tiebreakerResults.players.find(answer=>answer.playerId===p.id)?.points||0));
   passed('Tiebreaker includes all registered players and adds to cumulative scores');
   const exported=await c.rpc('admin_export',adminArgs());
-  assert.equal(exported.players.length,teams.length+3);assert.equal(exported.questions.length,13);
+  assert.equal(exported.players.length,players.length);assert.equal(exported.questions.length,13);
   assert.equal(exported.teams.length,teams.length);
-  assert.equal(exported.teams.find(team=>team.name==='Sustainability').total,3);
+  assert.equal(exported.teams.find(team=>team.name===teams.at(-1)).total,3);
   assert(exported.answers.every(a=>Number.isFinite(a.submittedAt)&&a.questionId&&a.playerId&&Number.isFinite(a.points)));
   assert.equal(exported.answers.find(a=>a.playerId===players[0].id&&a.questionId===q01.id).value,q01.correctAnswer);
   assert(!JSON.stringify(exported).includes(players[0].token));
@@ -153,7 +155,7 @@ try {
   passed('Reset preserves bank and durations, revokes identities; database deadline rejects late answers');
 }catch(error){failure=error;}
 finally{await c.cleanup();}
-const report={result:failure?'FAIL':'PASS',testedAt:new Date().toISOString(),backend:'Supabase Data API; isolated clone of installed functions and uploaded questions',cases,productionQuizUnchanged:true,temporaryObjectsRemoved:true};
+const report={result:failure?'FAIL':'PASS',testedAt:new Date().toISOString(),backend:'Supabase Data API; isolated RPC copy with repository demo questions and random test password',cases,productionQuizUnchanged:true,temporaryObjectsRemoved:true};
 if(failure)report.failure=failure instanceof assert.AssertionError?failure.message:'Functional check failed.';
 await writeFile('qa/supabase-functional-report.json',JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify(report));

@@ -6,7 +6,7 @@ import { teamLabel } from '../public/ui.js';
 
 process.env.QUIZ_BACKEND='local';
 const app=await createQuizServer({password:'Presentation-Ranking-Browser-QA',broadcastMs:5});
-for(let i=0;i<10;i++)app.quiz.join(`Presentation participant ${i}`,TEAMS[i%8]);
+for(let i=0;i<10;i++)app.quiz.join(`Presentation participant ${i}`,TEAMS[i%TEAMS.length]);
 const scoringRound=app.quiz.config.questions.findIndex(question=>question.type==='multiple-choice');
 for(let i=0;i<12;i++){app.quiz.control('next');if(i===scoringRound)app.quiz.state.players.filter(player=>TEAMS.slice(0,2).includes(player.team)).forEach(player=>app.quiz.submit(player,app.quiz.question.id,app.quiz.question.correctAnswer));app.quiz.control('lock');app.quiz.control('reveal');}
 app.quiz.control('ranking');
@@ -76,7 +76,7 @@ try{
       for(const screen of screens)await wait(screen,view==='regular'?'!!document.querySelector(".presentation-section-title h1") && document.querySelector(".presentation-section-title h1").textContent === "Standings after 12 questions"':'!!document.querySelector(".overall-winner-name")');
       await wait(admin,`!!document.querySelector('[data-ranking=${view}][aria-pressed=true]:not(:disabled)')`);
       const metrics=await evaluate(screens[0],`(()=>{const panel=document.querySelector(${JSON.stringify(view==='regular'?'.team-ranking':'.tiebreaker-team-panel')});function rects(el){const r=document.createRange();r.selectNodeContents(el);return[...r.getClientRects()];}const gaps=[...panel.querySelectorAll('.team-row')].map(row=>{const a=rects(row.querySelector('.rank-number')),b=rects(row.querySelector('.team-name strong'));return Math.min(...b.map(r=>r.left))-Math.max(...a.map(r=>r.right));});return{teamCount:panel.querySelectorAll('.team-row').length,minRankGap:Math.min(...gaps),horizontalOverflow:document.documentElement.scrollWidth>innerWidth+1,regularPlayerCount:document.querySelector('.presentation-section-title .light-badge')?.textContent||null};})()`);
-      results.push({width,height,view,...metrics});assert.equal(metrics.teamCount,8);assert(metrics.minRankGap>=4);assert(!metrics.horizontalOverflow);if(view==='regular')assert(metrics.regularPlayerCount.startsWith('10 players'));
+      results.push({width,height,view,...metrics});assert.equal(metrics.teamCount,TEAMS.length);assert(metrics.minRankGap>=4);assert(!metrics.horizontalOverflow);if(view==='regular')assert(metrics.regularPlayerCount.startsWith('10 players'));
       const people=await evaluate(screens[0],`[...document.querySelectorAll(${JSON.stringify(view==='regular'?'.presentation-player-list .player-name strong':'.tiebreaker-player-page .player-name strong')})].map(el=>el.textContent)`);
       const expectedPeople=view==='regular'?app.quiz.snapshot().regularRankings.topPlayers:app.quiz.snapshot().tiebreakerResults.players.slice(0,10);
       assert.deepEqual(people,expectedPeople.map(player=>player.name));
@@ -100,7 +100,7 @@ try{
   assert.equal(await evaluate(admin,'document.documentElement.scrollWidth>innerWidth+1'),false);
   const shot=await send(admin,'Page.captureScreenshot',{format:'png',captureBeyondViewport:true});await writeFile('qa/screenshots/presentation-ranking-admin-mobile.png',Buffer.from(shot.data,'base64'));
   app.quiz.control('reset',{confirm:'RESET'});
-  for(let i=0;i<100;i++)app.quiz.join(`Participant ${String(i).padStart(2,'0')} with a very long name`,TEAMS[i%8]);
+  for(let i=0;i<100;i++)app.quiz.join(`Participant ${String(i).padStart(2,'0')} with a very long name`,TEAMS[i%TEAMS.length]);
   for(let i=0;i<12;i++){app.quiz.control('next');app.quiz.control('lock');app.quiz.control('reveal');}
   app.quiz.control('ranking');app.quiz.control('tiebreaker');
   app.quiz.state.players.forEach(player=>app.quiz.submit(player,app.quiz.question.id,app.quiz.question.correctAnswer));
@@ -129,7 +129,7 @@ try{
     if(width===1440){const shot=await send(screens[0],'Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile('qa/screenshots/presentation-top-10-regular.png',Buffer.from(shot.data,'base64'));}
   }
   assert.equal(errors.length,0);
-  const report={result:'PASS',cases:['The host selects tiebreaker time directly; both fields synchronize and persist after reload.','Invalid time prevents starting; Start tiebreaker automatically saves the selected time and uses it for the server deadline.','Reveal answer shows the correct value and unit at the upper right, beside the overall winner.','Real admin clicks switch both open presentation windows.','Presentation and admin reloads retain the shared selection.','New registrations are rejected; rejoining preserves the frozen regular standings.','All quiz state except the display selection stays unchanged.','All eight teams show cumulative total and average points; projector lists fit without scrolling and phones use a stacked layout.','Both rankings include ten people; the final shows tiebreaker guesses while the regular view shows frozen cumulative player points.','Ten long names fit together in the regular projector view; all 100 tied participants retain their tiebreaker results and points.'],results,browserErrors:errors};
+  const report={result:'PASS',cases:['The host selects tiebreaker time directly; both fields synchronize and persist after reload.','Invalid time prevents starting; Start tiebreaker automatically saves the selected time and uses it for the server deadline.','Reveal answer shows the correct value and unit at the upper right, beside the overall winner.','Real admin clicks switch both open presentation windows.','Presentation and admin reloads retain the shared selection.','New registrations are rejected; rejoining preserves the frozen regular standings.','All quiz state except the display selection stays unchanged.','All nine teams show cumulative total and average points; projector lists fit without scrolling and phones use a stacked layout.','Both rankings include ten people; the final shows tiebreaker guesses while the regular view shows frozen cumulative player points.','Ten long names fit together in the regular projector view; all 100 tied participants retain their tiebreaker results and points.'],results,browserErrors:errors};
   report.cases.push('Every team separately shows its tiebreaker points beneath its cumulative total, including zero points; both scores match the backend after reload and fit their rows, also with 100 tied answers.');
   await writeFile('qa/browser-presentation-ranking-report.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({result:report.result,cases:report.cases,layoutScenarios:results.length,browserErrors:errors},null,2));
 }finally{if(browserContextId)await send(null,'Target.disposeBrowserContext',{browserContextId}).catch(()=>{});ws.close();app.server.closeAllConnections();await app.close();}

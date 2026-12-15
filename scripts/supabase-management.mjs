@@ -14,7 +14,7 @@ export async function management(path, { method = 'GET', body } = {}) {
   const { ref } = projectConfig();
   if (!process.env.SUPABASE_ACCESS_TOKEN) throw new Error('Add SUPABASE_ACCESS_TOKEN to .env.local before running setup.');
   const response = await fetch(`https://api.supabase.com/v1/projects/${ref}${path}`, {
-    method, headers: { Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}`, 'Content-Type': 'application/json' },
+    method, headers: { Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}`, 'Content-Type': 'application/json', Connection: 'close' },
     body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(120_000),
   });
   if (!response.ok) {

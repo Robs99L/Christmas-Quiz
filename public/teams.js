@@ -7,4 +7,5 @@ export const TEAMS = Object.freeze([
   'OPS-Operations Efficiency',
   'OPS-IE&P',
   'Sustainability',
+  'PA & Group Functions',
 ]);

@@ -16,14 +16,18 @@ export async function applyCandidateMigration(schema, prefix) {
 export async function createSupabaseTestCopy() {
   loadEnvironment();
   const project = projectConfig();
-  assert(project.key && process.env.QUIZ_ADMIN_PASSWORD, 'Local test credentials are required.');
+  assert(project.key, 'The public Supabase key is required.');
+  // Copy structure and RPC code only. Private questions, participant rows,
+  // answers, host passwords and sessions never become test fixtures.
+  const fixture = JSON.parse(await readFile('questions.json', 'utf8'));
+  const password = randomBytes(24).toString('base64url');
   const schema = 'quiz_bench_' + randomBytes(6).toString('hex'), prefix = schema + '_';
   const token = randomBytes(32).toString('hex');
   const fingerprint = table => `(select md5(coalesce(jsonb_agg(to_jsonb(t) order by to_jsonb(t)::text)::text,'[]')) from ${table} t)`;
   const protectedSql = `select jsonb_build_object('settings',${fingerprint('quiz_private.settings')},'questions',${fingerprint('quiz_private.questions')},'players',${fingerprint('quiz_private.players')},'answers',${fingerprint('quiz_private.answers')},'sessions',${fingerprint('quiz_private.admin_sessions')},'live',${fingerprint('public.quiz_live')}) state`;
   const [before] = await query(protectedSql);
   const context = {
-    ...project, schema, prefix, token, password: process.env.QUIZ_ADMIN_PASSWORD,
+    ...project, schema, prefix, token, password,
     async rpc(name, args = {}, expectedStatus) {
       const response = await fetch(`${project.url}/rest/v1/rpc/${prefix}${name}`, {
         method: 'POST', headers: { apikey: project.key, 'Content-Type': 'application/json' },
@@ -36,7 +40,7 @@ export async function createSupabaseTestCopy() {
       return data;
     },
     async cleanup() {
-      await query(`begin;
+      const cleanupSql = `begin;
         do $drop$ declare f record;
         begin
           for f in select p.oid::regprocedure identity from pg_proc p join pg_namespace n on n.oid=p.pronamespace
@@ -47,7 +51,16 @@ export async function createSupabaseTestCopy() {
         drop table if exists public.${prefix}live;
         drop schema if exists ${schema} cascade;
         notify pgrst,'reload schema';
-        commit;`);
+        commit;`;
+      for (let attempt = 0; ; attempt++) {
+        try { await query(cleanupSql); break; }
+        catch (error) {
+          // Dropping this specific disposable copy is idempotent, so a lost
+          // management response can safely be retried without touching the quiz.
+          if (attempt >= 2 || !['ECONNRESET', 'ETIMEDOUT', 'UND_ERR_SOCKET'].includes(error.cause?.code)) throw error;
+          await new Promise(resolve => setTimeout(resolve, 500));
+        }
+      }
       const [after] = await query(protectedSql);
       assert.deepEqual(after, before, 'Production quiz changed during isolated verification.');
     },
@@ -74,8 +87,10 @@ export async function createSupabaseTestCopy() {
           if f.schema_name='public' then execute format('grant execute on function %s to anon,authenticated',f.identity); end if;
         end loop;
       end; $clone$;
-      insert into ${schema}.settings(id,title,password_hash) select id,title,password_hash from quiz_private.settings where id;
-      insert into ${schema}.questions select id,position,body,false from quiz_private.questions;
+      insert into ${schema}.settings(id,title,password_hash)
+        values(true,${sqlLiteral(fixture.title)},extensions.crypt(${sqlLiteral(password)},extensions.gen_salt('bf',10)));
+      insert into ${schema}.questions(id,position,body,revealed)
+        select q->>'id',position::integer,q,false from jsonb_array_elements(${sqlLiteral(JSON.stringify(fixture.questions))}::jsonb) with ordinality as rows(q,position);
       insert into ${schema}.admin_sessions(token_hash,expires_at) values(${schema}.hash(${sqlLiteral(token)}),clock_timestamp()+interval '1 hour');
       insert into public.${prefix}live(id) values(true);
       alter table public.${prefix}live enable row level security;

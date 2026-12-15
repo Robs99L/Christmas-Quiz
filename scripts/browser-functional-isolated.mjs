@@ -1,13 +1,21 @@
-// Exercise the published frontend, redirecting every quiz request to a disposable backend.
+// Exercise the current frontend, redirecting every quiz request to a disposable backend.
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { readFile,writeFile,mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createSupabaseTestCopy } from './supabase-test-copy.mjs';
+import { createQuizServer } from '../server/index.mjs';
+import { parseQuestionWorkbook } from '../public/question-workbook.js';
+import ExcelJS from 'exceljs';
+import { teamLabel } from '../public/ui.js';
 
-const base=process.env.QUIZ_TEST_URL || 'https://rbchristmasquiz.netlify.app';
+process.env.QUIZ_TEST_MIGRATION ||= 'supabase/migrations/202612150001_all_player_tiebreaker.sql,supabase/migrations/202612150002_registration_before_start.sql,supabase/migrations/202612150003_pa_group_functions_team.sql';
 const c=await createSupabaseTestCopy();
-const file=process.argv[2];
+process.env.QUIZ_BACKEND='supabase';
+const app=process.env.QUIZ_TEST_URL ? null : await createQuizServer();
+if(app)await new Promise(resolve=>app.server.listen(0,'127.0.0.1',resolve));
+const base=process.env.QUIZ_TEST_URL || `http://127.0.0.1:${app.server.address().port}`;
+const file=process.argv[2] || 'public/assets/OPS-PXP-Quiz-Question-Template.xlsx';
 const version=await fetch('http://localhost:9226/json/version').then(r=>r.json());
 const ws=new WebSocket(version.webSocketDebuggerUrl), pending=new Map(),pages=[],errors=[],cases=[];
 let nextId=0,downloadCount=0;
@@ -78,11 +86,13 @@ try{
     await host.wait('document.querySelectorAll(".question-upload-table tbody tr").length===13');
     await click(host,'[data-action=import-questions]');await host.wait('!!document.querySelector(".upload-success")');
     const stored=await c.rpc('admin_state',adminArgs());
+    const importedBook=new ExcelJS.Workbook();await importedBook.xlsx.readFile(file);
+    c.config=parseQuestionWorkbook(importedBook);
     assert.deepEqual(stored.questions.map(q=>q.prompt),c.config.questions.map(q=>q.prompt));
     await host.call('Page.reload');await host.wait('document.querySelectorAll(".plan-row").length===13');
   }
-  passed('Three published views, host login, QR, Excel import and persistent running order');
-  await host.evaluate('document.querySelector("#duration-q01").value="300";document.querySelector("[data-question-id=q01]").requestSubmit();true');
+  passed('Three current views, host login, QR, Excel import and persistent running order');
+  await host.evaluate('document.querySelector("#duration-q01").value="300";document.querySelector("form[data-question-id=q01]").requestSubmit();true');
   await host.wait('document.querySelector("#duration-q01").value==="300" && !document.querySelector("[data-control=next]").disabled');
   await mobile.evaluate('document.querySelector("#player-name").value="Browser player";document.querySelector("input[value=Polarix]").checked=true;document.querySelector("#join-form").requestSubmit();true');
   await mobile.wait('!!document.querySelector(".waiting-card")');
@@ -93,10 +103,12 @@ try{
   await mobile.evaluate('document.querySelector("#toast").hidden=true;document.querySelector("#change-team").value="Polarix";document.querySelector("#team-change-form").requestSubmit();true');
   await mobile.wait('!document.querySelector("#toast").hidden && document.querySelector("#toast").textContent==="Your team has been updated."');
   const bob=await c.rpc('join',{p_name:'Browser opponent',p_team:'OPS-Procurement',p_join_token:randomBytes(32).toString('hex')});
-  for(const team of ['Polarix','OPS-Procurement'])await c.rpc('join',{p_name:'Waiting '+team,p_team:team,p_join_token:randomBytes(32).toString('hex')});
+  for(const team of ['Polarix','PA & Group Functions'])await c.rpc('join',{p_name:'Waiting '+team,p_team:team,p_join_token:randomBytes(32).toString('hex')});
   await presentation.wait('Array.from(document.querySelectorAll(".lobby-teams .team-score > strong")).reduce((s,e)=>s+Number(e.textContent),0)===4');
   passed('Mobile registration, team correction and live team counts');
   await click(host,'[data-control=next]');
+  await mobile.wait('!!document.querySelector(".answer-option:not(:disabled)")');
+  await c.rpc('join',{p_name:'Unregistered late player',p_team:'PA & Group Functions',p_join_token:randomBytes(32).toString('hex')},409);
   const q01=c.config.questions[0],incorrect=(q01.correctAnswer+1)%q01.options.length;
   await mobile.wait('!!document.querySelector(".answer-option:not(:disabled)")');
   await click(mobile,`[data-value="${incorrect}"]`);await mobile.wait('!!document.querySelector(".answer-saved")');
@@ -126,7 +138,7 @@ try{
       await mobile.evaluate(`document.querySelector('#player-answer').value=${JSON.stringify(String(q.correctAnswer-4))};document.querySelector('#answer-form').requestSubmit();true`);
       await mobile.wait('!!document.querySelector(".answer-saved")');
       await mobile.evaluate(`document.querySelector('#player-answer').value=${JSON.stringify(String(q.correctAnswer-1))};document.querySelector('#answer-form').requestSubmit();true`);
-      await mobile.wait(`document.querySelector('.saved-value')?.textContent.trim()===${JSON.stringify(String(q.correctAnswer-1))}`);
+      await mobile.wait(`document.querySelector('.saved-value')?.textContent.trim()===${JSON.stringify([String(q.correctAnswer-1),q.unit].filter(Boolean).join(' '))}`);
       await answer(bob,q,q.correctAnswer+1);
     }
     await action('lock');await action('reveal');
@@ -134,28 +146,45 @@ try{
   }
   await action('ranking');await presentation.wait('!!document.querySelector(".presentation-rankings")');await presentation.fit('ranking-1280');
   await presentation.call('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false});await presentation.fit('ranking-1920');
+  const baseline=await c.rpc('admin_state',adminArgs());
   await host.wait('!!document.querySelector("[data-action=start-tiebreaker]:not(:disabled)")');
   await click(host,'[data-action=start-tiebreaker]');await mobile.wait('!!document.querySelector("#player-answer:not(:disabled)")');
   const final=c.config.questions[12];
   await mobile.evaluate(`document.querySelector('#player-answer').value=${JSON.stringify(String(final.correctAnswer))};document.querySelector('#answer-form').requestSubmit();true`);
   await mobile.wait('!!document.querySelector(".answer-saved")');await answer(bob,final,final.correctAnswer+1);
   await action('lock');await action('reveal');await action('ranking');
-  await presentation.wait('!!document.querySelector(".final-summary")');await presentation.fit('final');
-  passed('All twelve rounds, estimates, long answer options, average ranking and whole-team tiebreaker');
+  await presentation.wait('!!document.querySelector(".tiebreaker-results--presentation")');await presentation.fit('final');
+  const finalState=await c.rpc('admin_state',adminArgs());
+  assert.equal(finalState.eligibleCount,4);
+  assert.deepEqual(finalState.regularRankings.teams,baseline.teams);
+  for(const participant of finalState.players){
+    const previous=baseline.players.find(p=>p.id===participant.id).points;
+    const bonus=finalState.tiebreakerResults.players.find(p=>p.playerId===participant.id)?.points||0;
+    assert.equal(participant.points,previous+bonus);
+  }
+  await presentation.wait(`JSON.stringify([...document.querySelectorAll('.tiebreaker-team-row')].map(r=>r.querySelector('.team-name strong').textContent))===${JSON.stringify(JSON.stringify(finalState.teams.map(t=>teamLabel(t.name))))}`);
+  await action('presentation-ranking',{view:'regular'});await presentation.wait('!!document.querySelector(".presentation-rankings")');
+  await action('presentation-ranking',{view:'tiebreaker'});await presentation.wait('!!document.querySelector(".tiebreaker-results--presentation")');
+  await action('reveal');assert.deepEqual((await c.rpc('admin_state',adminArgs())).players,finalState.players);
+  passed('All twelve rounds, estimates, long answer options, average ranking and all-player additive tiebreaker');
   await send('Browser.setDownloadBehavior',{behavior:'allow',browserContextId:host.contextId,downloadPath:resolve('qa/screenshots/downloads'),eventsEnabled:true});
   await click(host,'[data-action=export-results]');await host.wait('!!globalThis.lastDownloadBlob');
   const workbook=await host.evaluate(`(async()=>{
     const {Workbook}=await import('/vendor/excel.js');const w=new Workbook();await w.xlsx.load(await lastDownloadBlob.arrayBuffer());
-    return {sheets:w.worksheets.map(s=>s.name),players:w.getWorksheet('Players').rowCount-1,answers:w.getWorksheet('Answers').rowCount-1,questions:w.getWorksheet('Questions').rowCount-1};
+    const records=name=>{const s=w.getWorksheet(name),heads=s.getRow(1).values.slice(1);return Array.from({length:s.rowCount-1},(_,i)=>Object.fromEntries(heads.map((h,j)=>[h,s.getRow(i+2).getCell(j+1).value])));};
+    return {sheets:w.worksheets.map(s=>s.name),players:w.getWorksheet('Players').rowCount-1,answers:w.getWorksheet('Answers').rowCount-1,questions:w.getWorksheet('Questions').rowCount-1,teamScores:records('Teams').map(r=>[r.Team,r.Rank,r['Total points'],r['Average points']]),playerScores:records('Players').map(r=>[r['Player ID'],r['Total points'],r['Tiebreaker points']])};
   })()`);
-  assert.deepEqual(workbook,{sheets:['Overview','Teams','Players','Answers','Questions'],players:4,answers:52,questions:13});
+  const exported=await c.rpc('admin_export',adminArgs());
+  assert.deepEqual(workbook,{sheets:['Overview','Teams','Players','Answers','Questions'],players:4,answers:52,questions:13,
+    teamScores:exported.teams.map(t=>[teamLabel(t.name),t.rank,t.total,t.average]),
+    playerScores:exported.players.map(p=>[p.id,p.points,exported.answers.find(a=>a.playerId===p.id&&a.questionId===final.id)?.points||0])});
   for(let i=0;i<100 && !downloadCount;i++)await new Promise(r=>setTimeout(r,100));assert(downloadCount>0);
-  passed('Admin Excel download and reopening all five worksheets with complete answer rows');
+  passed('Admin Excel download: five sheets, all answer rows, cumulative team averages and separate tiebreaker points match the backend');
   await host.evaluate('document.querySelector("#reset-confirm").value="RESET";document.querySelector("#reset-form").requestSubmit();true');
   await mobile.wait('!!document.querySelector("#join-form")');
   await presentation.wait('!!document.querySelector(".presentation-lobby")');
   assert.equal((await c.rpc('state')).playerCount,0);
-  await host.evaluate('document.querySelector("#duration-q01").value="5";document.querySelector("[data-question-id=q01]").requestSubmit();true');
+  await host.evaluate('document.querySelector("#duration-q01").value="5";document.querySelector("form[data-question-id=q01]").requestSubmit();true');
   await host.wait('!document.querySelector("[data-control=next]").disabled');
   await mobile.evaluate('document.querySelector("#player-name").value="Timer player";document.querySelector("input[value=Polarix]").checked=true;document.querySelector("#join-form").requestSubmit();true');
   await mobile.wait('!!document.querySelector(".waiting-card")');await click(host,'[data-control=next]');
@@ -177,6 +206,7 @@ try{
 finally{
   for(const p of pages)await send('Target.disposeBrowserContext',{browserContextId:p.contextId}).catch(()=>{});
   ws.close();await c.cleanup();
+  if(app)await app.close();
 }
 const report={result:failure?'FAIL':'PASS',testedAt:new Date().toISOString(),frontend:base,backend:'Disposable Supabase copy',cases,productionQuizUnchanged:true,temporaryObjectsRemoved:true,noBrowserErrors:errors.length===0};
 if(failure)report.failure=failure instanceof assert.AssertionError?failure.message:'Browser check failed.';

@@ -6,14 +6,16 @@ local quiz server. No production questions, players or quiz state were changed.
 - 458 layout scenarios and 78 real live-broadcast scenarios passed, with no
   browser exceptions. The layout checks also inspect estimate table cells,
   categories, input hints and phase labels, and reject hidden questions or options.
-- The 66 tests, JavaScript syntax check and frontend build passed.
+- The 69 tests, JavaScript syntax check and frontend build passed with nine teams,
+  including PA & Group Functions. Its signup, team changes, scoring and Excel
+  export also passed in the isolated Supabase migration check.
   All 23 presentation ranking browser scenarios passed for both lists of ten people,
   including the ten closest final guesses when 100 players share a rank.
 - Final team rows show **Tiebreaker +X** separately beneath their cumulative
   totals, including +0 for missing answers and empty teams. Scores match the
   backend after reload and with 100 tied answers. Text fits within each team
   row at every checked viewport, including 1024×600; compact headers and
-  adaptive score sizes preserve all eight teams without scrolling.
+  adaptive score sizes preserve all nine teams without scrolling.
 - All 13 built-in questions were checked while open and locked, and after
   reveal. Final result and twelve-question ranking frames were also checked on
   laptop and projector viewports.

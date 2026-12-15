@@ -27,6 +27,14 @@ export class Quiz {
       const ranking = createRanking(this.state.players, scores, TEAMS);
       this.state.regularRankings = { teams: ranking.teams, topPlayers: ranking.players.slice(0, 10), playerCount: this.state.players.length };
     }
+    // Keep archived regular scores while showing teams added since the snapshot.
+    if (this.state.regularRankings) {
+      for (const name of TEAMS) {
+        if (!this.state.regularRankings.teams.some(team => team.name === name)) {
+          this.state.regularRankings.teams.push({ name, count: 0, total: 0, average: 0, rank: null });
+        }
+      }
+    }
     this.recalculate();
   }
   get question() { return this.config.questions[this.state.currentIndex] || null; }
