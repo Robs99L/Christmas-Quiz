@@ -2,20 +2,49 @@ import { QUIZ_NAME, QUIZ_SUBTITLE } from './quiz-title.js';
 import { hasTiebreakerResults, tiebreakerResultsView, regularRankingState } from './tiebreaker-results-view.js';
 import { TEAMS, escape, header, footer, festiveArt, icon, number, teamRows, questionMeta, timer, solution, teamRankingPanel, playerRankingPanel, estimateTable, phaseLabel } from './ui.js';
 
-let pagingKey, pagingStartedAt;
+const pageStarts = new Map();
 export function updatePresentationPages(root, now = Date.now()) {
-  const list = root.querySelector('[data-tiebreaker-pages]');
-  if (!list) { pagingKey = null; return; }
-  if (pagingKey !== list.dataset.tiebreakerPages) {
-    pagingKey = list.dataset.tiebreakerPages;
-    pagingStartedAt = now;
+  const keys = new Set();
+  for (const kind of ['tiebreaker', 'estimate', 'explanation']) {
+    const list = root.querySelector(`[data-${kind}-pages]`);
+    if (!list) continue;
+    const key = `${kind}:${list.getAttribute(`data-${kind}-pages`)}`;
+    keys.add(key);
+    if (!pageStarts.has(key)) pageStarts.set(key, now);
+    const pages = [...list.querySelectorAll(`[data-${kind}-page]`)];
+    const current = Math.floor(Math.max(0, now - pageStarts.get(key)) / 10000) % pages.length;
+    pages.forEach((page, index) => { page.hidden = index !== current; });
+    const label = root.querySelector(`[data-${kind}-page-label]`);
+    if (label) label.textContent = `Page ${current + 1} of ${pages.length}`;
   }
-  const pages = [...list.querySelectorAll('[data-tiebreaker-page]')];
-  if (pages.length < 2) return;
-  const current = Math.floor(Math.max(0, now - pagingStartedAt) / 10000) % pages.length;
-  pages.forEach((page, index) => { page.hidden = index !== current; });
-  const label = root.querySelector('[data-tiebreaker-page-label]');
-  if (label) label.textContent = `Page ${current + 1} of ${pages.length}`;
+  for (const key of pageStarts.keys()) if (!keys.has(key)) pageStarts.delete(key);
+}
+
+export function explanationPages(text, limit = 420) {
+  const pages = [];
+  while (text.length > limit) {
+    const space = text.lastIndexOf(' ', limit);
+    const end = space > limit / 2 ? space + 1 : limit;
+    pages.push(text.slice(0, end));
+    text = text.slice(end);
+  }
+  if (text) pages.push(text);
+  return pages;
+}
+
+function presentationSolution(state) {
+  const text = state.question.explanation || '';
+  const pages = explanationPages(text);
+  if (pages.length < 2) return solution(state);
+  const content = `<p data-explanation-pages="${escape(`${state.question.id}:${text}`)}">${pages.map((page, i) => `<span data-explanation-page${i ? ' hidden' : ''}>${escape(page)}</span>`).join('')}</p><span class="stage-page-label">Explanation · <span data-explanation-page-label>Page 1 of ${pages.length}</span></span>`;
+  return solution(state).replace(`<p>${escape(text)}</p>`, content);
+}
+
+function presentationEstimates(state) {
+  if (state.estimateResults.length <= 3) return estimateTable(state);
+  const pages = [];
+  for (let i = 0; i < state.estimateResults.length; i += 3) pages.push(state.estimateResults.slice(i, i + 3));
+  return `<div class="stage-estimate-pages" data-estimate-pages="${escape(state.question.id)}">${pages.map((estimateResults, i) => `<div data-estimate-page${i ? ' hidden' : ''}>${estimateTable({ ...state, estimateResults })}</div>`).join('')}</div><span class="stage-page-label">Closest estimates · <span data-estimate-page-label>Page 1 of ${pages.length}</span></span>`;
 }
 
 function presentationQr(alt) {
@@ -27,7 +56,7 @@ function presentationJoin() {
   return `<a class="presentation-join" href="/" target="_blank" rel="noopener" aria-label="Open player view to join or reconnect"><span class="presentation-join-code">${code}</span><span class="presentation-join-label"><strong>Join the quiz</strong><small>Scan to reconnect</small></span></a>`;
 }
 
-export function presentationView({ state, connected, playerPageSize = 5 }) {
+export function presentationView({ state, connected, playerPageSize = 10 }) {
   let body;
   if (hasTiebreakerResults(state) && state.presentationRanking !== 'regular') {
     body = tiebreakerResultsView(state, { presentation: true, playerPageSize });
@@ -36,14 +65,14 @@ export function presentationView({ state, connected, playerPageSize = 5 }) {
   } else if (state.phase === 'ranking' || hasTiebreakerResults(state)) {
     const afterTiebreaker = hasTiebreakerResults(state);
     if (afterTiebreaker) state = regularRankingState(state);
-    body = `<div class="presentation-rankings">${teamRankingPanel(state, state.questionNumber >= 12 ? 'Final team standings' : 'Team standings', { splitScores: true, showCounts: true })}<aside class="presentation-ranking-sidebar"><div class="presentation-section-title"><div><span class="eyebrow gold-text">${afterTiebreaker ? 'Final standings after 12 questions' : state.questionNumber === 12 ? 'All twelve questions completed' : `Standings after question ${state.questionNumber}`}</span><h1>${afterTiebreaker ? 'Standings after 12 questions' : 'To the top, together.'}</h1></div><span class="light-badge">${number(state.playerCount)} players · ${TEAMS.length} teams</span></div>${playerRankingPanel(state, true, state.questionNumber >= 12 ? 'Final player standings' : 'Top players')}</aside></div>`;
+    body = `<div class="presentation-rankings">${teamRankingPanel(state, state.questionNumber >= 12 ? 'Final team standings' : 'Team standings', { splitScores: true, showCounts: true })}<aside class="presentation-ranking-sidebar"><div class="presentation-section-title"><div><span class="eyebrow gold-text">${afterTiebreaker ? 'Final standings after 12 questions' : state.questionNumber === 12 ? 'All twelve questions completed' : `Standings after question ${state.questionNumber}`}</span><h1>${afterTiebreaker ? 'Standings after 12 questions' : 'To the top, together.'}</h1></div><span class="light-badge">${number(state.playerCount)} players · ${TEAMS.length} teams</span></div>${playerRankingPanel(state, false, state.questionNumber >= 12 ? 'Final player standings' : 'Top players', { presentation: true })}</aside></div>`;
   } else {
     const q = state.question;
     const longOptions = q.type === 'multiple-choice' && (q.options.some(option => option.length > 100) || q.options.reduce((sum, option) => sum + option.length, 0) > 400);
     const revealed = state.phase === 'reveal';
-    const options = q.type === 'multiple-choice' ? `<div class="stage-options ${revealed ? 'stage-options--revealed' : ''}"${longOptions ? ' tabindex="0" role="region" aria-label="Answer options"' : ''}>${q.options.map((option, i) => `<div class="stage-option ${revealed ? i === q.correctAnswer ? 'stage-option--correct' : 'stage-option--dimmed' : ''}"><span class="option-letter">${String.fromCharCode(65 + i)}</span><strong>${escape(option)}</strong>${revealed && i === q.correctAnswer ? `${icon('check')}<span class="visually-hidden">Correct answer</span>` : ''}</div>`).join('')}</div>` : '';
+    const options = q.type === 'multiple-choice' ? `<div class="stage-options ${revealed ? 'stage-options--revealed' : ''}">${q.options.map((option, i) => `<div class="stage-option ${revealed ? i === q.correctAnswer ? 'stage-option--correct' : 'stage-option--dimmed' : ''}"><span class="option-letter">${String.fromCharCode(65 + i)}</span><strong>${escape(option)}</strong>${revealed && i === q.correctAnswer ? `${icon('check')}<span class="visually-hidden">Correct answer</span>` : ''}</div>`).join('')}</div>` : '';
     const answers = state.phase === 'reveal'
-      ? `${options}${solution(state)}${['number', 'tiebreaker'].includes(q.type) ? estimateTable(state) : `<div class="reveal-summary">${icon('users')} ${state.correctCount} correct answers · ${state.answerCount} answers in total</div>`}`
+      ? `${options}${presentationSolution(state)}${['number', 'tiebreaker'].includes(q.type) ? presentationEstimates(state) : `<div class="reveal-summary">${icon('users')} ${state.correctCount} correct answers · ${state.answerCount} answers in total</div>`}`
       : q.type === 'multiple-choice'
         ? options
         : `<div class="stage-input-hint">${icon(q.type === 'text' ? 'spark' : 'trophy')}<div><strong>${q.type === 'text' ? 'A word? A short phrase? You’ve got this.' : 'How good is your instinct?'}</strong><p>${q.type === 'text' ? 'Enter your answer on your phone.' : `Enter your estimate ${q.unit ? `in ${escape(q.unit)} ` : ''}on your phone.`}</p></div></div>`;

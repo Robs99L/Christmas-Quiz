@@ -57,8 +57,11 @@ export function teamRankingPanel(state, title = 'Team leaderboard', { splitScore
   const labels = splitScores ? `<span>Team</span>${showCounts ? '<span>Players</span>' : ''}<span>Total points<small>whole team</small></span><span class="average-label">Average points<small>per player</small></span>` : '<span>Team</span><span>Avg. points / player</span>';
   return `<section class="panel team-ranking ${splitScores ? 'split-team-scores' : ''} ${splitScores && showCounts ? 'has-team-players' : ''}"><div class="panel-heading"><div><span class="eyebrow">Moving up together</span><h2>${escape(title)}</h2></div>${icon('trophy', 'gold-icon')}</div><div class="ranking-labels">${labels}</div><div class="team-list">${teamRows(state.teams, { splitScores, showCounts })}</div></section>`;
 }
-export function playerRankingPanel(state, compact = false, title = 'Top players') {
-  return `<section class="panel individual-ranking"><div class="panel-heading"><div><span class="eyebrow">Our top quiz minds</span><h2>${escape(title)}</h2></div><span class="badge">Top ${compact ? 5 : 10}</span></div>${playerRows(state.topPlayers, compact ? 5 : 10)}</section>`;
+export function playerRankingPanel(state, compact = false, title = 'Top players', { presentation = false } = {}) {
+  const limit = compact ? 5 : 10;
+  const rows = playerRows(state.topPlayers, limit);
+  const list = presentation ? `<div class="presentation-player-list" style="--presentation-player-count:${Math.max(1, Math.min(limit, state.topPlayers.length))}">${rows}</div>` : rows;
+  return `<section class="panel individual-ranking"><div class="panel-heading"><div><span class="eyebrow">Our top quiz minds</span><h2>${escape(title)}</h2></div><span class="badge">Top ${limit}</span></div>${list}</section>`;
 }
 export function rankingPanels(state, compact = false) {
   return teamRankingPanel(state) + playerRankingPanel(state, compact);

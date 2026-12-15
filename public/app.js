@@ -1,6 +1,7 @@
 import { createTransport } from './transport.js';
 import { playerView } from './player.js';
 import { presentationView, updatePresentationPages } from './presentation.js';
+import { fitPresentation } from './presentation-fit.js';
 import { adminView } from './admin.js';
 import { TEAMS } from './ui.js';
 import { editableQuestion, questionFromForm } from './question-editor.js';
@@ -77,11 +78,12 @@ function render({ resetAnswer = false, force = false } = {}) {
   }
   lastRenderKey = renderKey;
   const saved = captureForm();
-  const context = { state, me, admin, connected, identity, reconnecting, adminChecked, exporting, questionUpload, questionEditor, playerPageSize: narrowPresentation?.matches ? 3 : 5 };
+  const context = { state, me, admin, connected, identity, reconnecting, adminChecked, exporting, questionUpload, questionEditor, playerPageSize: narrowPresentation?.matches ? 3 : 10 };
   app.innerHTML = mode === 'presentation' ? presentationView(context) : mode === 'admin' ? adminView(context) : playerView(context);
   if (questionFileInput) questionFileInput.disabled = busy || !connected || !admin || admin.phase !== 'lobby' || admin.questionNumber !== 0 || questionUpload?.status === 'saving';
   restoreForm(saved, resetAnswer);
   if (busy) app.querySelectorAll('button').forEach(button => { button.disabled = true; });
+  if (mode === 'presentation') fitPresentation(app);
   updateTimers();
 }
 function updateTimers() {
@@ -100,6 +102,15 @@ function updateTimers() {
 }
 setInterval(updateTimers, 200);
 narrowPresentation?.addEventListener('change', () => render({ force: true }));
+if (mode === 'presentation') {
+  let fitFrame;
+  const scheduleFit = () => {
+    cancelAnimationFrame(fitFrame);
+    fitFrame = requestAnimationFrame(() => fitPresentation(app));
+  };
+  window.addEventListener('resize', scheduleFit);
+  document.fonts.ready.then(scheduleFit);
+}
 
 async function refreshMe() {
   if (!identity || mode !== 'player') return;

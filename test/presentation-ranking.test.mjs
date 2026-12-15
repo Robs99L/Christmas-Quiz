@@ -19,6 +19,30 @@ function completeFinal(quiz) {
   quiz.control('lock');quiz.control('reveal');quiz.control('ranking');
 }
 
+test('Presentation includes the ten highest individual regular scores before and after the tiebreaker', () => {
+  const quiz = new Quiz(structuredClone(config));
+  for (let i=0;i<12;i++) quiz.join(`Regular participant ${String(i).padStart(2,'0')}`,TEAMS[i%TEAMS.length]);
+  for(let i=0;i<12;i++) {
+    quiz.control('next');
+    quiz.state.players.slice(0,12-i).forEach(player=>quiz.submit(player,quiz.question.id,quiz.question.correctAnswer));
+    quiz.control('lock');quiz.control('reveal');
+  }
+  quiz.control('ranking');
+  const regular = structuredClone(quiz.snapshot());
+  completeFinal(quiz);
+  quiz.control('presentation-ranking',{view:'regular'});
+  for(const state of [regular,quiz.snapshot()]) {
+    const html=presentationView({state,connected:true});
+    const list=html.split('class="presentation-player-list"')[1];
+    assert.match(html,/>Top 10<\/span>/);
+    assert.equal((list.match(/class="player-row"/g)||[]).length,10);
+    for(const player of regular.topPlayers) assert(list.includes(`${player.name}</strong>`));
+    for(const player of regular.topPlayers) assert(list.includes(`${player.points} <small>pts</small>`));
+    assert(!list.includes('Regular participant 11</strong>'));
+  }
+  assert.deepEqual(quiz.snapshot().regularRankings.topPlayers,regular.topPlayers);
+});
+
 test('The host switches separate presentation rankings without changing the final or player results', () => {
   const quiz = new Quiz(structuredClone(config)); completeRegular(quiz);completeFinal(quiz);
   const before = structuredClone(quiz.state), results = quiz.snapshot().tiebreakerResults;

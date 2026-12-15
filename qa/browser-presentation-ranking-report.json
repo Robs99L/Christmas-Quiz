@@ -6,10 +6,12 @@
     "Reveal answer shows the correct value and unit at the upper right, beside the overall winner.",
     "Real admin clicks switch both open presentation windows.",
     "Presentation and admin reloads retain the shared selection.",
-    "Frozen regular standings exclude later registrations.",
+    "New registrations are rejected; rejoining preserves the frozen regular standings.",
     "All quiz state except the display selection stays unchanged.",
     "All eight teams show cumulative total and average points; projector lists fit without scrolling and phones use a stacked layout.",
-    "Automatic pages show all 100 tied players, including long names, without changing quiz results."
+    "Both rankings include ten people; the final shows tiebreaker guesses while the regular view shows frozen cumulative player points.",
+    "Ten long names fit together in the regular projector view; all 100 tied participants retain their tiebreaker results and points.",
+    "Every team separately shows its tiebreaker points beneath its cumulative total, including zero points; both scores match the backend after reload and fit their rows, also with 100 tied answers."
   ],
   "results": [
     {
@@ -175,12 +177,51 @@
       "overflow": []
     },
     {
+      "width": 1440,
+      "height": 900,
+      "view": "tiebreaker-100-tied",
+      "pageCount": 1,
+      "playerCount": 10,
+      "uniquePlayers": 10,
+      "clipped": [],
+      "wrapsToFirst": true,
+      "teamsLeft": true,
+      "inViewport": true,
+      "verticalOverflow": false
+    },
+    {
       "width": 1366,
       "height": 768,
       "view": "tiebreaker-100-tied",
-      "pageCount": 20,
-      "playerCount": 100,
-      "uniquePlayers": 100,
+      "pageCount": 1,
+      "playerCount": 10,
+      "uniquePlayers": 10,
+      "clipped": [],
+      "wrapsToFirst": true,
+      "teamsLeft": true,
+      "inViewport": true,
+      "verticalOverflow": false
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "view": "tiebreaker-100-tied",
+      "pageCount": 1,
+      "playerCount": 10,
+      "uniquePlayers": 10,
+      "clipped": [],
+      "wrapsToFirst": true,
+      "teamsLeft": true,
+      "inViewport": true,
+      "verticalOverflow": false
+    },
+    {
+      "width": 1024,
+      "height": 600,
+      "view": "tiebreaker-100-tied",
+      "pageCount": 1,
+      "playerCount": 10,
+      "uniquePlayers": 10,
       "clipped": [],
       "wrapsToFirst": true,
       "teamsLeft": true,
@@ -191,14 +232,128 @@
       "width": 390,
       "height": 844,
       "view": "tiebreaker-100-tied",
-      "pageCount": 34,
-      "playerCount": 100,
-      "uniquePlayers": 100,
+      "pageCount": 4,
+      "playerCount": 10,
+      "uniquePlayers": 10,
       "clipped": [],
       "wrapsToFirst": true,
       "teamsLeft": false,
       "inViewport": false,
       "verticalOverflow": true
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "view": "regular-top-10-long-names",
+      "names": [
+        "Participant 00 with a very long name",
+        "Participant 01 with a very long name",
+        "Participant 02 with a very long name",
+        "Participant 03 with a very long name",
+        "Participant 04 with a very long name",
+        "Participant 05 with a very long name",
+        "Participant 06 with a very long name",
+        "Participant 07 with a very long name",
+        "Participant 08 with a very long name",
+        "Participant 09 with a very long name"
+      ],
+      "clipped": [],
+      "scrolling": false
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "view": "regular-top-10-long-names",
+      "names": [
+        "Participant 00 with a very long name",
+        "Participant 01 with a very long name",
+        "Participant 02 with a very long name",
+        "Participant 03 with a very long name",
+        "Participant 04 with a very long name",
+        "Participant 05 with a very long name",
+        "Participant 06 with a very long name",
+        "Participant 07 with a very long name",
+        "Participant 08 with a very long name",
+        "Participant 09 with a very long name"
+      ],
+      "clipped": [],
+      "scrolling": false
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "view": "regular-top-10-long-names",
+      "names": [
+        "Participant 00 with a very long name",
+        "Participant 01 with a very long name",
+        "Participant 02 with a very long name",
+        "Participant 03 with a very long name",
+        "Participant 04 with a very long name",
+        "Participant 05 with a very long name",
+        "Participant 06 with a very long name",
+        "Participant 07 with a very long name",
+        "Participant 08 with a very long name",
+        "Participant 09 with a very long name"
+      ],
+      "clipped": [],
+      "scrolling": false
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "view": "regular-top-10-long-names",
+      "names": [
+        "Participant 00 with a very long name",
+        "Participant 01 with a very long name",
+        "Participant 02 with a very long name",
+        "Participant 03 with a very long name",
+        "Participant 04 with a very long name",
+        "Participant 05 with a very long name",
+        "Participant 06 with a very long name",
+        "Participant 07 with a very long name",
+        "Participant 08 with a very long name",
+        "Participant 09 with a very long name"
+      ],
+      "clipped": [],
+      "scrolling": false
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "view": "regular-top-10-long-names",
+      "names": [
+        "Participant 00 with a very long name",
+        "Participant 01 with a very long name",
+        "Participant 02 with a very long name",
+        "Participant 03 with a very long name",
+        "Participant 04 with a very long name",
+        "Participant 05 with a very long name",
+        "Participant 06 with a very long name",
+        "Participant 07 with a very long name",
+        "Participant 08 with a very long name",
+        "Participant 09 with a very long name"
+      ],
+      "clipped": [],
+      "scrolling": false
+    },
+    {
+      "width": 1024,
+      "height": 600,
+      "view": "regular-top-10-long-names",
+      "names": [
+        "Participant 00 with a very long name",
+        "Participant 01 with a very long name",
+        "Participant 02 with a very long name",
+        "Participant 03 with a very long name",
+        "Participant 04 with a very long name",
+        "Participant 05 with a very long name",
+        "Participant 06 with a very long name",
+        "Participant 07 with a very long name",
+        "Participant 08 with a very long name",
+        "Participant 09 with a very long name"
+      ],
+      "clipped": [],
+      "scrolling": false
     }
   ],
   "browserErrors": []
