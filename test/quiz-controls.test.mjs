@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { Quiz } from '../server/quiz.mjs';
 import { loadQuestions, TEAMS } from '../server/questions.mjs';
 import { createQuizServer } from '../server/index.mjs';
+import { adminView } from '../public/admin.js';
 
 const config = await loadQuestions('questions.json');
 
@@ -52,6 +53,32 @@ test('Host answer times are validated, used by server deadlines, immutable after
   assert.equal(quiz.config.questions[12].durationSeconds, 90);
 });
 
+test('Reset preserves all thirteen saved answer times in the admin fields and the next quiz deadlines', () => {
+  const quiz = new Quiz(structuredClone(config), null, () => {}, () => 1000);
+  const durations = [5, 11, 19, 27, 34, 43, 58, 76, 95, 120, 180, 300, 600];
+  quiz.config.questions.forEach((question, index) => quiz.setDuration(question.id, durations[index]));
+  const questions = structuredClone(quiz.adminSnapshot().questions);
+  for (let session = 0; session < 2; session++) {
+    quiz.join('Reset QA', TEAMS[0]);
+    for (let index = 0; index < 13; index++) {
+      quiz.control(index === 12 ? 'tiebreaker' : 'next');
+      assert.equal(quiz.question.durationSeconds, durations[index]);
+      assert.equal(quiz.state.deadline, 1000 + durations[index] * 1000);
+      quiz.control('lock'); quiz.control('reveal');
+    }
+    quiz.control('reset', { confirm: 'RESET' });
+    const admin = quiz.adminSnapshot();
+    assert.equal(admin.playerCount, 0);
+    assert.equal(admin.questionNumber, 0);
+    assert.deepEqual(admin.questions, questions);
+    const html = adminView({ state: quiz.snapshot(), admin, connected: true });
+    admin.questions.forEach((question, index) => {
+      assert.match(html, new RegExp(`id="duration-${question.id}"[^>]*value="${durations[index]}"`));
+    });
+    assert.match(html, /id="tiebreaker-duration-q13"[^>]*value="600"/);
+  }
+});
+
 test('HTTP team changes require player credentials; host times require a current session and persist across restarts', async () => {
   const directory = await mkdtemp(join(tmpdir(),'rb-controls-'));
   let app = await createQuizServer({password:'test-controls-password',dataDir:directory});
@@ -77,5 +104,11 @@ test('HTTP team changes require player credentials; host times require a current
     assert.equal((await post('/api/team',{team:TEAMS[0]},auth)).status,409);
     assert.equal((await post('/api/admin/duration',{questionId:'q01',durationSeconds:60},{Cookie:newCookie})).status,409);
     assert.equal((await post('/api/admin/duration',{questionId:'q02',durationSeconds:60},{Cookie:newCookie})).status,200);
+    const durations = app.quiz.config.questions.map(question => question.durationSeconds);
+    const reset = await post('/api/admin/action',{action:'reset',payload:{confirm:'RESET'}},{Cookie:newCookie});
+    assert.equal(reset.status,200);
+    assert.deepEqual((await reset.json()).questions.map(question => question.durationSeconds), durations);
+    await app.close(); app = await createQuizServer({password:'test-controls-password',dataDir:directory}); base = await listen();
+    assert.deepEqual(app.quiz.adminSnapshot().questions.map(question => question.durationSeconds), durations);
   } finally { await app.close(); await rm(directory,{recursive:true,force:true}); }
 });

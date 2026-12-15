@@ -2,8 +2,9 @@
   "testedAt": "2026-12-15T21:24:01.689Z",
   "result": "COMPLETED_WITH_LOAD_TRANSPORT_LIMITATION",
   "unitTests": {
-    "passed": 69,
-    "failed": 0
+    "passed": 71,
+    "failed": 0,
+    "verifiedAt": "2026-12-15T23:46:53.635Z"
   },
   "syntax": "PASS",
   "build": "PASS",
@@ -71,7 +72,7 @@
   },
   "blocker": null,
   "testFixturePolicy": "Current helper copies structure and RPC code only; repository demo questions, artificial players and random test password.",
-  "productionDeployment": false,
+  "productionDeployment": true,
   "preview": "http://127.0.0.1:3000/presentation",
   "closedAt": "2026-12-15T21:31:11.903Z",
   "userAcceptedSupabaseLimitation": true,
@@ -1000,5 +1001,37 @@
       "hostSessions": true,
       "checkedWithinTransaction": true
     }
+  },
+  "syntaxFileCount": 72,
+  "resetDurationVerification": {
+    "date": "2026-12-16",
+    "testedAt": "2026-12-15T23:45:01.255Z",
+    "result": "PASS",
+    "durations": [
+      5,
+      11,
+      19,
+      27,
+      34,
+      43,
+      58,
+      76,
+      95,
+      120,
+      180,
+      300,
+      600
+    ],
+    "cases": [
+      "All thirteen distinct saved times survive a fresh admin-state request.",
+      "All thirteen rounds, including the tiebreaker, use their saved countdowns.",
+      "RESET and reload preserve the question bank and all saved admin fields, including both tiebreaker fields.",
+      "The next quiz and repeated RESET retain the saved times; export shows the same values."
+    ],
+    "productionQuizUnchanged": true,
+    "temporaryObjectsRemoved": true,
+    "localChecks": "All thirteen saved times survive two complete quizzes and resets; HTTP reset and server restart preserve the saved configuration.",
+    "adminNoticeUpdated": true,
+    "additionalProductionMigrationRequired": false
   }
 }

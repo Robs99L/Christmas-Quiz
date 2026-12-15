@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-16",
+  "testedAt": "2026-12-15T23:45:01.255Z",
+  "result": "PASS",
+  "durations": [
+    5,
+    11,
+    19,
+    27,
+    34,
+    43,
+    58,
+    76,
+    95,
+    120,
+    180,
+    300,
+    600
+  ],
+  "cases": [
+    "All thirteen distinct saved times survive a fresh admin-state request.",
+    "All thirteen rounds, including the tiebreaker, use their saved countdowns.",
+    "RESET and reload preserve the question bank and all saved admin fields, including both tiebreaker fields.",
+    "The next quiz and repeated RESET retain the saved times; export shows the same values."
+  ],
+  "productionQuizUnchanged": true,
+  "temporaryObjectsRemoved": true
+}
