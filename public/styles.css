@@ -915,10 +915,15 @@ html:has(.view-presentation .tiebreaker-results--presentation),
 .view-presentation #app:has(.tiebreaker-results--presentation) { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .view-presentation #app:has(.tiebreaker-results--presentation) .presentation-layout { display: flex; min-height: 0; margin-block: 0; padding-block: clamp(10px, 2dvh, 22px); }
 .view-presentation .tiebreaker-results--presentation { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: clamp(12px, 1.6vw, 26px); }
-.view-presentation .tiebreaker-results--presentation .tiebreaker-title { grid-column: 1 / -1; min-width: 0; }
+.view-presentation .tiebreaker-results--presentation .tiebreaker-title { grid-column: 1 / -1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); column-gap: clamp(12px, 1.6vw, 26px); row-gap: 6px; align-items: center; }
+.view-presentation .tiebreaker-results--presentation .tiebreaker-winner-heading { min-width: 0; }
 .view-presentation .tiebreaker-results--presentation .tiebreaker-title h1 { font-size: clamp(24px, min(3vw, 4.5dvh), 46px); margin-block: 4px; }
+.view-presentation .tiebreaker-results--presentation .tiebreaker-winner-heading--shared h1 { font-size: clamp(22px, min(2.3vw, 3.5dvh), 36px); }
 .view-presentation .tiebreaker-results--presentation .overall-winner-note { font-size: clamp(12px, 1.6dvh, 17px); margin-bottom: 4px; }
-.view-presentation .tiebreaker-results--presentation .tiebreaker-title > p:last-child { font-size: clamp(10px, 1.3dvh, 14px); line-height: 1.45; }
+.view-presentation .tiebreaker-results--presentation .tiebreaker-title > p:last-child { grid-column: 1 / -1; font-size: clamp(10px, 1.3dvh, 14px); line-height: 1.45; }
+.view-presentation .tiebreaker-results--presentation .tiebreaker-correct-answer { min-width: 0; max-width: 100%; justify-self: end; padding: 10px 18px; border: 1px solid #ffc54740; border-radius: 12px; background: #ffc5470d; text-align: right; }
+.view-presentation .tiebreaker-results--presentation .tiebreaker-correct-answer > strong { display: block; margin-top: 4px; color: var(--gold); font-size: clamp(24px, min(3vw, 4.5dvh), 46px); line-height: 1.15; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.view-presentation .tiebreaker-results--presentation .tiebreaker-correct-answer > strong > small { font-size: .48em; }
 .view-presentation .tiebreaker-results--presentation .panel { display: flex; flex-direction: column; min-height: 0; }
 .view-presentation .tiebreaker-results--presentation .panel-heading { flex-shrink: 0; padding: clamp(12px, 2dvh, 24px) clamp(14px, 1.5vw, 26px) clamp(10px, 1.4dvh, 16px); gap: 10px; }
 .view-presentation .tiebreaker-results--presentation .panel-heading h2 { font-size: clamp(18px, min(2vw, 3dvh), 32px); }
@@ -978,6 +983,16 @@ html:has(.view-presentation .tiebreaker-results--presentation),
   .view-presentation .tiebreaker-results--presentation .player-name > small { font-size: 9px; line-height: 1.3; }
   .view-presentation .tiebreaker-results--presentation .tiebreaker-player-estimate { font-size: 14px; }
   .view-presentation .tiebreaker-results--presentation .player-points { font-size: 20px; }
+}
+@media (max-width: 600px) {
+  .view-presentation .tiebreaker-results--presentation .tiebreaker-title { column-gap: 10px; }
+  .view-presentation .tiebreaker-results--presentation .tiebreaker-title h1 { font-size: 18px; }
+  .view-presentation .tiebreaker-results--presentation .tiebreaker-winner-heading > .eyebrow { font-size: 9px; letter-spacing: .1em; }
+  .view-presentation .tiebreaker-results--presentation .overall-winner-note { font-size: 10px; line-height: 1.4; }
+  .view-presentation .tiebreaker-results--presentation .tiebreaker-title > p:last-child { display: none; }
+  .view-presentation .tiebreaker-results--presentation .tiebreaker-correct-answer { padding: 8px 10px; }
+  .view-presentation .tiebreaker-results--presentation .tiebreaker-correct-answer > .eyebrow { font-size: 9px; letter-spacing: .1em; }
+  .view-presentation .tiebreaker-results--presentation .tiebreaker-correct-answer > strong { font-size: 24px; }
 }
 .question-stage { position: relative; isolation: isolate; background: linear-gradient(135deg, #26315be6, #131a3ce8); border-color: #b2bde34a; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 18px 48px #00000030, inset 0 1px 0 #ffffff0a; }
 .question-stage::before { content: '?'; position: absolute; top: 76px; right: 18px; z-index: -1; color: #ffc54708; font-family: Arial, sans-serif; font-size: clamp(150px, 17vw, 250px); font-weight: 700; line-height: 1; pointer-events: none; }
