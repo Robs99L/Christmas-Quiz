@@ -33,6 +33,34 @@ test('All teams can participate even with a clear leader, and the client cannot 
   assert.deepEqual(quiz.snapshot().regularRankings, baseline);
 });
 
+test('Shared first place permits the final from reveal and ranking, including the lower-ranked team', () => {
+  for (const phase of ['reveal', 'ranking']) {
+    const quiz = new Quiz(structuredClone(config));
+    const identities = [quiz.join('Ada', TEAMS[0]), quiz.join('Ben', TEAMS[1]), quiz.join('Cleo', TEAMS[2])];
+    for (let i = 0; i < 12; i++) {
+      quiz.control('next');
+      if (i === 0) {
+        for (const player of quiz.state.players.slice(0, 2)) quiz.submit(player, quiz.question.id, quiz.question.correctAnswer);
+      }
+      quiz.control('lock'); quiz.control('reveal');
+    }
+    if (phase === 'ranking') quiz.control('ranking');
+    assert.deepEqual(quiz.ranking.teams.filter(team => team.count).map(team => [team.average, team.rank]), [[3, 1], [3, 1], [0, 3]]);
+    const panel = tiebreakerPanel(quiz.adminSnapshot(), true);
+    assert.match(panel, /whether one team leads or teams share first place/);
+    assert(!panel.includes('data-action="start-tiebreaker" disabled'));
+    quiz.control('tiebreaker');
+    assert.equal(quiz.snapshot().eligibleCount, 3);
+    assert.deepEqual(new Set(quiz.state.finalists), new Set(identities.map(player => player.id)));
+    const lowerRanked = quiz.authenticate(identities[2].id, identities[2].token);
+    assert(quiz.me(lowerRanked).eligible);
+    quiz.submit(lowerRanked, quiz.question.id, quiz.question.correctAnswer);
+    quiz.control('lock'); quiz.control('reveal');
+    assert.equal(quiz.ranking.teams[0].name, TEAMS[2]);
+    assert.equal(quiz.ranking.teams[0].total, 5);
+  }
+});
+
 test('A preregistered player can reconnect and edit the estimate, preserving the frozen baseline', () => {
   let now = 0;
   const quiz = new Quiz(structuredClone(config), null, () => {}, () => now);

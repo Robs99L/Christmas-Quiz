@@ -36,6 +36,7 @@ try {
   const players=await Promise.all(Array.from({length:5},(_,i)=>join(`Team A ${i}`,teams[0])));
   const rival=await join('Team B',teams[1]);await join('No answer',teams[2]);await join('Returning player',teams[3]);
   const baseline=await regular(players[0]),final=await action('tiebreaker');
+  assert.equal(baseline.teams.filter(team=>team.count>0&&team.rank===1).length,1);
   assert.equal(final.eligibleCount,8);
   assert.deepEqual(final.regularRankings,{teams:baseline.teams,topPlayers:baseline.topPlayers,playerCount:8});
   assert.equal(final.tiebreakerResults,null);
@@ -89,7 +90,10 @@ try {
   cases.push('Open and finished legacy finals migrate without losing timers, answers or revisions; missing baselines exclude final points; repeated reveal/migration is idempotent.');
   await action('reset',{confirm:'RESET'});
   const tied=await Promise.all(Array.from({length:24},(_,i)=>join(`Tied ${i}`,teams[i%2])));
-  await regular();const tiedFinal=await action('tiebreaker');
+  const tiedBaseline=await regular();
+  assert.equal(tiedBaseline.teams.filter(team=>team.count>0&&team.rank===1).length,2);
+  const tiedFinal=await action('tiebreaker');
+  assert.equal(tiedFinal.eligibleCount,24);
   // This scenario verifies all tied scores beyond the preview. Concurrent
   // traffic is measured separately by the concurrency and load checks.
   for(const player of tied)await answer(player,tiedFinal.question,tiedFinal.question.correctAnswer);
@@ -99,6 +103,7 @@ try {
   assert.deepEqual(tiedRanking.tiebreakerResults,createTiebreakerRanking(tiedRanking.players,tiedRanking.tiebreakerResults.players,teams));
   assert.match(presentationView({state:tiedRanking,connected:true}),/Shared overall quiz winners/);
   cases.push('All 24 tied answers count beyond the preview; equal cumulative averages remain shared places.');
+  cases.push('The final starts after question twelve both with one clear leader and with shared first place.');
   await action('reset',{confirm:'RESET'});const only=await join('Only team',teams[0]);
   await regular(only);await action('tiebreaker');await action('lock');await action('reveal');
   const noAnswers=await action('ranking');assert.equal(noAnswers.teams[0].total,3);assert.equal(noAnswers.teams[0].rank,1);

@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-16",
+  "verifiedAt": "2026-12-15T23:16:35.700Z",
+  "behavior": "The host may start the tiebreaker after revealing question twelve regardless of whether first place is shared or unique. All preregistered players may answer.",
+  "localTests": {
+    "passed": 70,
+    "failed": 0
+  },
+  "syntaxCheck": "PASS",
+  "build": "PASS",
+  "isolatedSupabase": {
+    "result": "PASS",
+    "testedAt": "2026-12-15T23:16:05.289Z",
+    "cases": [
+      "Every team and returning preregistered player can answer with revision and lock checks; all 13 questions determine average team ranks.",
+      "Local and Supabase scoring match; presentation and Excel agree with the overall winner.",
+      "Open and finished legacy finals migrate without losing timers, answers or revisions; missing baselines exclude final points; repeated reveal/migration is idempotent.",
+      "All 24 tied answers count beyond the preview; equal cumulative averages remain shared places.",
+      "The final starts after question twelve both with one clear leader and with shared first place.",
+      "A single team may start; absent final answers retain regular points and empty teams cannot win."
+    ],
+    "productionQuizUnchanged": true,
+    "temporaryObjectsRemoved": true
+  },
+  "productionRule": "Legacy rule still requires two teams sharing first place and restricts participants to their members.",
+  "productionPreflight": {
+    "phase": "lobby",
+    "questionNumber": 0,
+    "registeredPlayers": 0,
+    "savedAnswers": 0
+  },
+  "productionUpdated": false,
+  "pendingMigrations": [
+    "supabase/migrations/202612150001_all_player_tiebreaker.sql",
+    "supabase/migrations/202612150002_registration_before_start.sql",
+    "supabase/migrations/202612150003_pa_group_functions_team.sql"
+  ],
+  "initialAttempt": "Functional cases reached cleanup; final read-only production fingerprint request failed with ECONNRESET. No test schemas remained. The successful retry verifies production unchanged."
+}

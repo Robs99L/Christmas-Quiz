@@ -61,7 +61,14 @@ export async function createSupabaseTestCopy() {
           await new Promise(resolve => setTimeout(resolve, 500));
         }
       }
-      const [after] = await query(protectedSql);
+      let after;
+      for (let attempt = 0; ; attempt++) {
+        try { [after] = await query(protectedSql); break; }
+        catch (error) {
+          if (attempt >= 2 || !['ECONNRESET', 'ETIMEDOUT', 'UND_ERR_SOCKET'].includes(error.cause?.code)) throw error;
+          await new Promise(resolve => setTimeout(resolve, 500));
+        }
+      }
       assert.deepEqual(after, before, 'Production quiz changed during isolated verification.');
     },
   };
