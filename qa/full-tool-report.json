@@ -1,6 +1,6 @@
 {
   "testedAt": "2026-12-15T21:24:01.689Z",
-  "result": "COMPLETED_WITH_DOCUMENTED_LIMITATION",
+  "result": "COMPLETED_WITH_LOAD_TRANSPORT_LIMITATION",
   "unitTests": {
     "passed": 69,
     "failed": 0
@@ -50,13 +50,16 @@
   },
   "supabaseFunctional": {
     "result": "PASS",
-    "testedAt": "2026-12-15T18:51:32.916Z",
-    "backend": "Supabase Data API; isolated clone of installed functions and uploaded questions",
+    "testedAt": "2026-12-15T21:54:20.465Z",
+    "backend": "Supabase Data API; isolated RPC copy with repository demo questions and random test password",
     "cases": [
       "Host password, protected operations and logout",
       "All configured teams, idempotent registration, same-name recovery, reconnect and team correction",
       "Uploaded bank imports atomically and preserves participants",
       "Per-question time, closed registration, existing-player rejoin, answer revisions and hidden solutions",
+      "Estimates: distance, equal-distance ties, skipped ranks, fifth-place ties and corrections",
+      "Estimates: distance, equal-distance ties, skipped ranks, fifth-place ties and corrections",
+      "Estimates: distance, equal-distance ties, skipped ranks, fifth-place ties and corrections",
       "Estimates: distance, equal-distance ties, skipped ranks, fifth-place ties and corrections",
       "All twelve rounds, MC scoring, repeat reveal, team totals and averages",
       "Tiebreaker includes all registered players and adds to cumulative scores",
@@ -66,17 +69,897 @@
     "productionQuizUnchanged": true,
     "temporaryObjectsRemoved": true
   },
-  "blocker": "Supabase Management API rejects the configured token with HTTP 401: Invalid access token.",
+  "blocker": null,
   "testFixturePolicy": "Current helper copies structure and RPC code only; repository demo questions, artificial players and random test password.",
   "productionDeployment": false,
   "preview": "http://127.0.0.1:3000/presentation",
   "closedAt": "2026-12-15T21:31:11.903Z",
   "userAcceptedSupabaseLimitation": true,
-  "deferred": [
-    "Fresh isolated tiebreaker/migration repeat",
-    "Fresh isolated registration, ninth-team, concurrency, question editing, import and presentation-ranking API repeats",
-    "Fresh Supabase load benchmark",
-    "Remove remaining interrupted disposable schemas and verify production fingerprints"
+  "remainingTestCopyCleanup": "Complete: five interrupted copies removed, every later test cleaned its own copy, final schema check confirms zero remaining copies.",
+  "resumedAt": "2026-12-15T21:51:57.995Z",
+  "tokenWorks": true,
+  "previousInterruptedTestCopiesRemoved": 4,
+  "pending": [],
+  "completedAt": "2026-12-15T21:59:46.482Z",
+  "supabaseSuite": [
+    {
+      "script": "supabase-all-player-tiebreaker-isolated.mjs",
+      "startedAt": "2026-12-15T21:50:46.6656487Z",
+      "finishedAt": "2026-12-15T21:52:14.6036420Z",
+      "exitCode": 0,
+      "initialExitCode": 1,
+      "retryPassedAt": "2026-12-15T21:54:47.100Z",
+      "retryReason": "Network reset in a tied-score case; rerun with sequential submissions. Dedicated concurrency and load checks cover parallel traffic."
+    },
+    {
+      "script": "supabase-registration-before-start-isolated.mjs",
+      "startedAt": "2026-12-15T21:52:14.6576491Z",
+      "finishedAt": "2026-12-15T21:52:40.8849659Z",
+      "exitCode": 0
+    },
+    {
+      "script": "supabase-teams-isolated.mjs",
+      "startedAt": "2026-12-15T21:52:40.8859646Z",
+      "finishedAt": "2026-12-15T21:52:57.8959603Z",
+      "exitCode": 0
+    },
+    {
+      "script": "supabase-concurrency-isolated.mjs",
+      "startedAt": "2026-12-15T21:52:57.8959603Z",
+      "finishedAt": "2026-12-15T21:53:15.0845448Z",
+      "exitCode": 0
+    },
+    {
+      "script": "supabase-question-edit-isolated.mjs",
+      "startedAt": "2026-12-15T21:53:15.0845448Z",
+      "finishedAt": "2026-12-15T21:53:19.5494884Z",
+      "exitCode": 0
+    },
+    {
+      "script": "supabase-import-isolated.mjs",
+      "startedAt": "2026-12-15T21:53:19.5494884Z",
+      "finishedAt": "2026-12-15T21:53:22.4099760Z",
+      "exitCode": 0
+    },
+    {
+      "script": "supabase-presentation-ranking-isolated.mjs",
+      "startedAt": "2026-12-15T21:53:22.4099760Z",
+      "finishedAt": "2026-12-15T21:53:34.1402573Z",
+      "exitCode": 0
+    },
+    {
+      "script": "supabase-functional-isolated.mjs",
+      "startedAt": "2026-12-15T21:53:34.1412561Z",
+      "finishedAt": "2026-12-15T21:54:20.5178092Z",
+      "exitCode": 0
+    }
   ],
-  "remainingTestCopyCleanup": "Deferred: invalid Supabase Management API token; user requested closure with documented limitation."
+  "supabaseTiebreaker": {
+    "result": "PASS",
+    "testedAt": "2026-12-15T21:54:47.100Z",
+    "cases": [
+      "Every team and returning preregistered player can answer with revision and lock checks; all 13 questions determine average team ranks.",
+      "Local and Supabase scoring match; presentation and Excel agree with the overall winner.",
+      "Open and finished legacy finals migrate without losing timers, answers or revisions; missing baselines exclude final points; repeated reveal/migration is idempotent.",
+      "All 24 tied answers count beyond the preview; equal cumulative averages remain shared places.",
+      "A single team may start; absent final answers retain regular points and empty teams cannot win."
+    ],
+    "productionQuizUnchanged": true,
+    "temporaryObjectsRemoved": true
+  },
+  "supabaseRegistration": {
+    "result": "PASS",
+    "testedAt": "2026-12-15T21:52:40.830Z",
+    "cases": [
+      "New registrations and a different team are rejected from question 1 through the final, including open, locked, revealed and ranking phases.",
+      "Normalized name/team recovery and original-token retries preserve IDs, points, saved answers, counts, deadlines and both access tokens.",
+      "Reset invalidates old identities and reopens registration; name and team validation remain enforced.",
+      "Concurrent registration and start serialize on the settings lock; subsequent new participants are rejected."
+    ],
+    "productionQuizUnchanged": true,
+    "temporaryObjectsRemoved": true
+  },
+  "supabaseTeams": {
+    "result": "PASS",
+    "teamCount": 9,
+    "cases": [
+      "Migration preserves existing participants, answers, scores, question bank, session and final timer; frozen standings gain only the new empty team and repeat migration is idempotent.",
+      "New team supports registration, team correction, reconnect and all-player tiebreaker; missing answers count in averages, cumulative ranking and export agree, and late signup remains closed."
+    ],
+    "productionStatePreserved": true
+  },
+  "supabaseConcurrency": {
+    "result": "PASS",
+    "testedAt": "2026-12-15T21:53:15.016Z",
+    "cases": [
+      "Independent players save in parallel; live counts stay current without shared snapshot writes",
+      "Concurrent edits of one player accept one revision; old retries cannot overwrite it",
+      "Host lock waits for accepted answers; reveal scores them; late changes are rejected",
+      "Reset waits for answer transactions, clears them, and revokes old identities",
+      "A correction queued behind another save cannot pass the deadline; lost acknowledgements still recover"
+    ],
+    "productionQuizUnchanged": true,
+    "temporaryObjectsRemoved": true
+  },
+  "supabaseRanking": {
+    "result": "PASS",
+    "testedAt": "2026-12-15T21:53:34.034Z",
+    "cases": [
+      "Only authenticated hosts can switch the two rankings after reveal; all screens and reloads read the shared selection.",
+      "The regular ranking freezes before the tiebreaker and remains unchanged during rejoining; final scores, questions, answers and deadlines remain unchanged.",
+      "Reset clears the frozen ranking and restores the default tiebreaker view."
+    ],
+    "productionQuizUnchanged": true,
+    "temporaryObjectsRemoved": true
+  },
+  "supabaseLoad": {
+    "initial": {
+      "testedAt": "2026-12-15T21:55:17.172Z",
+      "project": "nnndfatuvmramzueexof",
+      "computeReportedByUser": "Nano",
+      "isolation": "temporary schema and cloned current RPCs on the same project",
+      "candidateMigration": "supabase/migrations/202612150001_all_player_tiebreaker.sql,supabase/migrations/202612150002_registration_before_start.sql,supabase/migrations/202612150003_pa_group_functions_team.sql",
+      "testDeadlineSeconds": 600,
+      "transport": {
+        "keepAlive": true,
+        "maxConnections": 600,
+        "playerPollDelayMs": [
+          1350,
+          1650
+        ]
+      },
+      "scenarios": [
+        {
+          "players": 300,
+          "registrationMs": 3783,
+          "waves": [],
+          "functionallyPassed": false,
+          "interactiveTargetsMet": false,
+          "polling": {
+            "requests": 5028,
+            "failures": 1471,
+            "p50Ms": 144,
+            "p95Ms": 2037,
+            "p99Ms": 3548,
+            "maxMs": 4606
+          },
+          "errors": [
+            {
+              "phase": "300-players",
+              "kind": "player-poll",
+              "status": 0,
+              "applicationStatus": null,
+              "code": "ECONNRESET",
+              "message": "Request failed",
+              "count": 1471
+            },
+            {
+              "phase": "300-players",
+              "kind": "screen-state",
+              "status": 0,
+              "applicationStatus": null,
+              "code": "ECONNRESET",
+              "message": "Request failed",
+              "count": 3
+            },
+            {
+              "phase": "300-players",
+              "kind": "player-state",
+              "status": 0,
+              "applicationStatus": null,
+              "code": "ECONNRESET",
+              "message": "Request failed",
+              "count": 8
+            }
+          ]
+        }
+      ],
+      "limitations": [
+        "One test machine and public IP; event mobile networks are not simulated.",
+        "Short load test, not an endurance test or an unlimited-capacity guarantee."
+      ],
+      "failure": "Not every virtual phone obtained the initial state.",
+      "temporaryObjectsRemoved": true,
+      "productionQuizUnchanged": true,
+      "result": "INCOMPLETE",
+      "requestErrors": [
+        {
+          "phase": "300-players",
+          "kind": "player-poll",
+          "status": 0,
+          "applicationStatus": null,
+          "code": "ECONNRESET",
+          "message": "Request failed",
+          "count": 1471
+        },
+        {
+          "phase": "300-players",
+          "kind": "screen-state",
+          "status": 0,
+          "applicationStatus": null,
+          "code": "ECONNRESET",
+          "message": "Request failed",
+          "count": 3
+        },
+        {
+          "phase": "300-players",
+          "kind": "player-state",
+          "status": 0,
+          "applicationStatus": null,
+          "code": "ECONNRESET",
+          "message": "Request failed",
+          "count": 8
+        }
+      ],
+      "interactiveTargets": {
+        "questionVisibleP95Ms": 3000,
+        "answerP95Ms": 5000,
+        "answerWaveMs": 10000,
+        "pollingP95Ms": 2000
+      }
+    },
+    "corrected": {
+      "testedAt": "2026-12-15T21:57:05.085Z",
+      "project": "nnndfatuvmramzueexof",
+      "computeReportedByUser": "Nano",
+      "isolation": "temporary schema and cloned current RPCs on the same project",
+      "candidateMigration": "supabase/migrations/202612150001_all_player_tiebreaker.sql,supabase/migrations/202612150002_registration_before_start.sql,supabase/migrations/202612150003_pa_group_functions_team.sql",
+      "testDeadlineSeconds": 600,
+      "transport": {
+        "keepAlive": true,
+        "maxConnections": 600,
+        "playerPollDelayMs": [
+          1350,
+          1650
+        ]
+      },
+      "scenarios": [
+        {
+          "players": 300,
+          "registrationMs": 2832,
+          "waves": [
+            {
+              "name": "first-answer",
+              "elapsedMs": 2094,
+              "requests": 300,
+              "failures": 144,
+              "p50Ms": 1560,
+              "p95Ms": 1826,
+              "p99Ms": 1831,
+              "maxMs": 1833,
+              "accepted": 156
+            }
+          ],
+          "functionallyPassed": false,
+          "interactiveTargetsMet": false,
+          "roundPropagation": {
+            "requests": 300,
+            "failures": 0,
+            "p50Ms": 1364,
+            "p95Ms": 1966,
+            "p99Ms": 1998,
+            "maxMs": 2026,
+            "allPlayersSawRound": true
+          },
+          "polling": {
+            "requests": 2806,
+            "failures": 363,
+            "p50Ms": 114,
+            "p95Ms": 1538,
+            "p99Ms": 1813,
+            "maxMs": 1945
+          },
+          "errors": [
+            {
+              "phase": "300-players",
+              "kind": "player-poll",
+              "status": 0,
+              "applicationStatus": null,
+              "code": "ECONNRESET",
+              "message": "Request failed",
+              "count": 363
+            },
+            {
+              "phase": "300-players",
+              "kind": "player-state",
+              "status": 0,
+              "applicationStatus": null,
+              "code": "ECONNRESET",
+              "message": "Request failed",
+              "count": 12
+            },
+            {
+              "phase": "300-players",
+              "kind": "first-answer",
+              "status": 0,
+              "applicationStatus": null,
+              "code": "ECONNRESET",
+              "message": "Request failed",
+              "count": 144
+            },
+            {
+              "phase": "300-players",
+              "kind": "screen-state",
+              "status": 0,
+              "applicationStatus": null,
+              "code": "ECONNRESET",
+              "message": "Request failed",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "limitations": [
+        "One test machine and public IP; event mobile networks are not simulated.",
+        "Short load test, not an endurance test or an unlimited-capacity guarantee."
+      ],
+      "realtime": {
+        "connectedScreens": 2,
+        "eventsReceived": [
+          302,
+          302
+        ]
+      },
+      "temporaryObjectsRemoved": true,
+      "productionQuizUnchanged": true,
+      "result": "FAIL",
+      "requestErrors": [
+        {
+          "phase": "300-players",
+          "kind": "player-poll",
+          "status": 0,
+          "applicationStatus": null,
+          "code": "ECONNRESET",
+          "message": "Request failed",
+          "count": 363
+        },
+        {
+          "phase": "300-players",
+          "kind": "player-state",
+          "status": 0,
+          "applicationStatus": null,
+          "code": "ECONNRESET",
+          "message": "Request failed",
+          "count": 12
+        },
+        {
+          "phase": "300-players",
+          "kind": "first-answer",
+          "status": 0,
+          "applicationStatus": null,
+          "code": "ECONNRESET",
+          "message": "Request failed",
+          "count": 144
+        },
+        {
+          "phase": "300-players",
+          "kind": "screen-state",
+          "status": 0,
+          "applicationStatus": null,
+          "code": "ECONNRESET",
+          "message": "Request failed",
+          "count": 2
+        }
+      ],
+      "interactiveTargets": {
+        "questionVisibleP95Ms": 3000,
+        "answerP95Ms": 5000,
+        "answerWaveMs": 10000,
+        "pollingP95Ms": 2000
+      }
+    },
+    "expandedNetwork": {
+      "testedAt": "2026-12-15T21:58:18.548Z",
+      "project": "nnndfatuvmramzueexof",
+      "computeReportedByUser": "Nano",
+      "isolation": "temporary schema and cloned current RPCs on the same project",
+      "candidateMigration": "supabase/migrations/202612150001_all_player_tiebreaker.sql,supabase/migrations/202612150002_registration_before_start.sql,supabase/migrations/202612150003_pa_group_functions_team.sql",
+      "testDeadlineSeconds": 600,
+      "transport": {
+        "keepAlive": true,
+        "maxConnections": 600,
+        "playerPollDelayMs": [
+          1350,
+          1650
+        ]
+      },
+      "scenarios": [
+        {
+          "players": 300,
+          "registrationMs": 2717,
+          "waves": [
+            {
+              "name": "first-answer",
+              "elapsedMs": 2750,
+              "requests": 300,
+              "failures": 294,
+              "p50Ms": 1948,
+              "p95Ms": 2374,
+              "p99Ms": 2383,
+              "maxMs": 2386,
+              "accepted": 6
+            }
+          ],
+          "functionallyPassed": false,
+          "interactiveTargetsMet": false,
+          "roundPropagation": {
+            "requests": 300,
+            "failures": 0,
+            "p50Ms": 1432,
+            "p95Ms": 3616,
+            "p99Ms": 5075,
+            "maxMs": 5332,
+            "allPlayersSawRound": true
+          },
+          "polling": {
+            "requests": 4916,
+            "failures": 1479,
+            "p50Ms": 111,
+            "p95Ms": 1505,
+            "p99Ms": 2031,
+            "maxMs": 2128
+          },
+          "errors": [
+            {
+              "phase": "300-players",
+              "kind": "player-poll",
+              "status": 0,
+              "applicationStatus": null,
+              "code": "ECONNRESET",
+              "message": "Request failed",
+              "count": 1479
+            },
+            {
+              "phase": "300-players",
+              "kind": "player-state",
+              "status": 0,
+              "applicationStatus": null,
+              "code": "ECONNRESET",
+              "message": "Request failed",
+              "count": 21
+            },
+            {
+              "phase": "300-players",
+              "kind": "first-answer",
+              "status": 0,
+              "applicationStatus": null,
+              "code": "ECONNRESET",
+              "message": "Request failed",
+              "count": 294
+            },
+            {
+              "phase": "300-players",
+              "kind": "screen-state",
+              "status": 0,
+              "applicationStatus": null,
+              "code": "ECONNRESET",
+              "message": "Request failed",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "limitations": [
+        "One test machine and public IP; event mobile networks are not simulated.",
+        "Short load test, not an endurance test or an unlimited-capacity guarantee."
+      ],
+      "realtime": {
+        "connectedScreens": 2,
+        "eventsReceived": [
+          302,
+          302
+        ]
+      },
+      "temporaryObjectsRemoved": true,
+      "productionQuizUnchanged": true,
+      "result": "FAIL",
+      "requestErrors": [
+        {
+          "phase": "300-players",
+          "kind": "player-poll",
+          "status": 0,
+          "applicationStatus": null,
+          "code": "ECONNRESET",
+          "message": "Request failed",
+          "count": 1479
+        },
+        {
+          "phase": "300-players",
+          "kind": "player-state",
+          "status": 0,
+          "applicationStatus": null,
+          "code": "ECONNRESET",
+          "message": "Request failed",
+          "count": 21
+        },
+        {
+          "phase": "300-players",
+          "kind": "first-answer",
+          "status": 0,
+          "applicationStatus": null,
+          "code": "ECONNRESET",
+          "message": "Request failed",
+          "count": 294
+        },
+        {
+          "phase": "300-players",
+          "kind": "screen-state",
+          "status": 0,
+          "applicationStatus": null,
+          "code": "ECONNRESET",
+          "message": "Request failed",
+          "count": 2
+        }
+      ],
+      "interactiveTargets": {
+        "questionVisibleP95Ms": 3000,
+        "answerP95Ms": 5000,
+        "answerWaveMs": 10000,
+        "pollingP95Ms": 2000
+      }
+    },
+    "conclusion": "Raw 150/300-player runs failed with TCP resets. Read-only probes reproduce resets without answer SQL and at an independent website before TLS completes, strongly indicating a test network/proxy transport issue. The management access token is not sent with player requests. A 150-player control limited to ten HTTP connections passes all 450 answer submissions without request errors; question and polling p95 targets narrowly fail. Client queueing means capacity for 150 simultaneously connected devices remains unverified.",
+    "players150": {
+      "testedAt": "2026-12-15T22:01:54.801Z",
+      "project": "nnndfatuvmramzueexof",
+      "computeReportedByUser": "Nano",
+      "isolation": "temporary schema and cloned current RPCs on the same project",
+      "candidateMigration": "supabase/migrations/202612150001_all_player_tiebreaker.sql,supabase/migrations/202612150002_registration_before_start.sql,supabase/migrations/202612150003_pa_group_functions_team.sql",
+      "testDeadlineSeconds": 600,
+      "transport": {
+        "keepAlive": true,
+        "maxConnections": 600,
+        "playerPollDelayMs": [
+          1350,
+          1650
+        ]
+      },
+      "scenarios": [
+        {
+          "players": 150,
+          "registrationMs": 1565,
+          "waves": [
+            {
+              "name": "first-answer",
+              "elapsedMs": 880,
+              "requests": 150,
+              "failures": 139,
+              "p50Ms": 612,
+              "p95Ms": 681,
+              "p99Ms": 692,
+              "maxMs": 694,
+              "accepted": 11
+            }
+          ],
+          "functionallyPassed": false,
+          "interactiveTargetsMet": false,
+          "roundPropagation": {
+            "requests": 150,
+            "failures": 0,
+            "p50Ms": 1173,
+            "p95Ms": 1838,
+            "p99Ms": 3235,
+            "maxMs": 3275,
+            "allPlayersSawRound": true
+          },
+          "polling": {
+            "requests": 1808,
+            "failures": 170,
+            "p50Ms": 113,
+            "p95Ms": 261,
+            "p99Ms": 440,
+            "maxMs": 602
+          },
+          "errors": [
+            {
+              "phase": "150-players",
+              "kind": "player-poll",
+              "status": 0,
+              "applicationStatus": null,
+              "code": "ECONNRESET",
+              "message": "Request failed",
+              "count": 170
+            },
+            {
+              "phase": "150-players",
+              "kind": "first-answer",
+              "status": 0,
+              "applicationStatus": null,
+              "code": "ECONNRESET",
+              "message": "Request failed",
+              "count": 139
+            },
+            {
+              "phase": "150-players",
+              "kind": "screen-state",
+              "status": 0,
+              "applicationStatus": null,
+              "code": "ECONNRESET",
+              "message": "Request failed",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "limitations": [
+        "One test machine and public IP; event mobile networks are not simulated.",
+        "Short load test, not an endurance test or an unlimited-capacity guarantee."
+      ],
+      "realtime": {
+        "connectedScreens": 2,
+        "eventsReceived": [
+          152,
+          152
+        ]
+      },
+      "temporaryObjectsRemoved": true,
+      "productionQuizUnchanged": true,
+      "result": "FAIL",
+      "requestErrors": [
+        {
+          "phase": "150-players",
+          "kind": "player-poll",
+          "status": 0,
+          "applicationStatus": null,
+          "code": "ECONNRESET",
+          "message": "Request failed",
+          "count": 170
+        },
+        {
+          "phase": "150-players",
+          "kind": "first-answer",
+          "status": 0,
+          "applicationStatus": null,
+          "code": "ECONNRESET",
+          "message": "Request failed",
+          "count": 139
+        },
+        {
+          "phase": "150-players",
+          "kind": "screen-state",
+          "status": 0,
+          "applicationStatus": null,
+          "code": "ECONNRESET",
+          "message": "Request failed",
+          "count": 2
+        }
+      ],
+      "interactiveTargets": {
+        "questionVisibleP95Ms": 3000,
+        "answerP95Ms": 5000,
+        "answerWaveMs": 10000,
+        "pollingP95Ms": 2000
+      }
+    },
+    "networkDiagnostics": {
+      "testedAt": "2026-12-15T22:09:48.996Z",
+      "kind": "read-only public control revision; no writes or registration",
+      "certificateIssuer": "Cloudflare, Inc.",
+      "proxyEnvironmentVariablesPresent": [
+        "HTTPS_PROXY",
+        "HTTP_PROXY",
+        "ALL_PROXY"
+      ],
+      "samples": [
+        {
+          "name": "keepalive-warm-150",
+          "requests": 150,
+          "successful": 32,
+          "failures": {
+            "ECONNRESET": 118
+          },
+          "reusedSockets": 0,
+          "failedReusedSockets": 0,
+          "p95Ms": 669
+        },
+        {
+          "name": "keepalive-reuse-150",
+          "requests": 150,
+          "successful": 32,
+          "failures": {
+            "ECONNRESET": 118
+          },
+          "reusedSockets": 32,
+          "failedReusedSockets": 0,
+          "p95Ms": 330
+        },
+        {
+          "name": "fresh-connections-150",
+          "requests": 150,
+          "successful": 0,
+          "failures": {
+            "ECONNRESET": 150
+          },
+          "reusedSockets": 0,
+          "failedReusedSockets": 0,
+          "p95Ms": 261
+        },
+        {
+          "name": "keepalive-pool-20-total-150",
+          "requests": 150,
+          "successful": 0,
+          "failures": {
+            "ECONNRESET": 150
+          },
+          "reusedSockets": 0,
+          "failedReusedSockets": 0,
+          "p95Ms": 320
+        }
+      ],
+      "fetchSamples": [
+        {
+          "name": "fetch-parallel-150",
+          "requests": 150,
+          "successful": 32,
+          "failures": {
+            "ECONNRESET": 118
+          },
+          "p95Ms": 579
+        },
+        {
+          "name": "fetch-reuse-parallel-150",
+          "requests": 150,
+          "successful": 32,
+          "failures": {
+            "ECONNRESET": 118
+          },
+          "p95Ms": 555
+        },
+        {
+          "name": "fetch-pool-10-total-150",
+          "requests": 150,
+          "successful": 150,
+          "failures": {},
+          "p95Ms": 132
+        }
+      ],
+      "singleRequestChecks": {
+        "dataApiFetch": 200,
+        "dataApiHttps": 200,
+        "managementTokenValid": true
+      },
+      "connectionStageControls": [
+        {
+          "name": "supabase-revision-64",
+          "requests": 64,
+          "successful": 64,
+          "errors": {},
+          "issuers": [
+            "Cloudflare, Inc."
+          ]
+        },
+        {
+          "name": "independent-public-example-64",
+          "requests": 64,
+          "successful": 17,
+          "errors": {
+            "{\"code\":\"ECONNRESET\",\"tcpConnected\":true,\"tlsEstablished\":false}": 47
+          },
+          "issuers": [
+            "Cloudflare, Inc."
+          ]
+        }
+      ]
+    },
+    "players150ConnectionLimited": {
+      "testedAt": "2026-12-15T22:11:52.927Z",
+      "project": "nnndfatuvmramzueexof",
+      "computeReportedByUser": "Nano",
+      "isolation": "temporary schema and cloned current RPCs on the same project",
+      "candidateMigration": "supabase/migrations/202612150001_all_player_tiebreaker.sql,supabase/migrations/202612150002_registration_before_start.sql,supabase/migrations/202612150003_pa_group_functions_team.sql",
+      "testDeadlineSeconds": 600,
+      "transport": {
+        "keepAlive": true,
+        "maxConnections": 10,
+        "playerPollDelayMs": [
+          1350,
+          1650
+        ]
+      },
+      "scenarios": [
+        {
+          "players": 150,
+          "registrationMs": 1889,
+          "waves": [
+            {
+              "name": "first-answer",
+              "elapsedMs": 2206,
+              "requests": 150,
+              "failures": 0,
+              "p50Ms": 1337,
+              "p95Ms": 2130,
+              "p99Ms": 2185,
+              "maxMs": 2189,
+              "accepted": 150
+            },
+            {
+              "name": "corrected-answer",
+              "elapsedMs": 2501,
+              "requests": 150,
+              "failures": 0,
+              "p50Ms": 1559,
+              "p95Ms": 2424,
+              "p99Ms": 2487,
+              "maxMs": 2488,
+              "accepted": 150
+            },
+            {
+              "name": "estimate-answer",
+              "elapsedMs": 1983,
+              "requests": 150,
+              "failures": 0,
+              "p50Ms": 1167,
+              "p95Ms": 1874,
+              "p99Ms": 1965,
+              "maxMs": 1965,
+              "accepted": 150
+            }
+          ],
+          "functionallyPassed": true,
+          "interactiveTargetsMet": false,
+          "roundPropagation": {
+            "requests": 150,
+            "failures": 0,
+            "p50Ms": 1859,
+            "p95Ms": 3214,
+            "p99Ms": 3296,
+            "maxMs": 3381,
+            "allPlayersSawRound": true
+          },
+          "screenAnswerCountsUpdated": true,
+          "registration": {
+            "requests": 150,
+            "failures": 0,
+            "p50Ms": 188,
+            "p95Ms": 233,
+            "p99Ms": 308,
+            "maxMs": 310
+          },
+          "revealMs": 250,
+          "allLatestAnswersScoredCorrectly": true,
+          "allPlayersSawReveal": true,
+          "polling": {
+            "requests": 2087,
+            "failures": 0,
+            "p50Ms": 461,
+            "p95Ms": 2018,
+            "p99Ms": 2058,
+            "maxMs": 2197
+          },
+          "errors": []
+        }
+      ],
+      "limitations": [
+        "One test machine and public IP; event mobile networks are not simulated.",
+        "Short load test, not an endurance test or an unlimited-capacity guarantee.",
+        "HTTP requests queue in the test client; this run does not verify simultaneous HTTP connections from every player."
+      ],
+      "realtime": {
+        "connectedScreens": 2,
+        "eventsReceived": [
+          157,
+          157
+        ]
+      },
+      "temporaryObjectsRemoved": true,
+      "productionQuizUnchanged": true,
+      "result": "PASS",
+      "requestErrors": [],
+      "interactiveTargets": {
+        "questionVisibleP95Ms": 3000,
+        "answerP95Ms": 5000,
+        "answerWaveMs": 10000,
+        "pollingP95Ms": 2000
+      }
+    }
+  },
+  "remainingTestCopies": 0,
+  "removedInterruptedTestCopies": 5,
+  "productionStatePreserved": true,
+  "previousTokenLimitationResolved": true,
+  "qaChanges": [
+    "Tied-score case submits all 24 answers sequentially; parallel writes are tested separately.",
+    "Load simulator retries failed state refreshes without prematurely remembering the control revision.",
+    "Optional QUIZ_TEST_HTTP_CONNECTIONS controls only the simulator pool; constrained runs explicitly disclose client queueing."
+  ]
 }

@@ -23,13 +23,15 @@ const adminToken = randomBytes(32).toString('hex');
 const teams = TEAMS;
 const fixture = JSON.parse(await readFile('questions.json', 'utf8'));
 const metrics = [], errors = [], observers = [], outcomes = [];
-const connections = 600;
+const connections = Number(process.env.QUIZ_TEST_HTTP_CONNECTIONS || 600);
+assert(Number.isInteger(connections) && connections >= 1 && connections <= 600, 'Use 1 to 600 test HTTP connections.');
 const httpAgent = new https.Agent({ keepAlive: true, maxSockets: connections, maxFreeSockets: connections });
 let installed = false, stopPolls = false, phase = 'setup', protectedBefore;
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const fingerprint = table => `(select md5(coalesce(jsonb_agg(to_jsonb(t) order by to_jsonb(t)::text)::text,'[]')) from ${table} t)`;
 const protectedSql = `select jsonb_build_object('settings',${fingerprint('quiz_private.settings')},'questions',${fingerprint('quiz_private.questions')},'players',${fingerprint('quiz_private.players')},'answers',${fingerprint('quiz_private.answers')},'sessions',${fingerprint('quiz_private.admin_sessions')},'live',${fingerprint('public.quiz_live')}) state`;
 const report = { testedAt: new Date().toISOString(), project: ref, computeReportedByUser: 'Nano', isolation: 'temporary schema and cloned current RPCs on the same project', candidateMigration: process.env.QUIZ_TEST_MIGRATION || null, testDeadlineSeconds: 600, transport: { keepAlive: true, maxConnections: connections, playerPollDelayMs: [1350,1650] }, scenarios: outcomes, limitations: ['One test machine and public IP; event mobile networks are not simulated.', 'Short load test, not an endurance test or an unlimited-capacity guarantee.'] };
+if (connections < Math.max(...sizes)) report.limitations.push('HTTP requests queue in the test client; this run does not verify simultaneous HTTP connections from every player.');
 const progress = (step, detail = {}) => console.log(JSON.stringify({ step, ...detail }));
 function errorSummary(rows) {
   const groups = new Map();
@@ -175,10 +177,14 @@ async function pollingPlayer(player, observations) {
   while (!stopPolls) {
     const row = await request(`${liveTable}?id=eq.true&select=control_revision`, { kind: 'player-poll', timeout: 15000 });
     if (row?.[0] && row[0].control_revision !== revision) {
-      revision = row[0].control_revision;
       const result = await rpc('player_state', playerArgs(player), { kind: 'player-state' });
       const state = result?.state;
-      if (state) observations.set(player.id, { question: state.questionNumber, phase: state.phase, seenAt: performance.now() });
+      if (state) {
+        // A failed refresh must be retried on the next poll even when the
+        // control revision stays unchanged, just like the real transport.
+        revision = row[0].control_revision;
+        observations.set(player.id, { question: state.questionNumber, phase: state.phase, seenAt: performance.now() });
+      }
     }
     if (!stopPolls) await pause(1350 + Math.random() * 300);
   }

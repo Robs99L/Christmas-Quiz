@@ -1,0 +1,53 @@
+[
+  {
+    "script": "supabase-all-player-tiebreaker-isolated.mjs",
+    "startedAt": "2026-12-15T21:50:46.6656487Z",
+    "finishedAt": "2026-12-15T21:52:14.6036420Z",
+    "exitCode": 0,
+    "initialExitCode": 1,
+    "retryPassedAt": "2026-12-15T21:54:47.100Z",
+    "retryReason": "Network reset in a tied-score case; rerun with sequential submissions. Dedicated concurrency and load checks cover parallel traffic."
+  },
+  {
+    "script": "supabase-registration-before-start-isolated.mjs",
+    "startedAt": "2026-12-15T21:52:14.6576491Z",
+    "finishedAt": "2026-12-15T21:52:40.8849659Z",
+    "exitCode": 0
+  },
+  {
+    "script": "supabase-teams-isolated.mjs",
+    "startedAt": "2026-12-15T21:52:40.8859646Z",
+    "finishedAt": "2026-12-15T21:52:57.8959603Z",
+    "exitCode": 0
+  },
+  {
+    "script": "supabase-concurrency-isolated.mjs",
+    "startedAt": "2026-12-15T21:52:57.8959603Z",
+    "finishedAt": "2026-12-15T21:53:15.0845448Z",
+    "exitCode": 0
+  },
+  {
+    "script": "supabase-question-edit-isolated.mjs",
+    "startedAt": "2026-12-15T21:53:15.0845448Z",
+    "finishedAt": "2026-12-15T21:53:19.5494884Z",
+    "exitCode": 0
+  },
+  {
+    "script": "supabase-import-isolated.mjs",
+    "startedAt": "2026-12-15T21:53:19.5494884Z",
+    "finishedAt": "2026-12-15T21:53:22.4099760Z",
+    "exitCode": 0
+  },
+  {
+    "script": "supabase-presentation-ranking-isolated.mjs",
+    "startedAt": "2026-12-15T21:53:22.4099760Z",
+    "finishedAt": "2026-12-15T21:53:34.1402573Z",
+    "exitCode": 0
+  },
+  {
+    "script": "supabase-functional-isolated.mjs",
+    "startedAt": "2026-12-15T21:53:34.1412561Z",
+    "finishedAt": "2026-12-15T21:54:20.5178092Z",
+    "exitCode": 0
+  }
+]

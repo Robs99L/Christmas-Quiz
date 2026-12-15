@@ -90,7 +90,9 @@ try {
   await action('reset',{confirm:'RESET'});
   const tied=await Promise.all(Array.from({length:24},(_,i)=>join(`Tied ${i}`,teams[i%2])));
   await regular();const tiedFinal=await action('tiebreaker');
-  await Promise.all(tied.map(p=>answer(p,tiedFinal.question,tiedFinal.question.correctAnswer)));
+  // This scenario verifies all tied scores beyond the preview. Concurrent
+  // traffic is measured separately by the concurrency and load checks.
+  for(const player of tied)await answer(player,tiedFinal.question,tiedFinal.question.correctAnswer);
   await action('lock');await action('reveal');const tiedRanking=await action('ranking');
   assert.equal(tiedRanking.estimateResults.length,10);assert.equal(tiedRanking.tiebreakerResults.players.length,24);
   assert.deepEqual(tiedRanking.tiebreakerResults.teams.map(t=>[t.total,t.average,t.rank]),[[60,5,1],[60,5,1]]);

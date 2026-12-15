@@ -1,6 +1,6 @@
 {
   "result": "PASS",
-  "testedAt": "2026-12-15T10:17:19.053Z",
+  "testedAt": "2026-12-15T21:54:47.100Z",
   "cases": [
     "Every team and returning preregistered player can answer with revision and lock checks; all 13 questions determine average team ranks.",
     "Local and Supabase scoring match; presentation and Excel agree with the overall winner.",

@@ -1,0 +1,110 @@
+{
+  "testedAt": "2026-12-15T22:09:48.996Z",
+  "kind": "read-only public control revision; no writes or registration",
+  "certificateIssuer": "Cloudflare, Inc.",
+  "proxyEnvironmentVariablesPresent": [
+    "HTTPS_PROXY",
+    "HTTP_PROXY",
+    "ALL_PROXY"
+  ],
+  "samples": [
+    {
+      "name": "keepalive-warm-150",
+      "requests": 150,
+      "successful": 32,
+      "failures": {
+        "ECONNRESET": 118
+      },
+      "reusedSockets": 0,
+      "failedReusedSockets": 0,
+      "p95Ms": 669
+    },
+    {
+      "name": "keepalive-reuse-150",
+      "requests": 150,
+      "successful": 32,
+      "failures": {
+        "ECONNRESET": 118
+      },
+      "reusedSockets": 32,
+      "failedReusedSockets": 0,
+      "p95Ms": 330
+    },
+    {
+      "name": "fresh-connections-150",
+      "requests": 150,
+      "successful": 0,
+      "failures": {
+        "ECONNRESET": 150
+      },
+      "reusedSockets": 0,
+      "failedReusedSockets": 0,
+      "p95Ms": 261
+    },
+    {
+      "name": "keepalive-pool-20-total-150",
+      "requests": 150,
+      "successful": 0,
+      "failures": {
+        "ECONNRESET": 150
+      },
+      "reusedSockets": 0,
+      "failedReusedSockets": 0,
+      "p95Ms": 320
+    }
+  ],
+  "fetchSamples": [
+    {
+      "name": "fetch-parallel-150",
+      "requests": 150,
+      "successful": 32,
+      "failures": {
+        "ECONNRESET": 118
+      },
+      "p95Ms": 579
+    },
+    {
+      "name": "fetch-reuse-parallel-150",
+      "requests": 150,
+      "successful": 32,
+      "failures": {
+        "ECONNRESET": 118
+      },
+      "p95Ms": 555
+    },
+    {
+      "name": "fetch-pool-10-total-150",
+      "requests": 150,
+      "successful": 150,
+      "failures": {},
+      "p95Ms": 132
+    }
+  ],
+  "singleRequestChecks": {
+    "dataApiFetch": 200,
+    "dataApiHttps": 200,
+    "managementTokenValid": true
+  },
+  "connectionStageControls": [
+    {
+      "name": "supabase-revision-64",
+      "requests": 64,
+      "successful": 64,
+      "errors": {},
+      "issuers": [
+        "Cloudflare, Inc."
+      ]
+    },
+    {
+      "name": "independent-public-example-64",
+      "requests": 64,
+      "successful": 17,
+      "errors": {
+        "{\"code\":\"ECONNRESET\",\"tcpConnected\":true,\"tlsEstablished\":false}": 47
+      },
+      "issuers": [
+        "Cloudflare, Inc."
+      ]
+    }
+  ]
+}

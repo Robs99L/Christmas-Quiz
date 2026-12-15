@@ -1,12 +1,15 @@
 {
   "result": "PASS",
-  "testedAt": "2026-12-15T18:51:32.916Z",
-  "backend": "Supabase Data API; isolated clone of installed functions and uploaded questions",
+  "testedAt": "2026-12-15T21:54:20.465Z",
+  "backend": "Supabase Data API; isolated RPC copy with repository demo questions and random test password",
   "cases": [
     "Host password, protected operations and logout",
     "All configured teams, idempotent registration, same-name recovery, reconnect and team correction",
     "Uploaded bank imports atomically and preserves participants",
     "Per-question time, closed registration, existing-player rejoin, answer revisions and hidden solutions",
+    "Estimates: distance, equal-distance ties, skipped ranks, fifth-place ties and corrections",
+    "Estimates: distance, equal-distance ties, skipped ranks, fifth-place ties and corrections",
+    "Estimates: distance, equal-distance ties, skipped ranks, fifth-place ties and corrections",
     "Estimates: distance, equal-distance ties, skipped ranks, fifth-place ties and corrections",
     "All twelve rounds, MC scoring, repeat reveal, team totals and averages",
     "Tiebreaker includes all registered players and adds to cumulative scores",
