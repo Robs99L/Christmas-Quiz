@@ -22,16 +22,22 @@ assert(/^quiz_bench_[a-f0-9]{12}$/.test(schema));
 const adminToken = randomBytes(32).toString('hex');
 const teams = TEAMS;
 const fixture = JSON.parse(await readFile('questions.json', 'utf8'));
-const metrics = [], errors = [], observers = [], outcomes = [];
+const metrics = [], errors = [], observers = [], outcomes = [], retryRecoveries = [];
 const connections = Number(process.env.QUIZ_TEST_HTTP_CONNECTIONS || 600);
 assert(Number.isInteger(connections) && connections >= 1 && connections <= 600, 'Use 1 to 600 test HTTP connections.');
+const rpcRetries = Number(process.env.QUIZ_TEST_RPC_RETRIES || 0);
+assert(Number.isInteger(rpcRetries) && rpcRetries >= 0 && rpcRetries <= 2, 'Use 0 to 2 RPC retries, matching the current phone transport.');
+const httpTransport = process.env.QUIZ_TEST_HTTP_TRANSPORT || 'https';
+assert(['https', 'fetch'].includes(httpTransport), 'Use https or fetch for the load-test HTTP transport.');
 const httpAgent = new https.Agent({ keepAlive: true, maxSockets: connections, maxFreeSockets: connections });
 let installed = false, stopPolls = false, phase = 'setup', protectedBefore;
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const fingerprint = table => `(select md5(coalesce(jsonb_agg(to_jsonb(t) order by to_jsonb(t)::text)::text,'[]')) from ${table} t)`;
 const protectedSql = `select jsonb_build_object('settings',${fingerprint('quiz_private.settings')},'questions',${fingerprint('quiz_private.questions')},'players',${fingerprint('quiz_private.players')},'answers',${fingerprint('quiz_private.answers')},'sessions',${fingerprint('quiz_private.admin_sessions')},'live',${fingerprint('public.quiz_live')}) state`;
-const report = { testedAt: new Date().toISOString(), project: ref, computeReportedByUser: 'Nano', isolation: 'temporary schema and cloned current RPCs on the same project', candidateMigration: process.env.QUIZ_TEST_MIGRATION || null, testDeadlineSeconds: 600, transport: { keepAlive: true, maxConnections: connections, playerPollDelayMs: [1350,1650] }, scenarios: outcomes, limitations: ['One test machine and public IP; event mobile networks are not simulated.', 'Short load test, not an endurance test or an unlimited-capacity guarantee.'] };
-if (connections < Math.max(...sizes)) report.limitations.push('HTTP requests queue in the test client; this run does not verify simultaneous HTTP connections from every player.');
+const report = { testedAt: new Date().toISOString(), project: ref, computeReportedByUser: null, computeSizeVerified: false, isolation: 'temporary schema and cloned current RPCs on the same project', candidateMigration: process.env.QUIZ_TEST_MIGRATION || null, testDeadlineSeconds: 600, transport: { httpTransport, keepAlive: true, maxConnections: httpTransport === 'https' ? connections : null, rpcRetries, retryDelayMs: [250,500], playerPollDelayMs: [1350,1650] }, scenarios: outcomes, limitations: ['One test machine and public IP; event mobile networks are not simulated.', 'Short load test, not an endurance test or an unlimited-capacity guarantee.', 'The current compute size is not independently verified.'] };
+if (rpcRetries) report.limitations.push('RPCs use the current phone retry policy. Request errors include failed attempts; operation failures and latency include all retries. Browser fetch and saved-answer read recovery are not simulated.');
+if (httpTransport === 'https' && connections < Math.max(...sizes)) report.limitations.push('HTTP requests queue in the test client; this run does not verify simultaneous HTTP connections from every player.');
+if (httpTransport === 'fetch') report.limitations.push('Node fetch uses its default connection pool; browser HTTP/2 and the full browser application are not simulated.');
 const progress = (step, detail = {}) => console.log(JSON.stringify({ step, ...detail }));
 function errorSummary(rows) {
   const groups = new Map();
@@ -43,6 +49,11 @@ function errorSummary(rows) {
   return [...groups.values()];
 }
 function httpRequest(path, data, timeout) {
+  if (httpTransport === 'fetch') return fetch(`${url}/rest/v1/${path}`, {
+    method: data === undefined ? 'GET' : 'POST',
+    headers: { apikey: key, 'Content-Type': 'application/json' },
+    body: data === undefined ? undefined : JSON.stringify(data), signal: AbortSignal.timeout(timeout),
+  }).then(async response => ({ status: response.status, payload: await response.json() }));
   return new Promise((resolve, reject) => {
     const body = data === undefined ? null : JSON.stringify(data);
     const req = https.request(`${url}/rest/v1/${path}`, {
@@ -63,22 +74,34 @@ function httpRequest(path, data, timeout) {
     req.end();
   });
 }
-async function request(path, { data, kind = 'control', timeout = 30000, record = true } = {}) {
+async function request(path, { data, kind = 'control', timeout = 30000, record = true, retry = false } = {}) {
   const started = performance.now();
-  let status = 0, payload;
+  let ok = false;
   try {
-    const response = await httpRequest(path, data, timeout);
-    status = response.status; payload = response.payload;
-    if (status < 200 || status >= 300 || payload?.error) throw Error('Request rejected');
-    return payload;
-  } catch (error) {
-    if (record) errors.push({ phase, kind, status, applicationStatus: payload?.status || null, code: payload?.code || error.cause?.code || error.code || error.name, message: String(payload?.message || payload?.error || 'Request failed').replaceAll(adminToken, '[redacted]').replaceAll(key, '[redacted]').replace(/\b[a-f0-9]{64}\b/g, '[redacted]').slice(0, 180) });
+    const retries = retry ? rpcRetries : 0;
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      let status = 0, payload;
+      try {
+        const response = await httpRequest(path, data, timeout);
+        status = response.status; payload = response.payload;
+        if (status < 200 || status >= 300 || payload?.error) throw Error('Request rejected');
+        ok = true;
+        if (record && attempt) retryRecoveries.push({ phase, kind, failedAttempts: attempt });
+        return payload;
+      } catch (error) {
+        if (record) errors.push({ phase, kind, status, applicationStatus: payload?.status || null, code: payload?.code || error.cause?.code || error.code || error.name, message: String(payload?.message || payload?.error || 'Request failed').replaceAll(adminToken, '[redacted]').replaceAll(key, '[redacted]').replace(/\b[a-f0-9]{64}\b/g, '[redacted]').slice(0, 180) });
+        // The application retries network/HTTP 5xx failures, but never a
+        // database validation rejection or a stale-answer revision.
+        if (attempt < retries && (status === 0 || status >= 500)) await pause(250 * (attempt + 1));
+        else return null;
+      }
+    }
     return null;
   } finally {
-    if (record) metrics.push({ phase, kind, ms: performance.now() - started, ok: status >= 200 && status < 300 && !payload?.error });
+    if (record) metrics.push({ phase, kind, ms: performance.now() - started, ok });
   }
 }
-const rpc = (name, data = {}, options = {}) => request(`rpc/${prefix}${name}`, { ...options, data });
+const rpc = (name, data = {}, options = {}) => request(`rpc/${prefix}${name}`, { retry: ['join', 'answer', 'state', 'player_state'].includes(name), ...options, data });
 async function action(name, payload = {}) {
   const state = await rpc('admin_action', { p_admin_token: adminToken, p_action: name, p_payload: payload });
   assert(state && !state.error, `Isolated host action failed: ${name}.`);
@@ -196,8 +219,28 @@ async function answerWave(players, question, revision, name) {
   const saved = await Promise.all(players.map((player, i) => rpc('answer', { ...playerArgs(player), p_question_id: question.id, p_value: values[i], p_expected_revision: revision }, { kind: name, timeout: 45000 })));
   const elapsedMs = Math.round(performance.now() - started);
   const stats = summary(metrics.slice(before).filter(row => row.kind === name));
-  progress('answer-wave', { players: players.length, wave: name, elapsedMs, ...stats });
-  return { name, elapsedMs, ...stats, accepted: saved.filter(Boolean).length, values };
+  const accepted = saved.filter(Boolean).length;
+  progress('answer-acknowledgements', { players: players.length, wave: name, elapsedMs, ...stats, accepted });
+  // A lost acknowledgement does not prove the answer was lost. Independently
+  // inspect only this disposable copy, including unsuccessful answer waves.
+  const expected = players.map((player, i) => ({ id: player.id, value: values[i] }));
+  const storageSql = `select count(*)::integer as "storedAnswers",
+    count(*) filter(where a.value=e.row->'value')::integer as "expectedValuesStored"
+    from ${schema}.answers a join jsonb_array_elements(${sqlLiteral(JSON.stringify(expected))}::jsonb) as e(row)
+      on a.player_id=(e.row->>'id')::uuid
+    where a.question_id=${sqlLiteral(question.id)}`;
+  let stored = { storedAnswers: null, expectedValuesStored: null };
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try { [stored] = await query(storageSql); break; }
+    catch (error) {
+      // This read is idempotent. A management-connection failure must neither
+      // erase completed answer metrics nor imply that answers were lost.
+      if (attempt < 2) await pause(500 * (attempt + 1));
+      else stored.storageInspectionError = { code: error.cause?.code || error.code || error.name, httpStatus: Number(error.message?.match(/^Supabase Management API: HTTP (\d+)/)?.[1]) || null };
+    }
+  }
+  progress('answer-wave', { players: players.length, wave: name, elapsedMs, ...stats, ...stored });
+  return { name, elapsedMs, ...stats, accepted, ...stored, values };
 }
 async function scenario(size) {
   phase = `${size}-players`;
@@ -263,7 +306,7 @@ async function scenario(size) {
     }
     const scenarioMetrics = metrics.slice(startMetric), scenarioErrors = errors.slice(startError);
     const polls = summary(scenarioMetrics.filter(row => row.kind === 'player-poll'));
-    const functionallyPassed = waves.every(wave => wave.accepted === size && wave.failures === 0) && firstRoundCorrect && seenReveal && allSawRound;
+    const functionallyPassed = waves.every(wave => wave.accepted === size && wave.failures === 0 && wave.expectedValuesStored === size) && firstRoundCorrect && seenReveal && allSawRound;
     const interactiveTargetsMet = roundPropagation.p95Ms <= 3000 && waves.every(wave => wave.p95Ms <= 5000 && wave.elapsedMs <= 10000) && polls.p95Ms <= 2000;
     Object.assign(result, { registration: summary(scenarioMetrics.filter(row => row.kind === 'registration')), revealMs, allLatestAnswersScoredCorrectly: firstRoundCorrect, allPlayersSawReveal: seenReveal, polling: polls, errors: errorSummary(scenarioErrors), functionallyPassed, interactiveTargetsMet });
     progress('scenario-complete', { players: size, functionallyPassed, interactiveTargetsMet, errors: scenarioErrors.length });
@@ -318,6 +361,7 @@ try {
   await cleanup();
   report.result = failure ? 'INCOMPLETE' : outcomes.every(outcome => outcome.functionallyPassed) ? 'PASS' : 'FAIL';
   report.requestErrors = errorSummary(errors);
+  report.retryRecoveries = errorSummary(retryRecoveries);
   report.interactiveTargets = { questionVisibleP95Ms: 3000, answerP95Ms: 5000, answerWaveMs: 10000, pollingP95Ms: 2000 };
   await mkdir('qa', { recursive: true });
   await writeFile(reportPath, JSON.stringify(report, null, 2) + '\n');

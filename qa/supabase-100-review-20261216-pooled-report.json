@@ -1,0 +1,111 @@
+{
+  "testedAt": "2026-12-16T08:11:31.539Z",
+  "project": "nnndfatuvmramzueexof",
+  "computeReportedByUser": "Nano",
+  "isolation": "temporary schema and cloned current RPCs on the same project",
+  "candidateMigration": null,
+  "testDeadlineSeconds": 600,
+  "transport": {
+    "keepAlive": true,
+    "maxConnections": 10,
+    "playerPollDelayMs": [
+      1350,
+      1650
+    ]
+  },
+  "scenarios": [
+    {
+      "players": 100,
+      "registrationMs": 1999,
+      "waves": [
+        {
+          "name": "first-answer",
+          "elapsedMs": 2135,
+          "requests": 100,
+          "failures": 0,
+          "p50Ms": 1229,
+          "p95Ms": 2116,
+          "p99Ms": 2121,
+          "maxMs": 2122,
+          "accepted": 100
+        },
+        {
+          "name": "corrected-answer",
+          "elapsedMs": 2703,
+          "requests": 100,
+          "failures": 0,
+          "p50Ms": 1684,
+          "p95Ms": 2601,
+          "p99Ms": 2649,
+          "maxMs": 2696,
+          "accepted": 100
+        },
+        {
+          "name": "estimate-answer",
+          "elapsedMs": 2369,
+          "requests": 100,
+          "failures": 0,
+          "p50Ms": 1369,
+          "p95Ms": 2275,
+          "p99Ms": 2315,
+          "maxMs": 2354,
+          "accepted": 100
+        }
+      ],
+      "functionallyPassed": true,
+      "interactiveTargetsMet": false,
+      "roundPropagation": {
+        "requests": 100,
+        "failures": 0,
+        "p50Ms": 2553,
+        "p95Ms": 3733,
+        "p99Ms": 3916,
+        "maxMs": 3933,
+        "allPlayersSawRound": true
+      },
+      "screenAnswerCountsUpdated": true,
+      "registration": {
+        "requests": 100,
+        "failures": 0,
+        "p50Ms": 291,
+        "p95Ms": 426,
+        "p99Ms": 510,
+        "maxMs": 516
+      },
+      "revealMs": 796,
+      "allLatestAnswersScoredCorrectly": true,
+      "allPlayersSawReveal": true,
+      "polling": {
+        "requests": 1481,
+        "failures": 0,
+        "p50Ms": 723,
+        "p95Ms": 2736,
+        "p99Ms": 3627,
+        "maxMs": 3746
+      },
+      "errors": []
+    }
+  ],
+  "limitations": [
+    "One test machine and public IP; event mobile networks are not simulated.",
+    "Short load test, not an endurance test or an unlimited-capacity guarantee.",
+    "HTTP requests queue in the test client; this run does not verify simultaneous HTTP connections from every player."
+  ],
+  "realtime": {
+    "connectedScreens": 2,
+    "eventsReceived": [
+      107,
+      107
+    ]
+  },
+  "temporaryObjectsRemoved": true,
+  "productionQuizUnchanged": true,
+  "result": "PASS",
+  "requestErrors": [],
+  "interactiveTargets": {
+    "questionVisibleP95Ms": 3000,
+    "answerP95Ms": 5000,
+    "answerWaveMs": 10000,
+    "pollingP95Ms": 2000
+  }
+}

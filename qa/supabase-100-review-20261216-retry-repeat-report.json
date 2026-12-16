@@ -1,0 +1,172 @@
+{
+  "testedAt": "2026-12-16T08:14:32.507Z",
+  "project": "nnndfatuvmramzueexof",
+  "computeReportedByUser": null,
+  "computeSizeVerified": false,
+  "isolation": "temporary schema and cloned current RPCs on the same project",
+  "candidateMigration": null,
+  "testDeadlineSeconds": 600,
+  "transport": {
+    "keepAlive": true,
+    "maxConnections": 600,
+    "rpcRetries": 2,
+    "retryDelayMs": [
+      250,
+      500
+    ],
+    "playerPollDelayMs": [
+      1350,
+      1650
+    ]
+  },
+  "scenarios": [
+    {
+      "players": 100,
+      "registrationMs": 6890,
+      "waves": [
+        {
+          "name": "first-answer",
+          "elapsedMs": 2161,
+          "requests": 100,
+          "failures": 31,
+          "p50Ms": 982,
+          "p95Ms": 2069,
+          "p99Ms": 2097,
+          "maxMs": 2117,
+          "accepted": 69,
+          "storedAnswers": null,
+          "expectedValuesStored": null,
+          "storageInspectionError": {
+            "code": "ECONNRESET",
+            "httpStatus": null
+          }
+        }
+      ],
+      "functionallyPassed": false,
+      "interactiveTargetsMet": false,
+      "roundPropagation": {
+        "requests": 100,
+        "failures": 0,
+        "p50Ms": 1227,
+        "p95Ms": 1969,
+        "p99Ms": 2055,
+        "maxMs": 3465,
+        "allPlayersSawRound": true
+      },
+      "polling": {
+        "requests": 1145,
+        "failures": 136,
+        "p50Ms": 194,
+        "p95Ms": 550,
+        "p99Ms": 757,
+        "maxMs": 1134
+      },
+      "errors": [
+        {
+          "phase": "100-players",
+          "kind": "player-poll",
+          "status": 0,
+          "applicationStatus": null,
+          "code": "ECONNRESET",
+          "message": "Request failed",
+          "count": 136
+        },
+        {
+          "phase": "100-players",
+          "kind": "screen-state",
+          "status": 0,
+          "applicationStatus": null,
+          "code": "ECONNRESET",
+          "message": "Request failed",
+          "count": 3
+        },
+        {
+          "phase": "100-players",
+          "kind": "first-answer",
+          "status": 0,
+          "applicationStatus": null,
+          "code": "ECONNRESET",
+          "message": "Request failed",
+          "count": 193
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "One test machine and public IP; event mobile networks are not simulated.",
+    "Short load test, not an endurance test or an unlimited-capacity guarantee.",
+    "The current compute size is not independently verified.",
+    "RPCs use the current phone retry policy. Request errors include failed attempts; operation failures and latency include all retries. Browser fetch and saved-answer read recovery are not simulated."
+  ],
+  "realtime": {
+    "connectedScreens": 2,
+    "eventsReceived": [
+      102,
+      102
+    ]
+  },
+  "temporaryObjectsRemoved": true,
+  "productionQuizUnchanged": true,
+  "result": "FAIL",
+  "requestErrors": [
+    {
+      "phase": "100-players",
+      "kind": "player-poll",
+      "status": 0,
+      "applicationStatus": null,
+      "code": "ECONNRESET",
+      "message": "Request failed",
+      "count": 136
+    },
+    {
+      "phase": "100-players",
+      "kind": "screen-state",
+      "status": 0,
+      "applicationStatus": null,
+      "code": "ECONNRESET",
+      "message": "Request failed",
+      "count": 3
+    },
+    {
+      "phase": "100-players",
+      "kind": "first-answer",
+      "status": 0,
+      "applicationStatus": null,
+      "code": "ECONNRESET",
+      "message": "Request failed",
+      "count": 193
+    }
+  ],
+  "retryRecoveries": [
+    {
+      "phase": "100-players",
+      "kind": "screen-state",
+      "failedAttempts": 1,
+      "count": 1
+    },
+    {
+      "phase": "100-players",
+      "kind": "screen-state",
+      "failedAttempts": 2,
+      "count": 1
+    },
+    {
+      "phase": "100-players",
+      "kind": "first-answer",
+      "failedAttempts": 1,
+      "count": 20
+    },
+    {
+      "phase": "100-players",
+      "kind": "first-answer",
+      "failedAttempts": 2,
+      "count": 40
+    }
+  ],
+  "interactiveTargets": {
+    "questionVisibleP95Ms": 3000,
+    "answerP95Ms": 5000,
+    "answerWaveMs": 10000,
+    "pollingP95Ms": 2000
+  }
+}
