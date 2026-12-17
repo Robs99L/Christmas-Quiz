@@ -1,0 +1,33 @@
+{
+  "project": "nnndfatuvmramzueexof",
+  "windowUtc": {
+    "start": "2026-12-16T20:26:00Z",
+    "endExclusive": "2026-12-16T20:30:00Z"
+  },
+  "endpoint": "Supabase Management API /analytics/endpoints/logs",
+  "scope": "Aggregate project logs in the test window; no participant data, full messages, IP addresses or credentials were exported.",
+  "logEntries": 4294,
+  "http": {
+    "requestsWithStatus": 4234,
+    "status200": 4230,
+    "status101": 4,
+    "status400OrHigher": 0,
+    "answerUrlRequests": 128,
+    "answerUrlStatus200": 128
+  },
+  "messageMatches": {
+    "databaseConnectionLimitErrors": 0,
+    "statementTimeouts": 0,
+    "deadlockOrLockTimeoutErrors": 0,
+    "outOfMemoryOrForkErrors": 0
+  },
+  "interpretation": "The available logs show successful HTTP requests and no classified database errors. Together with client ECONNRESET errors, this points toward the network path or API ingress rather than a demonstrated SQL/database failure. The precise failing component is not established.",
+  "limitations": [
+    "The counts cover all project traffic in the time window, not exclusively the test.",
+    "Absence from the available logs does not prove a request never reached Supabase infrastructure.",
+    "128 answer HTTP requests appear in these logs while the two tests stored 129 answers in total; log completeness cannot be assumed.",
+    "Message classification uses known error phrases across the available sources and is not a complete database-health assessment.",
+    "CPU and memory utilization were not measured.",
+    "Both tests used the same physical computer and Internet connection."
+  ]
+}

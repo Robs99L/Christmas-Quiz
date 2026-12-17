@@ -1,0 +1,236 @@
+{
+  "testedAt": "2026-12-16T20:27:55.696Z",
+  "project": "nnndfatuvmramzueexof",
+  "computeReportedByUser": null,
+  "computeSizeVerified": false,
+  "isolation": "temporary schema and cloned current RPCs on the same project",
+  "candidateMigration": null,
+  "testDeadlineSeconds": 600,
+  "transport": {
+    "httpTransport": "https",
+    "keepAlive": true,
+    "maxConnections": 600,
+    "rpcRetries": 2,
+    "retryDelayMs": [
+      250,
+      500
+    ],
+    "playerPollDelayMs": [
+      1350,
+      1650
+    ]
+  },
+  "scenarios": [
+    {
+      "players": 150,
+      "registrationMs": 1804,
+      "waves": [
+        {
+          "name": "first-answer",
+          "elapsedMs": 1799,
+          "requests": 150,
+          "failures": 82,
+          "p50Ms": 1480,
+          "p95Ms": 1568,
+          "p99Ms": 1596,
+          "maxMs": 1691,
+          "accepted": 68,
+          "storedAnswers": 68,
+          "expectedValuesStored": 68
+        }
+      ],
+      "functionallyPassed": false,
+      "interactiveTargetsMet": false,
+      "roundPropagation": {
+        "requests": 150,
+        "failures": 0,
+        "p50Ms": 1170,
+        "p95Ms": 3203,
+        "p99Ms": 3388,
+        "maxMs": 3761,
+        "allPlayersSawRound": true
+      },
+      "polling": {
+        "requests": 1759,
+        "failures": 168,
+        "p50Ms": 149,
+        "p95Ms": 201,
+        "p99Ms": 268,
+        "maxMs": 368
+      },
+      "errors": [
+        {
+          "phase": "150-players",
+          "kind": "player-poll",
+          "status": 0,
+          "applicationStatus": null,
+          "code": "ECONNRESET",
+          "message": "Request failed",
+          "count": 168
+        },
+        {
+          "phase": "150-players",
+          "kind": "screen-state",
+          "status": 0,
+          "applicationStatus": null,
+          "code": "ECONNRESET",
+          "message": "Request failed",
+          "count": 9
+        },
+        {
+          "phase": "150-players",
+          "kind": "first-answer",
+          "status": 0,
+          "applicationStatus": null,
+          "code": "ECONNRESET",
+          "message": "Request failed",
+          "count": 319
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "One test machine and public IP; event mobile networks are not simulated.",
+    "Short load test, not an endurance test or an unlimited-capacity guarantee.",
+    "The current compute size is not independently verified.",
+    "RPCs use the current phone retry policy. Request errors include failed attempts; operation failures and latency include all retries. Browser fetch and saved-answer read recovery are not simulated."
+  ],
+  "databaseMonitoring": {
+    "samples": [
+      {
+        "sampledAt": "2026-12-16T20:27:56.618Z",
+        "phase": "setup",
+        "maxConnections": 60,
+        "clientConnections": 11,
+        "activeClientConnections": 0,
+        "clientsWaitingOnLocks": 0
+      },
+      {
+        "sampledAt": "2026-12-16T20:27:59.747Z",
+        "phase": "150-players",
+        "maxConnections": 60,
+        "clientConnections": 23,
+        "activeClientConnections": 0,
+        "clientsWaitingOnLocks": 0
+      },
+      {
+        "sampledAt": "2026-12-16T20:28:02.749Z",
+        "phase": "150-players",
+        "maxConnections": 60,
+        "clientConnections": 23,
+        "activeClientConnections": 0,
+        "clientsWaitingOnLocks": 0
+      },
+      {
+        "sampledAt": "2026-12-16T20:28:05.749Z",
+        "phase": "150-players",
+        "maxConnections": 60,
+        "clientConnections": 23,
+        "activeClientConnections": 0,
+        "clientsWaitingOnLocks": 0
+      },
+      {
+        "sampledAt": "2026-12-16T20:28:08.757Z",
+        "phase": "150-players",
+        "maxConnections": 60,
+        "clientConnections": 23,
+        "activeClientConnections": 0,
+        "clientsWaitingOnLocks": 0
+      },
+      {
+        "sampledAt": "2026-12-16T20:28:11.758Z",
+        "phase": "150-players",
+        "maxConnections": 60,
+        "clientConnections": 23,
+        "activeClientConnections": 0,
+        "clientsWaitingOnLocks": 0
+      },
+      {
+        "sampledAt": "2026-12-16T20:28:14.761Z",
+        "phase": "150-players",
+        "maxConnections": 60,
+        "clientConnections": 23,
+        "activeClientConnections": 0,
+        "clientsWaitingOnLocks": 0
+      },
+      {
+        "sampledAt": "2026-12-16T20:28:17.762Z",
+        "phase": "150-players",
+        "maxConnections": 60,
+        "clientConnections": 23,
+        "activeClientConnections": 0,
+        "clientsWaitingOnLocks": 0
+      }
+    ],
+    "errors": [],
+    "limitations": [
+      "Counts cover all database client backends, not just the test.",
+      "CPU and memory utilization are not measured."
+    ]
+  },
+  "realtime": {
+    "connectedScreens": 2,
+    "eventsReceived": [
+      152,
+      152
+    ]
+  },
+  "temporaryObjectsRemoved": true,
+  "productionQuizUnchanged": true,
+  "result": "FAIL",
+  "requestErrors": [
+    {
+      "phase": "150-players",
+      "kind": "player-poll",
+      "status": 0,
+      "applicationStatus": null,
+      "code": "ECONNRESET",
+      "message": "Request failed",
+      "count": 168
+    },
+    {
+      "phase": "150-players",
+      "kind": "screen-state",
+      "status": 0,
+      "applicationStatus": null,
+      "code": "ECONNRESET",
+      "message": "Request failed",
+      "count": 9
+    },
+    {
+      "phase": "150-players",
+      "kind": "first-answer",
+      "status": 0,
+      "applicationStatus": null,
+      "code": "ECONNRESET",
+      "message": "Request failed",
+      "count": 319
+    }
+  ],
+  "retryRecoveries": [
+    {
+      "phase": "150-players",
+      "kind": "screen-state",
+      "failedAttempts": 1,
+      "count": 3
+    },
+    {
+      "phase": "150-players",
+      "kind": "first-answer",
+      "failedAttempts": 1,
+      "count": 35
+    },
+    {
+      "phase": "150-players",
+      "kind": "first-answer",
+      "failedAttempts": 2,
+      "count": 19
+    }
+  ],
+  "interactiveTargets": {
+    "questionVisibleP95Ms": 3000,
+    "answerP95Ms": 5000,
+    "answerWaveMs": 10000,
+    "pollingP95Ms": 2000
+  }
+}

@@ -29,6 +29,9 @@ const rpcRetries = Number(process.env.QUIZ_TEST_RPC_RETRIES || 0);
 assert(Number.isInteger(rpcRetries) && rpcRetries >= 0 && rpcRetries <= 2, 'Use 0 to 2 RPC retries, matching the current phone transport.');
 const httpTransport = process.env.QUIZ_TEST_HTTP_TRANSPORT || 'https';
 assert(['https', 'fetch'].includes(httpTransport), 'Use https or fetch for the load-test HTTP transport.');
+const monitorDatabase = process.env.QUIZ_TEST_DATABASE_METRICS === '1';
+const databaseSamples = [], databaseSampleErrors = [];
+let databaseTimer, databaseSampling;
 const httpAgent = new https.Agent({ keepAlive: true, maxSockets: connections, maxFreeSockets: connections });
 let installed = false, stopPolls = false, phase = 'setup', protectedBefore;
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -38,6 +41,7 @@ const report = { testedAt: new Date().toISOString(), project: ref, computeReport
 if (rpcRetries) report.limitations.push('RPCs use the current phone retry policy. Request errors include failed attempts; operation failures and latency include all retries. Browser fetch and saved-answer read recovery are not simulated.');
 if (httpTransport === 'https' && connections < Math.max(...sizes)) report.limitations.push('HTTP requests queue in the test client; this run does not verify simultaneous HTTP connections from every player.');
 if (httpTransport === 'fetch') report.limitations.push('Node fetch uses its default connection pool; browser HTTP/2 and the full browser application are not simulated.');
+if (monitorDatabase) report.databaseMonitoring = { samples: databaseSamples, errors: databaseSampleErrors, limitations: ['Counts cover all database client backends, not just the test.', 'CPU and memory utilization are not measured.'] };
 const progress = (step, detail = {}) => console.log(JSON.stringify({ step, ...detail }));
 function errorSummary(rows) {
   const groups = new Map();
@@ -108,6 +112,33 @@ async function action(name, payload = {}) {
   return state;
 }
 const playerArgs = player => ({ p_player_id: player.id, p_player_token: player.token });
+async function sampleDatabase() {
+  const sql = `select
+    (select setting::integer from pg_settings where name='max_connections') as "maxConnections",
+    count(*)::integer as "clientConnections",
+    count(*) filter(where state='active')::integer as "activeClientConnections",
+    count(*) filter(where wait_event_type='Lock')::integer as "clientsWaitingOnLocks"
+    from pg_stat_activity where backend_type='client backend' and pid<>pg_backend_pid()`;
+  const sampledAt = new Date().toISOString(), sampledPhase = phase;
+  try {
+    const response = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {
+      method: 'POST', headers: { Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: sql }), signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) { databaseSampleErrors.push({ sampledAt, phase: sampledPhase, httpStatus: response.status }); return; }
+    const [sample] = await response.json();
+    databaseSamples.push({ sampledAt, phase: sampledPhase, ...sample });
+  } catch (error) {
+    databaseSampleErrors.push({ sampledAt, phase: sampledPhase, code: error.cause?.code || error.code || error.name });
+  }
+}
+async function startDatabaseMonitoring() {
+  if (!monitorDatabase) return;
+  await sampleDatabase();
+  databaseTimer = setInterval(() => {
+    if (!databaseSampling) databaseSampling = sampleDatabase().finally(() => { databaseSampling = null; });
+  }, 3000);
+}
 function summary(rows) {
   const times = rows.map(row => row.ms).sort((a, b) => a - b);
   const percentile = p => Math.round(times[Math.min(times.length - 1, Math.ceil(times.length * p) - 1)] || 0);
@@ -240,7 +271,7 @@ async function answerWave(players, question, revision, name) {
     }
   }
   progress('answer-wave', { players: players.length, wave: name, elapsedMs, ...stats, ...stored });
-  return { name, elapsedMs, ...stats, accepted, ...stored, values };
+  return { name, elapsedMs, ...stats, accepted, ...stored, values, storageSql };
 }
 async function scenario(size) {
   phase = `${size}-players`;
@@ -260,6 +291,8 @@ async function scenario(size) {
   stopPolls = false;
   const polling = players.map(player => pollingPlayer(player, observations));
   const result = { players: size, registrationMs, waves: [], functionallyPassed: false, interactiveTargetsMet: false };
+  const publicWave = ({ values, storageSql, ...wave }) => wave;
+  let waves = [];
   outcomes.push(result);
   try {
     assert(await waitFor(() => observations.size === size, 30000), 'Not every virtual phone obtained the initial state.');
@@ -270,15 +303,15 @@ async function scenario(size) {
     const roundPropagation = { ...summary(delays), allPlayersSawRound: allSawRound };
     result.roundPropagation = roundPropagation;
     progress('round-delivered', { players: size, ...roundPropagation });
-    const waves = [await answerWave(players, question, 0, 'first-answer')];
-    result.waves = waves.map(({ values, ...wave }) => wave);
+    waves = [await answerWave(players, question, 0, 'first-answer')];
+    result.waves = waves.map(publicWave);
     if (waves[0].accepted < size) {
       progress('scenario-complete', { players: size, functionallyPassed: false, stoppingAfterIncompleteAnswerWave: true });
       return result;
     }
     await pause(1000);
     waves.push(await answerWave(players, question, 1, 'corrected-answer'));
-    result.waves = waves.map(({ values, ...wave }) => wave);
+    result.waves = waves.map(publicWave);
     if (waves[1].accepted < size) { progress('stopping-after-incomplete-correction-wave', { players: size }); return result; }
     result.screenAnswerCountsUpdated = await waitFor(() => observers.every(observer => observer.lastState?.questionNumber === 1 && observer.lastState?.answerCount === size), 10000);
     assert(result.screenAnswerCountsUpdated, 'Host screens did not receive live answer counts.');
@@ -298,7 +331,7 @@ async function scenario(size) {
     if (second.question.type === 'number') {
       assert(await waitFor(() => [...observations.values()].filter(row => row.question === second.questionNumber).length === size, 30000), 'Not every virtual phone received the estimate.');
       waves.push(await answerWave(players, second.question, 0, 'estimate-answer'));
-      result.waves = waves.map(({ values, ...wave }) => wave);
+      result.waves = waves.map(publicWave);
       await action('lock');
       const estimates = await action('reveal');
       const allRanked = estimates.answerCount === size && estimates.estimateResults.slice(0, 5).map(row => row.points).join(',') === '5,4,3,2,1';
@@ -312,6 +345,23 @@ async function scenario(size) {
     progress('scenario-complete', { players: size, functionallyPassed, interactiveTargetsMet, errors: scenarioErrors.length });
   } finally {
     stopPolls = true; await Promise.allSettled(polling);
+    // Retry unavailable storage inspections after the simulated phones have
+    // stopped polling. Preserve acknowledgement failures even if rows exist.
+    for (let i = 0; i < waves.length; i++) {
+      if (waves[i].expectedValuesStored !== null) continue;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const [stored] = await query(waves[i].storageSql);
+          Object.assign(waves[i], stored); delete waves[i].storageInspectionError;
+          result.waves[i] = { ...publicWave(waves[i]), storageVerifiedAfterPollingStopped: true };
+          progress('storage-after-polling', { players: size, wave: waves[i].name, ...stored });
+          break;
+        } catch { if (attempt === 0) await pause(1000); }
+      }
+    }
+    if (result.allLatestAnswersScoredCorrectly && result.allPlayersSawReveal && result.roundPropagation?.allPlayersSawRound) {
+      result.functionallyPassed = result.waves.every(wave => wave.accepted === size && wave.failures === 0 && wave.expectedValuesStored === size);
+    }
     result.polling = summary(metrics.slice(startMetric).filter(row => row.kind === 'player-poll'));
     result.errors = errorSummary(errors.slice(startError));
   }
@@ -319,6 +369,7 @@ async function scenario(size) {
 }
 async function cleanup() {
   stopPolls = true;
+  clearInterval(databaseTimer); await databaseSampling;
   for (const observer of observers) {
     clearTimeout(observer.timer); clearInterval(observer.interval);
     clearInterval(observer.fallbackInterval);
@@ -346,7 +397,7 @@ async function cleanup() {
 }
 let failure;
 try {
-  await install(); await startObservers();
+  await install(); await startDatabaseMonitoring(); await startObservers();
   for (const size of sizes) {
     const result = await scenario(size);
     if (!result.functionallyPassed) { progress('stopping-after-functional-failure'); break; }
